@@ -78,6 +78,54 @@ final class ItemGeneratorCatalog1_0MTest extends TestCase
     }
 
     /**
+     * Confirms pendants can be quoted at +13 and shields can include their skill.
+     */
+    #[DataProvider('supportedPendantAndShieldOptions')]
+    public function test_quotes_supported_pendant_levels_and_shield_skills(int $group, int $index, int $level, bool $hasSkill): void
+    {
+        $options = array_replace($this->capeOptions(), [
+            'group' => $group,
+            'index' => $index,
+            'level' => $level,
+            'has_skill' => $hasSkill,
+            'has_luck' => false,
+        ]);
+
+        $catalog = $this->catalog();
+        $itemsByCode = array_column($catalog->items(), null, 'code');
+
+        $quote = $catalog->quote($options);
+
+        $this->assertSame(true, $itemsByCode[$group.':'.$index]['allowsLevel']);
+        $this->assertSame(13, $itemsByCode[$group.':'.$index]['maxLevel']);
+        $this->assertSame($hasSkill, $itemsByCode[$group.':'.$index]['allowsSkill']);
+        $this->assertNotNull($quote);
+        $this->assertSame($level, $quote->itemSnapshot['level']);
+        $this->assertSame($hasSkill, $quote->itemSnapshot['has_skill']);
+        $this->assertSame($level * 4, $quote->priceBreakdown['level']);
+        $this->assertSame($hasSkill ? 13 : 0, $quote->priceBreakdown['skill']);
+    }
+
+    /**
+     * Provides the shop pendants and every 1.0M shield supporting Defense skill.
+     *
+     * @return array<string, array{int, int, int, bool}>
+     */
+    public static function supportedPendantAndShieldOptions(): array
+    {
+        $cases = [
+            'pendant of lighting at +13' => [13, 12, 13, false],
+            'pendant of fire at +13' => [13, 13, 13, false],
+        ];
+
+        foreach (range(0, 16) as $index) {
+            $cases['shield '.$index.' with skill'] = [6, $index, 0, true];
+        }
+
+        return $cases;
+    }
+
+    /**
      * Confirms Season 6-only bytes remain unavailable in the 1.0M generator.
      */
     public function test_rejects_season_six_advanced_options(): void
