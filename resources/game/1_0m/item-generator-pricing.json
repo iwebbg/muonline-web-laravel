@@ -872,7 +872,7 @@
     "6:0": {
         "base_price": 3,
         "allows_luck": true,
-        "allows_skill": false,
+        "allows_skill": true,
         "allows_level": true,
         "allows_option": true,
         "max_option": 7,
@@ -882,7 +882,7 @@
     "6:1": {
         "base_price": 9,
         "allows_luck": true,
-        "allows_skill": false,
+        "allows_skill": true,
         "allows_level": true,
         "allows_option": true,
         "max_option": 7,
@@ -892,7 +892,7 @@
     "6:2": {
         "base_price": 12,
         "allows_luck": true,
-        "allows_skill": false,
+        "allows_skill": true,
         "allows_level": true,
         "allows_option": true,
         "max_option": 7,
@@ -902,7 +902,7 @@
     "6:3": {
         "base_price": 21,
         "allows_luck": true,
-        "allows_skill": false,
+        "allows_skill": true,
         "allows_level": true,
         "allows_option": true,
         "max_option": 7,
@@ -912,7 +912,7 @@
     "6:4": {
         "base_price": 6,
         "allows_luck": true,
-        "allows_skill": false,
+        "allows_skill": true,
         "allows_level": true,
         "allows_option": true,
         "max_option": 7,
@@ -922,7 +922,7 @@
     "6:5": {
         "base_price": 35,
         "allows_luck": true,
-        "allows_skill": false,
+        "allows_skill": true,
         "allows_level": true,
         "allows_option": true,
         "max_option": 7,
@@ -942,7 +942,7 @@
     "6:7": {
         "base_price": 30,
         "allows_luck": true,
-        "allows_skill": false,
+        "allows_skill": true,
         "allows_level": true,
         "allows_option": true,
         "max_option": 7,
@@ -952,7 +952,7 @@
     "6:8": {
         "base_price": 40,
         "allows_luck": true,
-        "allows_skill": false,
+        "allows_skill": true,
         "allows_level": true,
         "allows_option": true,
         "max_option": 7,
@@ -962,7 +962,7 @@
     "6:9": {
         "base_price": 25,
         "allows_luck": true,
-        "allows_skill": false,
+        "allows_skill": true,
         "allows_level": true,
         "allows_option": true,
         "max_option": 7,
@@ -972,7 +972,7 @@
     "6:10": {
         "base_price": 18,
         "allows_luck": true,
-        "allows_skill": false,
+        "allows_skill": true,
         "allows_level": true,
         "allows_option": true,
         "max_option": 7,
@@ -982,7 +982,7 @@
     "6:11": {
         "base_price": 45,
         "allows_luck": true,
-        "allows_skill": false,
+        "allows_skill": true,
         "allows_level": true,
         "allows_option": true,
         "max_option": 7,
@@ -1002,7 +1002,7 @@
     "6:13": {
         "base_price": 60,
         "allows_luck": true,
-        "allows_skill": false,
+        "allows_skill": true,
         "allows_level": true,
         "allows_option": true,
         "max_option": 7,
@@ -1012,7 +1012,7 @@
     "6:14": {
         "base_price": 48,
         "allows_luck": true,
-        "allows_skill": false,
+        "allows_skill": true,
         "allows_level": true,
         "allows_option": true,
         "max_option": 7,
@@ -1022,7 +1022,7 @@
     "6:15": {
         "base_price": 74,
         "allows_luck": true,
-        "allows_skill": false,
+        "allows_skill": true,
         "allows_level": true,
         "allows_option": true,
         "max_option": 7,
@@ -1032,7 +1032,7 @@
     "6:16": {
         "base_price": 66,
         "allows_luck": true,
-        "allows_skill": false,
+        "allows_skill": true,
         "allows_level": true,
         "allows_option": true,
         "max_option": 7,
@@ -2553,10 +2553,10 @@
         "base_price": 21,
         "allows_luck": false,
         "allows_skill": false,
-        "allows_level": false,
+        "allows_level": true,
         "allows_option": true,
         "max_option": 7,
-        "max_level": 0,
+        "max_level": 13,
         "max_excellent": 6
     },
     "13:13": {
