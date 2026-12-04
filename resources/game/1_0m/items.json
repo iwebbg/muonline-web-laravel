@@ -2486,7 +2486,7 @@
         "width": 3,
         "height": 2,
         "image": "/images/items/1_0m/12000.gif",
-        "excellentType": 2,
+        "excellentType": 4,
         "optionType": 0
     },
     "12:1": {
@@ -2496,7 +2496,7 @@
         "width": 5,
         "height": 3,
         "image": "/images/items/1_0m/12001.gif",
-        "excellentType": 2,
+        "excellentType": 4,
         "optionType": 0
     },
     "12:2": {
@@ -2506,7 +2506,7 @@
         "width": 5,
         "height": 2,
         "image": "/images/items/1_0m/12002.gif",
-        "excellentType": 2,
+        "excellentType": 4,
         "optionType": 0
     },
     "12:3": {
@@ -2516,7 +2516,7 @@
         "width": 5,
         "height": 3,
         "image": "/images/items/1_0m/12003.gif",
-        "excellentType": 2,
+        "excellentType": 4,
         "optionType": 0
     },
     "12:4": {
@@ -2526,7 +2526,7 @@
         "width": 5,
         "height": 3,
         "image": "/images/items/1_0m/12004.gif",
-        "excellentType": 2,
+        "excellentType": 4,
         "optionType": 0
     },
     "12:5": {
@@ -2536,7 +2536,7 @@
         "width": 3,
         "height": 3,
         "image": "/images/items/1_0m/12005.gif",
-        "excellentType": 2,
+        "excellentType": 4,
         "optionType": 0
     },
     "12:6": {
@@ -2546,7 +2546,7 @@
         "width": 4,
         "height": 2,
         "image": "/images/items/1_0m/12006.gif",
-        "excellentType": 2,
+        "excellentType": 4,
         "optionType": 0
     },
     "12:7": {
@@ -3036,7 +3036,7 @@
         "width": 2,
         "height": 3,
         "image": "/images/items/1_0m/130030.gif",
-        "excellentType": 2,
+        "excellentType": 4,
         "optionType": 0
     },
     "13:31": {

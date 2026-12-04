@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use App\Game\Versions\Version1_0M\ItemCatalog1_0M;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -72,6 +73,37 @@ final class ItemCatalog1_0MTest extends TestCase
         $this->assertSame('Cape of Lord', $definition->name);
         $this->assertSame('/images/items/1_0m/130030.gif', $definition->image);
         $this->assertFileExists(dirname(__DIR__, 2).'/public'.$definition->image);
+    }
+
+    /**
+     * Confirms wings and the Dark Lord cape select wing option labels everywhere.
+     */
+    #[DataProvider('wingIdentities')]
+    public function test_classifies_wings_for_wing_option_labels(int $group, int $index): void
+    {
+        $definition = $this->catalog()->definitionFor($group, $index);
+
+        $this->assertNotNull($definition);
+        $this->assertSame(4, $definition->excellentType);
+    }
+
+    /**
+     * Provides each native wing identity and the Cape of Lord.
+     *
+     * @return array<string, array{int, int}>
+     */
+    public static function wingIdentities(): array
+    {
+        return [
+            'elf' => [12, 0],
+            'heaven' => [12, 1],
+            'devil' => [12, 2],
+            'spirits' => [12, 3],
+            'soul' => [12, 4],
+            'dragon' => [12, 5],
+            'darkness' => [12, 6],
+            'cape of lord' => [13, 30],
+        ];
     }
 
     /**
