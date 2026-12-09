@@ -60,7 +60,7 @@ if [ "$container_role" = "app" ] && [ "${APP_DB_BOOTSTRAP:-false}" = "true" ]; t
 
     php artisan app:database:install --no-interaction
 
-    if [ "${GAME_DATA_SOURCE:-fixture}" = "database" ]; then
+    if [ "${GAME_DATA_SOURCE:-fixture}" = "database" ] && [ "${GAME_DB_CONNECTION:-sqlsrv}" != "pgsql" ]; then
         php artisan game:database:install --no-interaction
 
         if [ "${GAME_SERVER_PROFILE:-darksteam_97d99i}" = "darksteam_1_0m" ]; then

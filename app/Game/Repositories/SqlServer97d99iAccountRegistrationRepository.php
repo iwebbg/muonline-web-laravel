@@ -116,10 +116,14 @@ final readonly class SqlServer97d99iAccountRegistrationRepository implements Acc
     }
 
     /**
-     * Recognizes SQL Server and SQLite unique-key failures without parsing messages.
+     * Recognizes SQL Server, SQLite and PostgreSQL unique-key failures without parsing messages.
      */
     private function isUniqueConstraintViolation(QueryException $exception): bool
     {
+        if (($exception->errorInfo[0] ?? null) === '23505') {
+            return true;
+        }
+
         $driverErrorCode = (int) ($exception->errorInfo[1] ?? 0);
 
         return in_array($driverErrorCode, [19, 2601, 2627], true);

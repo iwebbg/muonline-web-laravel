@@ -7,6 +7,7 @@ use App\Game\Contracts\ItemCodec;
 use App\Game\Contracts\ItemEscrowRepository;
 use App\Game\Contracts\ItemSerialRepository;
 use App\Game\Contracts\MarketItemEscrowRepository;
+use App\Game\Contracts\NativeCreditsRepository;
 use App\Game\Contracts\RealmReadRepository;
 use App\Game\Repositories\FixtureRealmReadRepository;
 use App\Game\Versions\Contracts\GameVersionProfile;
@@ -25,6 +26,7 @@ use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\WalletBackedNativeCreditsRepository;
 use Tests\TestCase;
 
 /**
@@ -196,6 +198,7 @@ final class AdminAdvancedItemOptionsTest extends TestCase
             $game->table('MEMB_STAT')->insert(['memb___id' => 'owner', 'ConnectStat' => 0]);
             $game->table('warehouse')->insert(['AccountID' => 'owner', 'AccountIndex' => 1, 'Items' => str_repeat("\xFF", 6000)]);
         } else {
+            $this->app->bind(NativeCreditsRepository::class, WalletBackedNativeCreditsRepository::class);
             $this->mock(GameAccountLookupRepository::class)->shouldReceive('exists')->andReturnTrue();
             $this->mock(ItemEscrowRepository::class)->shouldReceive('deposit')->andReturn(MarketEscrowResult::Deposited);
             $this->mock(MarketItemEscrowRepository::class)->shouldReceive('deposit')->andReturn(MarketEscrowResult::Deposited);

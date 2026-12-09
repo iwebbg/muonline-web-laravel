@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Economy\AccountCreditsBalanceReader;
 use App\Economy\Actions\AdjustWalletBalance;
 use App\Economy\Exceptions\WalletAdjustmentRejected;
 use App\Economy\WalletCurrency;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\AdjustWalletRequest;
 use App\Models\AccountWallet;
 use App\Models\Administrator;
+use App\Models\WalletTransaction;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -23,7 +25,7 @@ final class WalletController extends Controller
     /**
      * Displays one exact account wallet and its newest immutable transactions.
      */
-    public function index(Request $request): View
+    public function index(Request $request, AccountCreditsBalanceReader $creditsBalanceReader): View
     {
         $requestedAccountId = $request->string('account')->trim()->toString();
         $accountId = preg_match('/\A[A-Za-z0-9_-]{4,10}\z/', $requestedAccountId) === 1
@@ -35,9 +37,20 @@ final class WalletController extends Controller
                 ->where('account_id', $accountId)
                 ->where('currency', WalletCurrency::Credits)
                 ->first();
-        $transactions = $wallet === null
+
+        if ($accountId !== null && $creditsBalanceReader->usesGameBalance()) {
+            $wallet ??= new AccountWallet([
+                'account_id' => $accountId,
+                'currency' => WalletCurrency::Credits,
+            ]);
+            $wallet->balance = $creditsBalanceReader->balance($accountId);
+        }
+
+        $transactions = $accountId === null
             ? collect()
-            : $wallet->transactions()
+            : WalletTransaction::query()
+                ->where('account_id', $accountId)
+                ->where('currency', WalletCurrency::Credits)
                 ->latest('id')
                 ->limit(50)
                 ->get();

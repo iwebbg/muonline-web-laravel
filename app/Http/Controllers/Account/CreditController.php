@@ -6,11 +6,11 @@ use App\Auth\GameAccount;
 use App\CreditEarning\CreditExchangeOfferPresenter;
 use App\CreditEarning\CreditExchangeStatus;
 use App\CreditEarning\ItemExchangeMatcher;
+use App\Economy\AccountCreditsBalanceReader;
 use App\Economy\WalletCurrency;
 use App\Game\Contracts\AccountReadRepository;
 use App\Game\Contracts\ItemStorageRepository;
 use App\Http\Controllers\Controller;
-use App\Models\AccountWallet;
 use App\Models\CreditExchangeOffer;
 use App\Models\CreditItemExchange;
 use App\Models\CreditPackage;
@@ -41,15 +41,13 @@ final class CreditController extends Controller
         ItemStorageRepository $itemStorageRepository,
         ItemExchangeMatcher $itemExchangeMatcher,
         CreditExchangeOfferPresenter $offerPresenter,
+        AccountCreditsBalanceReader $creditsBalanceReader,
     ): View {
         $account = $request->user();
 
         abort_unless($account instanceof GameAccount, 403);
 
-        $wallet = AccountWallet::query()
-            ->where('account_id', $account->username)
-            ->where('currency', WalletCurrency::Credits)
-            ->first();
+        $creditsBalance = $creditsBalanceReader->balance($account->username);
         $transactions = WalletTransaction::query()
             ->where('account_id', $account->username)
             ->where('currency', WalletCurrency::Credits)
@@ -114,7 +112,7 @@ final class CreditController extends Controller
         $onlineTimeAccount = OnlineTimeAccount::query()->find($account->username);
 
         return view('account.credits', [
-            'balance' => $wallet?->balance ?? 0,
+            'balance' => $creditsBalance,
             'transactions' => $transactions,
             'packages' => CreditPackage::query()->where('status', CreditPackageStatus::Published)->orderBy('sort_order')->get(),
             'providers' => $gateways->enabledProviders(),

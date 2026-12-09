@@ -339,7 +339,7 @@ final readonly class SqlServer97d99iCharacterInventoryEscrowRepository implement
     }
 
     /**
-     * Writes binary inventory bytes without SQL Server UCS-2 conversion.
+     * Writes binary inventory bytes without SQL Server UCS-2 conversion or PostgreSQL NUL-byte text errors.
      */
     private function updateInventory(
         Connection $connection,
@@ -347,7 +347,18 @@ final readonly class SqlServer97d99iCharacterInventoryEscrowRepository implement
         string $characterName,
         string $inventory,
     ): void {
-        if ($connection->getDriverName() !== 'sqlsrv') {
+        $driverName = $connection->getDriverName();
+
+        if ($driverName === 'pgsql') {
+            $connection->update(
+                'UPDATE "Character" SET "Inventory" = decode(?, \'hex\') WHERE "AccountID" = ? AND "Name" = ?',
+                [bin2hex($inventory), $accountId, $characterName],
+            );
+
+            return;
+        }
+
+        if ($driverName !== 'sqlsrv') {
             $connection
                 ->table('Character')
                 ->where('AccountID', $accountId)

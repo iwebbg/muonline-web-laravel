@@ -3,10 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Auth\GameAccount;
-use App\Economy\WalletCurrency;
+use App\Economy\AccountCreditsBalanceReader;
 use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Http\AccountPanelConfiguration;
-use App\Models\AccountWallet;
 use App\Models\ShopOffer;
 use App\Models\ShopOfferItem;
 use App\Shop\ShopClassScope;
@@ -27,6 +26,7 @@ final class ShopController extends Controller
     public function __construct(
         private readonly ShopItemPresenter $shopItemPresenter,
         private readonly AccountPanelConfiguration $accountPanelConfiguration,
+        private readonly AccountCreditsBalanceReader $creditsBalanceReader,
     ) {}
 
     /**
@@ -74,10 +74,7 @@ final class ShopController extends Controller
 
         $account = $request->user();
         $balance = $account instanceof GameAccount
-            ? AccountWallet::query()
-                ->where('account_id', $account->username)
-                ->where('currency', WalletCurrency::Credits)
-                ->value('balance') ?? 0
+            ? $this->creditsBalanceReader->balance($account->username)
             : 0;
 
         $offers = $offersQuery->paginate(18)->withQueryString();

@@ -157,6 +157,34 @@ and **MuOnline**, with distinct restricted logins:
   `GAME_DB_READONLY=false` and `GAME_WRITES_ENABLED=true` only after the
   read-only `game:doctor` commissioning check and disposable-account tests pass.
 
+## Interweb 97d+99i (PostgreSQL) and game-owned Credits
+
+`interweb_97d99i` is the DarksTeam 97d+99i rule set running on the PostgreSQL
+server in `muserver-linux-docker-97d99i`. Its 23 legacy tables keep their exact
+names and columns, so classes, items and every `SqlServer97d99i*` repository are
+shared. Dialect differences are handled inside those repositories (`ilike`
+search, `NULLS`-safe ranking order, `decode(?, 'hex')` item writes, bytea
+streams, SQLSTATE 23505) plus `Postgres97d99iItemSerialRepository`
+(`public."WZ_GetItemSerial"()`) and `PostgresRealmClock`. Configure it with
+`GAME_SERVER_PROFILE=interweb_97d99i`, `GAME_DB_CONNECTION=pgsql`,
+`GAME_DB_PORT=5432` and `GAME_DB_SSLMODE`. The PHP image now includes
+`pdo_pgsql`. Automatic game-database provisioning (`game:database:install`) is
+SQL Server only; PostgreSQL grants are managed on the server. PostgreSQL is only
+exercised by the SQLite-backed suite and the server project's own
+compatibility tests, not by a PostgreSQL integration run in this repository.
+
+On `darksteam_97d99i`, `darksteam_1_0m` and `interweb_97d99i`, Credits are one
+balance: the game's `MEMB_CREDITS`. `AdjustWalletBalance` writes it through
+`NativeCreditsRepository` (`MembCreditsRepository`, which locks the account row
+and updates or inserts the single row) and keeps `account_wallets` and
+`wallet_transactions` as a mirror and ledger; screens read through
+`AccountCreditsBalanceReader`. The game write commits before the ledger write
+and is reversed if that write fails. After switching an existing site run
+`php artisan credits:migrate-to-native --dry-run`, then without `--dry-run`, once:
+it adds each website-only balance to `MEMB_CREDITS` and sets
+`account_wallets.native_migrated_at`. MuEMU S6 and S21 keep the website wallet.
+The 1.0M schema extension creates `MEMB_CREDITS` when it is missing.
+
 ## Architecture patterns
 
 ### Version profiles

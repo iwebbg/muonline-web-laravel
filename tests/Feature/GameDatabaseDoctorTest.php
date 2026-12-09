@@ -82,6 +82,7 @@ final class GameDatabaseDoctorTest extends TestCase
         $connection->statement('CREATE TABLE OptionData (Name TEXT)');
         $connection->statement('CREATE TABLE GameServerInfo (ItemCount INTEGER)');
         $connection->statement('CREATE TABLE VI_CURR_INFO (memb___id TEXT, memb_guid INTEGER)');
+        $connection->statement('CREATE TABLE MEMB_CREDITS (memb___id TEXT, credits INTEGER)');
 
         if ($includeGuildMember) {
             $connection->statement('CREATE TABLE GuildMember (Name TEXT, G_Name TEXT)');

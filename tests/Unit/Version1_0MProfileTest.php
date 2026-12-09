@@ -11,6 +11,7 @@ use App\Game\Contracts\ItemGeneratorCatalog;
 use App\Game\Contracts\ItemGrantRules;
 use App\Game\Contracts\OnlineAccountRepository;
 use App\Game\Contracts\RealmReadRepository;
+use App\Game\Repositories\MembCreditsRepository;
 use App\Game\Repositories\SqlServer1_0MCastleSiegeReadRepository;
 use App\Game\Repositories\SqlServer1_0MCharacterGrandResetRepository;
 use App\Game\Repositories\SqlServer1_0MCharacterVipRepository;
@@ -155,7 +156,7 @@ final class Version1_0MProfileTest extends TestCase
     {
         $bindings = (new Version1_0MProfile)->repositoryBindings();
 
-        $this->assertCount(23, $bindings);
+        $this->assertCount(24, $bindings);
         $this->assertSame(SqlServer1_0MRealmReadRepository::class, $bindings[RealmReadRepository::class]);
         $this->assertSame(
             SqlServer1_0MCharacterGrandResetRepository::class,
@@ -175,7 +176,9 @@ final class Version1_0MProfileTest extends TestCase
         );
 
         foreach ($bindings as $adapter) {
-            if ($adapter !== SqlServerOnlineAccountRepository::class) {
+            $isSharedAdapter = in_array($adapter, [SqlServerOnlineAccountRepository::class, MembCreditsRepository::class], true);
+
+            if (! $isSharedAdapter) {
                 $this->assertStringContainsString('1_0M', $adapter);
             }
 

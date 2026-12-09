@@ -25,9 +25,11 @@ use App\Game\Contracts\ItemSerialRepository;
 use App\Game\Contracts\ItemStorageRepository;
 use App\Game\Contracts\MarketItemEscrowRepository;
 use App\Game\Contracts\ModerationRepository;
+use App\Game\Contracts\NativeCreditsRepository;
 use App\Game\Contracts\OnlineAccountRepository;
 use App\Game\Contracts\RealmReadRepository;
 use App\Game\Contracts\ZenBankRepository;
+use App\Game\Repositories\MembCreditsRepository;
 use App\Game\Repositories\SqlServer97d99iAccountActivationRepository;
 use App\Game\Repositories\SqlServer97d99iAccountCredentialRepository;
 use App\Game\Repositories\SqlServer97d99iAccountPasswordRecoveryRepository;
@@ -60,8 +62,10 @@ use InvalidArgumentException;
 
 /**
  * Defines the verified DarksTeam 97d+99i classes, stats and SQL adapters.
+ *
+ * Not final: the PostgreSQL Interweb server reuses these class and stat rules.
  */
-final class Version97d99iProfile implements GameDatabaseProfile, GameVersionProfile
+class Version97d99iProfile implements GameDatabaseProfile, GameVersionProfile
 {
     /**
      * Returns the minimum DarksTeam 97d+99i schema consumed by its adapters.
@@ -81,6 +85,7 @@ final class Version97d99iProfile implements GameDatabaseProfile, GameVersionProf
             'OptionData' => ['Name'],
             'GameServerInfo' => ['ItemCount'],
             'VI_CURR_INFO' => ['memb___id', 'memb_guid'],
+            'MEMB_CREDITS' => ['memb___id', 'credits'],
         ];
     }
 
@@ -101,6 +106,7 @@ final class Version97d99iProfile implements GameDatabaseProfile, GameVersionProf
             'dbo.GuildMember' => ['SELECT', 'UPDATE'],
             'dbo.OptionData' => ['SELECT', 'UPDATE'],
             'dbo.VI_CURR_INFO' => ['SELECT', 'INSERT'],
+            'dbo.MEMB_CREDITS' => ['SELECT', 'INSERT', 'UPDATE'],
             'dbo.GameServerInfo' => ['SELECT'],
             'dbo.WZ_GetItemSerial' => ['EXECUTE', 'VIEW DEFINITION'],
         ];
@@ -115,6 +121,7 @@ final class Version97d99iProfile implements GameDatabaseProfile, GameVersionProf
             grandResets: true,
             characterVip: true,
             billingRecord: true,
+            nativeCredits: true,
         );
     }
 
@@ -300,6 +307,7 @@ final class Version97d99iProfile implements GameDatabaseProfile, GameVersionProf
             ModerationRepository::class => SqlServer97d99iModerationRepository::class,
             OnlineAccountRepository::class => SqlServerOnlineAccountRepository::class,
             ZenBankRepository::class => SqlServer97d99iZenBankRepository::class,
+            NativeCreditsRepository::class => MembCreditsRepository::class,
         ];
     }
 }

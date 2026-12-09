@@ -1,6 +1,9 @@
 <?php
 
-return [
+/*
+ * Interweb 97d+99i shares the DarksTeam 97d+99i event schedule; it is aliased at the end of this file.
+ */
+$eventConfiguration = [
     'profiles' => [
         'mudevs_season_21' => [
             'name' => 'MUDevs Season 21 ep1–2',
@@ -803,3 +806,7 @@ return [
         ],
     ],
 ];
+
+$eventConfiguration['profiles']['interweb_97d99i'] = $eventConfiguration['profiles']['darksteam_97d99i'];
+
+return $eventConfiguration;
