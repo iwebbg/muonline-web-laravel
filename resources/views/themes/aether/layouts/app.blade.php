@@ -121,9 +121,9 @@
         >
             <div class="aether-header-bar">
                 <a href="{{ route('home') }}" class="aether-brand" aria-label="{{ __('ui.navigation.brand_home') }}">
-                    <span class="aether-brand-mark" aria-hidden="true">
+                    <span @class(['aether-brand-mark', 'aether-brand-mark-image' => $websiteLogoUrl !== null]) aria-hidden="true">
                         @if ($websiteLogoUrl !== null)
-                            <img src="{{ $websiteLogoUrl }}" alt="" class="size-full object-cover">
+                            <img src="{{ $websiteLogoUrl }}" alt="" class="size-full object-contain">
                         @else
                             MU
                         @endif
@@ -232,9 +232,9 @@
             <div class="shell aether-footer-grid">
                 <div>
                     <a href="{{ route('home') }}" class="aether-brand" aria-label="{{ __('ui.navigation.brand_home') }}">
-                        <span class="aether-brand-mark" aria-hidden="true">
+                        <span @class(['aether-brand-mark', 'aether-brand-mark-image' => $websiteLogoUrl !== null]) aria-hidden="true">
                             @if ($websiteLogoUrl !== null)
-                                <img src="{{ $websiteLogoUrl }}" alt="" class="size-full object-cover">
+                                <img src="{{ $websiteLogoUrl }}" alt="" class="size-full object-contain">
                             @else
                                 MU
                             @endif
