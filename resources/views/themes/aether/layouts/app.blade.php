@@ -123,12 +123,12 @@
                 <a href="{{ route('home') }}" class="aether-brand" aria-label="{{ __('ui.navigation.brand_home') }}">
                     <span @class(['aether-brand-mark', 'aether-brand-mark-image' => $websiteLogoUrl !== null]) aria-hidden="true">
                         @if ($websiteLogoUrl !== null)
-                            <img src="{{ $websiteLogoUrl }}" alt="" class="size-full object-contain">
+                            <img src="{{ $websiteLogoUrl }}" alt="" class="h-full w-auto max-w-none object-contain">
                         @else
                             MU
                         @endif
                     </span>
-                    <span class="min-w-0">
+                    <span @class(['min-w-0', 'sr-only' => $websiteLogoUrl !== null])>
                         <span class="aether-brand-title">{{ $websiteSettings->brandTitle }}</span>
                         <span class="aether-brand-subtitle">{{ $websiteSettings->brandSubtitle }}</span>
                     </span>
@@ -234,12 +234,12 @@
                     <a href="{{ route('home') }}" class="aether-brand" aria-label="{{ __('ui.navigation.brand_home') }}">
                         <span @class(['aether-brand-mark', 'aether-brand-mark-image' => $websiteLogoUrl !== null]) aria-hidden="true">
                             @if ($websiteLogoUrl !== null)
-                                <img src="{{ $websiteLogoUrl }}" alt="" class="size-full object-contain">
+                                <img src="{{ $websiteLogoUrl }}" alt="" class="h-full w-auto max-w-none object-contain">
                             @else
                                 MU
                             @endif
                         </span>
-                        <span class="min-w-0">
+                        <span @class(['min-w-0', 'sr-only' => $websiteLogoUrl !== null])>
                             <span class="aether-brand-title">{{ $websiteSettings->brandTitle }}</span>
                             <span class="aether-brand-subtitle">{{ $websiteSettings->brandSubtitle }}</span>
                         </span>
