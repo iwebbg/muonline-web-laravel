@@ -1287,33 +1287,3 @@
     backdrop-filter: blur(14px);
     box-shadow: 0 2rem 4rem rgb(0 0 0 / 0.5);
 }
-
-/* Closing call to action */
-.theme-aether .aether-cta {
-    position: relative;
-    overflow: hidden;
-    margin-top: 6rem;
-    border: 1px solid var(--aether-line-strong);
-    padding: clamp(2rem, 6vw, 4.5rem);
-    clip-path: polygon(0 0, calc(100% - 1.4rem) 0, 100% 1.4rem, 100% 100%, 1.4rem 100%, 0 calc(100% - 1.4rem));
-}
-
-.theme-aether .aether-cta-art {
-    position: absolute;
-    inset: 0;
-    background-image:
-        linear-gradient(90deg, rgb(5 7 13 / 0.95), rgb(5 7 13 / 0.55) 60%, rgb(5 7 13 / 0.2)),
-        var(--cta-art);
-    background-position: center, 100% 35%;
-    background-repeat: no-repeat;
-    background-size: auto, 170% auto;
-}
-
-.theme-aether .aether-cta-title {
-    font-family: var(--font-display);
-    font-size: clamp(2rem, 5vw, 3.6rem);
-    font-weight: 800;
-    line-height: 1.02;
-    text-transform: uppercase;
-    color: white;
-}

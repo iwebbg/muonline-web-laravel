@@ -348,21 +348,4 @@
             </div>
         </section>
     @endif
-
-    <section class="shell">
-        <div class="aether-cta">
-            <div class="aether-cta-art" style="--cta-art: url('{{ asset('themes/aether/hero.webp') }}')" aria-hidden="true"></div>
-            <div class="relative max-w-2xl">
-                <h2 class="aether-cta-title">
-                    {{ __('ui.home.hero_line_one') }}
-                    <span class="text-gradient">{{ __('ui.home.hero_line_two') }}</span>
-                </h2>
-                <p class="mt-4 text-lg leading-8 text-silver">{{ __('ui.home.intro') }}</p>
-                <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="{{ route('account.dashboard') }}" class="button button-primary button-large">{{ __('ui.home.start') }}</a>
-                    <a href="{{ route('downloads.index') }}" class="button button-ghost button-large">{{ __('ui.navigation.downloads') }}</a>
-                </div>
-            </div>
-        </div>
-    </section>
 @endsection
