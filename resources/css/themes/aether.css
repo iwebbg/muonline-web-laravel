@@ -1057,17 +1057,34 @@
  * 6 · Page headers and access terminal
  */
 
-/* Inner-page banners show the burning-sun half of the key art, graded toward the page background. */
+/*
+ * Inner-page banners reuse the hero art with the same mirrored knight so the
+ * title sits on the dark left and the character on the right. The element is
+ * an empty absolutely positioned div in the default markup, so its pseudo
+ * elements carry the image and the readability gradients.
+ */
 .theme-aether [class*='backgrounds/default.jpg'] {
-    background-color: var(--color-void) !important;
-    background-image:
-        linear-gradient(90deg, rgb(5 7 13 / 0.85), rgb(5 7 13 / 0.2) 60%, rgb(5 7 13 / 0)),
-        linear-gradient(180deg, rgb(5 7 13 / 0.3), rgb(5 7 13 / 0.9)),
-        url('/themes/aether/hero.webp') !important;
-    background-position: center, center, 100% 30% !important;
-    background-repeat: no-repeat !important;
-    background-size: auto, auto, 200% auto !important;
+    overflow: hidden;
+    background: var(--color-void) !important;
     opacity: 1 !important;
+}
+
+.theme-aether [class*='backgrounds/default.jpg']::before,
+.theme-aether [class*='backgrounds/default.jpg']::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+}
+
+.theme-aether [class*='backgrounds/default.jpg']::before {
+    background: url('/themes/aether/hero.webp') 50% 0 / cover no-repeat;
+    transform: scaleX(-1);
+}
+
+.theme-aether [class*='backgrounds/default.jpg']::after {
+    background:
+        linear-gradient(180deg, rgb(5 7 13 / 0.45) 0%, rgb(5 7 13 / 0) 30%, rgb(5 7 13 / 0.7) 85%, var(--color-void) 100%),
+        linear-gradient(90deg, rgb(5 7 13 / 0.9) 0%, rgb(5 7 13 / 0.55) 40%, rgb(5 7 13 / 0) 72%);
 }
 
 .theme-aether main h1.font-display {
