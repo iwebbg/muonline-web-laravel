@@ -332,7 +332,23 @@ final readonly class SqlServer97d99iMarketItemEscrowRepository implements Market
         string $storageColumn,
         string $binary,
     ): void {
-        if ($connection->getDriverName() !== 'sqlsrv') {
+        $driverName = $connection->getDriverName();
+
+        if ($driverName === 'pgsql') {
+            $grammar = $connection->getQueryGrammar();
+            $pgsqlWarehouse = $grammar->wrapTable('warehouse');
+            $pgsqlColumn = $grammar->wrap($storageColumn);
+            $pgsqlAccountColumn = $grammar->wrap('AccountID');
+
+            $connection->update(
+                "UPDATE {$pgsqlWarehouse} SET {$pgsqlColumn} = decode(?, 'hex') WHERE {$pgsqlAccountColumn} = ?",
+                [bin2hex($binary), $accountId],
+            );
+
+            return;
+        }
+
+        if ($driverName !== 'sqlsrv') {
             $connection
                 ->table('warehouse')
                 ->where('AccountID', $accountId)

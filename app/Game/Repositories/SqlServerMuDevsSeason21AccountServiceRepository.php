@@ -47,7 +47,7 @@ final readonly class SqlServerMuDevsSeason21AccountServiceRepository implements 
         $hash = hash('sha256', json_encode($mutation->toArray(), JSON_THROW_ON_ERROR));
 
         return $this->journal->run($connection, $operationKey, $accountId, $hash, function () use ($connection, $accountId, $mutation): NativePurchaseResult {
-            $status = $connection->table('MEMB_STAT')->where('memb___id', $accountId)->value('ConnectStat');
+            $status = $connection->table('MEMB_STAT')->where('memb___id', $accountId)->lockForUpdate()->value('ConnectStat');
             if (GameAccountWriteStatus::blocksWrites($status)
                 || $connection->table('RestoreOffline')->where('Account', $accountId)->where(function ($query): void {
                     $query->whereNull('Status')->orWhere('Status', '<>', 0);

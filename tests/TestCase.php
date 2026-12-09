@@ -2,12 +2,14 @@
 
 namespace Tests;
 
+use App\Game\Contracts\NativeCreditsRepository;
 use App\Game\Contracts\RealmReadRepository;
 use App\Game\Repositories\FixtureRealmReadRepository;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use RuntimeException;
+use Tests\Support\WalletBackedNativeCreditsRepository;
 
 /**
  * Provides project-wide isolation from the live MuOnline database.
@@ -29,7 +31,7 @@ abstract class TestCase extends BaseTestCase
     }
 
     /**
-     * Forces public realm reads to fixtures unless a test explicitly opts in.
+     * Forces public realm reads to fixtures and Credits to the wallet table unless a test explicitly opts in.
      */
     protected function setUp(): void
     {
@@ -39,6 +41,7 @@ abstract class TestCase extends BaseTestCase
 
         config()->set('game.data_source', 'fixture');
         $this->app->bind(RealmReadRepository::class, FixtureRealmReadRepository::class);
+        $this->app->bind(NativeCreditsRepository::class, WalletBackedNativeCreditsRepository::class);
     }
 
     /**

@@ -3,23 +3,28 @@
 namespace App\Providers;
 
 use App\Auth\GameAccountUserProvider;
+use App\Game\Clocks\PostgresRealmClock;
 use App\Game\Clocks\SqlServerRealmClock;
 use App\Game\Clocks\SystemRealmClock;
 use App\Game\Contracts\CastleSiegeReadRepository;
+use App\Game\Contracts\EventRankingRepository;
 use App\Game\Contracts\GameAccountLookupRepository;
 use App\Game\Contracts\GameServerStatus;
 use App\Game\Contracts\GensMembershipRepository;
 use App\Game\Contracts\LuckyCoinBalanceRepository;
 use App\Game\Contracts\MapNameLookup;
 use App\Game\Contracts\MasterProgressionRepository;
+use App\Game\Contracts\NativeCreditsRepository;
 use App\Game\Contracts\RealmClock;
 use App\Game\Contracts\RealmReadRepository;
 use App\Game\Repositories\FixtureRealmReadRepository;
 use App\Game\Repositories\LegacyGameAccountLookupRepository;
 use App\Game\Repositories\UnavailableCastleSiegeReadRepository;
+use App\Game\Repositories\UnavailableEventRankingRepository;
 use App\Game\Repositories\UnavailableGensMembershipRepository;
 use App\Game\Repositories\UnavailableLuckyCoinBalanceRepository;
 use App\Game\Repositories\UnavailableMasterProgressionRepository;
+use App\Game\Repositories\UnavailableNativeCreditsRepository;
 use App\Game\Status\FixtureGameServerStatus;
 use App\Game\Status\TcpGameServerStatus;
 use App\Game\Versions\Contracts\GameDatabaseProfile;
@@ -29,6 +34,8 @@ use App\Game\Versions\Version97d99i\MapNameMapper;
 use App\Installation\Contracts\ApplicationDatabaseInstaller;
 use App\Installation\Contracts\ApplicationDatabaseUninstaller;
 use App\Installation\Contracts\GameDatabaseInstaller;
+use App\Installation\PostgresApplicationDatabaseInstaller;
+use App\Installation\PostgresGameDatabaseInstaller;
 use App\Installation\SqlServerApplicationDatabaseInstaller;
 use App\Installation\SqlServerApplicationDatabaseUninstaller;
 use App\Installation\SqlServerGameDatabaseInstaller;
@@ -104,6 +111,15 @@ class AppServiceProvider extends ServiceProvider
             UnavailableLuckyCoinBalanceRepository::class,
         );
 
+        $this->app->bind(
+            NativeCreditsRepository::class,
+            UnavailableNativeCreditsRepository::class,
+        );
+        $this->app->bind(
+            EventRankingRepository::class,
+            UnavailableEventRankingRepository::class,
+        );
+
         foreach ($versionProfile->repositoryBindings() as $contract => $adapter) {
             $this->app->bind($contract, $adapter);
         }
@@ -120,8 +136,12 @@ class AppServiceProvider extends ServiceProvider
             );
         }
 
+        $gameDatabaseDriver = config('database.connections.game.driver');
+        $databaseClockClass = $gameDatabaseDriver === 'pgsql'
+            ? PostgresRealmClock::class
+            : SqlServerRealmClock::class;
         $clockClass = config('game.data_source') === 'database'
-            ? SqlServerRealmClock::class
+            ? $databaseClockClass
             : SystemRealmClock::class;
         $serverStatusClass = config('game.data_source') === 'database'
             ? TcpGameServerStatus::class
@@ -141,9 +161,19 @@ class AppServiceProvider extends ServiceProvider
                 labels: (array) config('themes.labels', []),
             ),
         );
-        $this->app->bind(ApplicationDatabaseInstaller::class, SqlServerApplicationDatabaseInstaller::class);
+        $this->app->bind(
+            ApplicationDatabaseInstaller::class,
+            fn (Application $application): ApplicationDatabaseInstaller => config('database.default') === 'pgsql'
+                ? $application->make(PostgresApplicationDatabaseInstaller::class)
+                : $application->make(SqlServerApplicationDatabaseInstaller::class),
+        );
         $this->app->bind(ApplicationDatabaseUninstaller::class, SqlServerApplicationDatabaseUninstaller::class);
-        $this->app->bind(GameDatabaseInstaller::class, SqlServerGameDatabaseInstaller::class);
+        $this->app->bind(
+            GameDatabaseInstaller::class,
+            fn (Application $application): GameDatabaseInstaller => config('database.connections.game.driver') === 'pgsql'
+                ? $application->make(PostgresGameDatabaseInstaller::class)
+                : $application->make(SqlServerGameDatabaseInstaller::class),
+        );
     }
 
     /**

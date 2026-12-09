@@ -3,10 +3,10 @@
 namespace App\Http\Controllers\Account;
 
 use App\Auth\GameAccount;
+use App\Economy\AccountCreditsBalanceReader;
 use App\Economy\Actions\PurchaseNativeAccountService;
 use App\Economy\Exceptions\NativePurchaseRejected;
 use App\Economy\NativeCurrency;
-use App\Economy\WalletCurrency;
 use App\Game\Contracts\AccountMembershipReadRepository;
 use App\Game\Contracts\AccountReadRepository;
 use App\Game\Contracts\GameCurrencyBalanceRepository;
@@ -14,7 +14,6 @@ use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Account\ExchangeGameCurrencyRequest;
 use App\Http\Requests\Account\PurchaseGameVipRequest;
-use App\Models\AccountWallet;
 use App\Models\GameCurrencyExchangeRate;
 use App\Models\NativeAccountPurchase;
 use App\Models\VipPlan;
@@ -35,6 +34,7 @@ final class NativeAccountServiceController extends Controller
     public function index(
         Request $request, AccountReadRepository $characters, GameCurrencyBalanceRepository $currencies,
         AccountMembershipReadRepository $membership, GameVersionProfile $profile, ModuleManager $modules,
+        AccountCreditsBalanceReader $creditsBalanceReader,
     ): View {
         $account = $request->user();
         abort_unless($account instanceof GameAccount, 403);
@@ -46,7 +46,7 @@ final class NativeAccountServiceController extends Controller
             'exchangeEnabled' => $exchangeEnabled, 'vipEnabled' => $vipEnabled,
             'balances' => $currencies->forAccount($account->username), 'membership' => $membership->forAccount($account->username),
             'characters' => $characters->charactersFor($account->username),
-            'walletBalance' => (int) (AccountWallet::query()->where('account_id', $account->username)->where('currency', WalletCurrency::Credits)->value('balance') ?? 0),
+            'walletBalance' => $creditsBalanceReader->balance($account->username),
             'rates' => GameCurrencyExchangeRate::query()->where('game_profile_key', $profile->key())->where('enabled', true)->orderBy('id')->get(),
             'plans' => VipPlan::query()->available()->whereNotNull('native_account_level')->orderBy('sort_order')->orderBy('id')->get(),
             'purchases' => NativeAccountPurchase::query()->where('account_id', $account->username)->where('game_profile_key', $profile->key())->latest('id')->limit(30)->get(),

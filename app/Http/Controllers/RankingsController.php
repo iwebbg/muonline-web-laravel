@@ -3,11 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Game\Contracts\CastleSiegeReadRepository;
+use App\Game\Contracts\EventRankingRepository;
 use App\Game\Contracts\GensMembershipRepository;
 use App\Game\Contracts\RealmReadRepository;
 use App\Game\Data\CharacterRankingPage;
+use App\Game\Data\EventRankingPage;
 use App\Game\Data\GensRankingPage;
 use App\Game\Data\GuildRankingPage;
+use App\Game\Rankings\EventRankingEvent;
 use App\Game\Rankings\RankingBoard;
 use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Http\Requests\RankingDataRequest;
@@ -35,6 +38,7 @@ final class RankingsController extends Controller
         RealmReadRepository $realmReadRepository,
         CastleSiegeReadRepository $castleSiegeReadRepository,
         GensMembershipRepository $gensMembershipRepository,
+        EventRankingRepository $eventRankingRepository,
     ): View {
         return view('rankings', [
             'rankingPage' => $this->payload(
@@ -42,7 +46,9 @@ final class RankingsController extends Controller
                 $realmReadRepository,
                 $castleSiegeReadRepository,
                 $gensMembershipRepository,
+                $eventRankingRepository,
             ),
+            'eventRankingEvents' => $this->eventOptions(),
             'rankingDataUrl' => route('rankings.data'),
             'rankingBoards' => $this->rankingBoards(),
             'classFilters' => $this->classFilters(),
@@ -57,12 +63,14 @@ final class RankingsController extends Controller
         RealmReadRepository $realmReadRepository,
         CastleSiegeReadRepository $castleSiegeReadRepository,
         GensMembershipRepository $gensMembershipRepository,
+        EventRankingRepository $eventRankingRepository,
     ): JsonResponse {
         return response()->json($this->payload(
             $request,
             $realmReadRepository,
             $castleSiegeReadRepository,
             $gensMembershipRepository,
+            $eventRankingRepository,
         ));
     }
 
@@ -76,8 +84,16 @@ final class RankingsController extends Controller
         RealmReadRepository $realmReadRepository,
         CastleSiegeReadRepository $castleSiegeReadRepository,
         GensMembershipRepository $gensMembershipRepository,
+        EventRankingRepository $eventRankingRepository,
     ): array {
         $board = $request->board();
+
+        if ($board === RankingBoard::Events) {
+            return $this->eventsPayload(
+                $eventRankingRepository->rankings($request->eventQuery()),
+                $request,
+            );
+        }
 
         if ($board === RankingBoard::CastleSiege) {
             return $this->castleSiegePayload(
@@ -252,6 +268,52 @@ final class RankingsController extends Controller
     }
 
     /**
+     * Serializes one event standings page and echoes the selected event and level.
+     *
+     * @return array<string, mixed>
+     */
+    private function eventsPayload(EventRankingPage $page, RankingDataRequest $request): array
+    {
+        $query = $request->eventQuery();
+        $items = [];
+        $offset = ($page->page - 1) * $page->perPage;
+
+        foreach ($page->entries as $index => $entry) {
+            $items[] = [
+                'rank' => $offset + $index + 1,
+                ...$entry->toArray(),
+                'profile_url' => route('characters.show', $entry->name),
+            ];
+        }
+
+        return [
+            ...$this->basePayload(RankingBoard::Events, $page, $items, $request),
+            'event' => $query->event->key(),
+            'level' => $query->level,
+        ];
+    }
+
+    /**
+     * Lists the selectable events with their castle or square levels for the explorer filters.
+     *
+     * @return list<array{value: string, label: string, levels: list<int>}>
+     */
+    private function eventOptions(): array
+    {
+        $options = [];
+
+        foreach (EventRankingEvent::cases() as $event) {
+            $options[] = [
+                'value' => $event->key(),
+                'label' => __('ui.rankings.events_names.'.$event->key()),
+                'levels' => $event->levels(),
+            ];
+        }
+
+        return $options;
+    }
+
+    /**
      * Adds query state and pagination metadata to a serialized ranking page.
      *
      * @param  list<array<string, mixed>>  $items
@@ -259,7 +321,7 @@ final class RankingsController extends Controller
      */
     private function basePayload(
         RankingBoard $board,
-        CharacterRankingPage|GuildRankingPage|GensRankingPage $page,
+        CharacterRankingPage|GuildRankingPage|GensRankingPage|EventRankingPage $page,
         array $items,
         RankingDataRequest $request,
     ): array {
@@ -267,7 +329,7 @@ final class RankingsController extends Controller
 
         return [
             'board' => $board->value,
-            'class_filter' => in_array($board, [RankingBoard::Guilds, RankingBoard::Gens], true)
+            'class_filter' => in_array($board, [RankingBoard::Guilds, RankingBoard::Gens, RankingBoard::Events], true)
                 ? ''
                 : (string) $request->input('class', ''),
             'search' => trim((string) $request->input('search', '')),
@@ -321,6 +383,10 @@ final class RankingsController extends Controller
 
         if ($this->versionProfile->capabilities()->gens) {
             $boards[] = RankingBoard::Gens->value;
+        }
+
+        if ($this->versionProfile->capabilities()->eventRanking) {
+            $boards[] = RankingBoard::Events->value;
         }
 
         return $boards;

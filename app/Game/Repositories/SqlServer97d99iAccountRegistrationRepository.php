@@ -6,6 +6,7 @@ use App\AccountRegistration\AccountRegistrationBlockReason;
 use App\AccountRegistration\AccountRegistrationResult;
 use App\AccountRegistration\Exceptions\AccountRegistrationRejected;
 use App\Game\Contracts\AccountRegistrationRepository;
+use App\Game\Versions\Version97d99i\AccountPasswordCodec97d99i;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\QueryException;
@@ -21,6 +22,7 @@ final readonly class SqlServer97d99iAccountRegistrationRepository implements Acc
      */
     public function __construct(
         private DatabaseManager $database,
+        private AccountPasswordCodec97d99i $passwordCodec,
     ) {}
 
     /**
@@ -43,12 +45,13 @@ final readonly class SqlServer97d99iAccountRegistrationRepository implements Acc
                 $requiresEmailVerification,
             ): AccountRegistrationResult {
                 $this->rejectExistingAccount($connection, $username);
+                $storedPassword = $this->passwordCodec->encode($password);
 
                 $accountGuid = $connection
                     ->table('MEMB_INFO')
                     ->insertGetId([
                         'memb___id' => $username,
-                        'memb__pwd' => $password,
+                        'memb__pwd' => $storedPassword,
                         'memb_name' => $username,
                         'sno__numb' => '1111111111111',
                         'mail_addr' => $email,
@@ -116,10 +119,14 @@ final readonly class SqlServer97d99iAccountRegistrationRepository implements Acc
     }
 
     /**
-     * Recognizes SQL Server and SQLite unique-key failures without parsing messages.
+     * Recognizes SQL Server, SQLite and PostgreSQL unique-key failures without parsing messages.
      */
     private function isUniqueConstraintViolation(QueryException $exception): bool
     {
+        if (($exception->errorInfo[0] ?? null) === '23505') {
+            return true;
+        }
+
         $driverErrorCode = (int) ($exception->errorInfo[1] ?? 0);
 
         return in_array($driverErrorCode, [19, 2601, 2627], true);

@@ -1,5 +1,6 @@
 <?php
 
+use App\Game\Versions\Interweb97d99i\Interweb97d99iProfile;
 use App\Game\Versions\MuDevsSeason21\MuDevsSeason21Profile;
 use App\Game\Versions\MuEmuSeason6\MuEmuSeason6Profile;
 use App\Game\Versions\Version1_0M\Version1_0MProfile;
@@ -14,6 +15,10 @@ $serverProfileDefaults = match ($serverProfileKey) {
     'darksteam_1_0m' => [
         'name' => 'MuOnline DarksTeam 1.0M',
         'version' => '0.99.60/62T (1.0M)',
+    ],
+    'interweb_97d99i' => [
+        'name' => 'MuOnline Interweb 97d+99i',
+        'version' => '97d + 99i',
     ],
     'muemu_season_6' => [
         'name' => 'MuOnline MuEMU Season 6',
@@ -35,7 +40,7 @@ return [
 
     'database_bootstrap' => [
         'enabled' => env('APP_DB_BOOTSTRAP', false),
-        'admin_connection' => 'game_admin',
+        'admin_connection' => env('GAME_DB_CONNECTION') === 'pgsql' ? 'game_admin_pgsql' : 'game_admin',
         'role' => 'muonline_web_application',
     ],
 
@@ -44,7 +49,10 @@ return [
         FILTER_VALIDATE_BOOL,
     ),
 
-    'account_password_scheme' => env('GAME_ACCOUNT_PASSWORD_SCHEME', 'plaintext'),
+    'account_password_scheme' => env(
+        'GAME_ACCOUNT_PASSWORD_SCHEME',
+        $serverProfileKey === 'interweb_97d99i' ? 'bcrypt' : 'plaintext',
+    ),
 
     'password_reset_ttl_minutes' => (int) env('GAME_PASSWORD_RESET_TTL_MINUTES', 60),
 
@@ -76,7 +84,10 @@ return [
         env('GAME_EVENT_TIMEZONE', 'Europe/Sofia'),
     ),
 
-    'event_profile' => env('GAME_EVENT_PROFILE', $serverProfileKey),
+    'event_profile' => env(
+        'GAME_EVENT_PROFILE',
+        $serverProfileKey === 'interweb_97d99i' ? 'darksteam_97d99i' : $serverProfileKey,
+    ),
 
     'event_home_limit' => (int) env('GAME_EVENT_HOME_LIMIT', 3),
 
@@ -112,5 +123,6 @@ return [
         'darksteam_97d99i' => Version97d99iProfile::class,
         'darksteam_1_0m' => Version1_0MProfile::class,
         'muemu_season_6' => MuEmuSeason6Profile::class,
+        'interweb_97d99i' => Interweb97d99iProfile::class,
     ],
 ];

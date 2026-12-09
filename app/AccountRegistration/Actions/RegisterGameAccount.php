@@ -114,7 +114,7 @@ final readonly class RegisterGameAccount
             );
         }
 
-        if (GameAccountPasswordScheme::tryFrom((string) config('game.account_password_scheme')) === null) {
+        if (GameAccountPasswordScheme::configuredFor((string) config('game.profile.key')) === null) {
             throw new AccountRegistrationRejected(
                 AccountRegistrationBlockReason::PasswordSchemeUnsupported,
                 503,

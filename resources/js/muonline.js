@@ -2289,6 +2289,8 @@ export function rankingExplorer(initialPage, dataUrl) {
         classFilter: initialPage.class_filter,
         search: initialPage.search,
         onlineOnly: initialPage.online_only,
+        eventFilter: initialPage.event ?? 'bc',
+        levelFilter: initialPage.level ?? null,
         pageData: initialPage,
         loading: false,
         failed: false,
@@ -2334,6 +2336,35 @@ export function rankingExplorer(initialPage, dataUrl) {
                 this.onlineOnly = false;
             }
 
+            if (selectedBoard === 'events') {
+                this.classFilter = '';
+                this.eventFilter = 'bc';
+                this.levelFilter = null;
+            }
+
+            await this.loadPage(1);
+        },
+
+        /**
+         * Selects one event of the event standings and resets its castle or square level.
+         *
+         * @param {string} selectedEvent The lowercase event key such as bc, ds, sky, find or race.
+         * @returns {Promise<void>}
+         */
+        async selectEvent(selectedEvent) {
+            this.eventFilter = selectedEvent;
+            this.levelFilter = null;
+            await this.loadPage(1);
+        },
+
+        /**
+         * Selects one castle or square level, or null to add up every level.
+         *
+         * @param {number|null} selectedLevel The level number or null for all levels.
+         * @returns {Promise<void>}
+         */
+        async selectLevel(selectedLevel) {
+            this.levelFilter = selectedLevel;
             await this.loadPage(1);
         },
 
@@ -2436,8 +2467,16 @@ export function rankingExplorer(initialPage, dataUrl) {
                 parameters.set('search', this.search.trim());
             }
 
-            if (['overall', 'pk'].includes(this.board) && this.onlineOnly) {
+            if (['overall', 'pk', 'events'].includes(this.board) && this.onlineOnly) {
                 parameters.set('online', '1');
+            }
+
+            if (this.board === 'events') {
+                parameters.set('event', this.eventFilter);
+
+                if (this.levelFilter !== null) {
+                    parameters.set('level', String(this.levelFilter));
+                }
             }
 
             return parameters;
@@ -2455,6 +2494,8 @@ export function rankingExplorer(initialPage, dataUrl) {
             this.classFilter = parameters.get('class') ?? '';
             this.search = parameters.get('search') ?? '';
             this.onlineOnly = parameters.get('online') === '1';
+            this.eventFilter = parameters.get('event') ?? 'bc';
+            this.levelFilter = parameters.get('level') === null ? null : Number(parameters.get('level'));
 
             await this.loadPage(Number(parameters.get('page') ?? 1), false);
         },

@@ -26,9 +26,11 @@ use App\Game\Contracts\ItemSerialRepository;
 use App\Game\Contracts\ItemStorageRepository;
 use App\Game\Contracts\MarketItemEscrowRepository;
 use App\Game\Contracts\ModerationRepository;
+use App\Game\Contracts\NativeCreditsRepository;
 use App\Game\Contracts\OnlineAccountRepository;
 use App\Game\Contracts\RealmReadRepository;
 use App\Game\Contracts\ZenBankRepository;
+use App\Game\Repositories\MembCreditsRepository;
 use App\Game\Repositories\SqlServer1_0MAccountActivationRepository;
 use App\Game\Repositories\SqlServer1_0MAccountCredentialRepository;
 use App\Game\Repositories\SqlServer1_0MAccountPasswordRecoveryRepository;
@@ -81,6 +83,7 @@ final class Version1_0MProfile implements GameDatabaseProfile, GameVersionProfil
             'Guild' => ['G_Name', 'G_Master', 'G_Score'],
             'GuildMember' => ['Name', 'G_Name'],
             'GameServerInfo' => ['ItemCount'],
+            'MEMB_CREDITS' => ['memb___id', 'credits'],
             'MuCastle_DATA' => [
                 'MAP_SVR_GROUP',
                 'SIEGE_START_DATE',
@@ -108,6 +111,7 @@ final class Version1_0MProfile implements GameDatabaseProfile, GameVersionProfil
             'dbo.Guild' => ['SELECT', 'UPDATE'],
             'dbo.GuildMember' => ['SELECT', 'UPDATE'],
             'dbo.GameServerInfo' => ['SELECT'],
+            'dbo.MEMB_CREDITS' => ['SELECT', 'INSERT', 'UPDATE'],
             'dbo.MuCastle_DATA' => ['SELECT'],
             'dbo.WZ_GetItemSerial' => ['EXECUTE', 'VIEW DEFINITION'],
         ];
@@ -125,6 +129,7 @@ final class Version1_0MProfile implements GameDatabaseProfile, GameVersionProfil
             billingRecord: false,
             itemGenerator: true,
             castleSiege: true,
+            nativeCredits: true,
         );
     }
 
@@ -330,6 +335,7 @@ final class Version1_0MProfile implements GameDatabaseProfile, GameVersionProfil
             ModerationRepository::class => SqlServer1_0MModerationRepository::class,
             OnlineAccountRepository::class => SqlServerOnlineAccountRepository::class,
             ZenBankRepository::class => SqlServer1_0MZenBankRepository::class,
+            NativeCreditsRepository::class => MembCreditsRepository::class,
         ];
     }
 }

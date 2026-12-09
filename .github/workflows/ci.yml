@@ -76,6 +76,9 @@ jobs:
             - name: Run DarksTeam 1.0M SQL Server integration tests
               run: ./docker/compose test-integration-1.0m
 
+            - name: Run Interweb 97d+99i PostgreSQL integration tests
+              run: ./docker/compose test-integration-interweb
+
     frontend:
         name: Frontend
         runs-on: ubuntu-latest
