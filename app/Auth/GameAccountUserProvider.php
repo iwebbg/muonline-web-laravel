@@ -69,7 +69,7 @@ final readonly class GameAccountUserProvider implements UserProvider
     public function validateCredentials(Authenticatable $user, #[SensitiveParameter] array $credentials): bool
     {
         $password = $credentials['password'] ?? null;
-        $passwordScheme = (string) config('game.account_password_scheme');
+        $passwordScheme = GameAccountPasswordScheme::configuredFor((string) config('game.profile.key'));
 
         if (! $user instanceof GameAccount || $user->blocked) {
             return false;
@@ -79,7 +79,7 @@ final readonly class GameAccountUserProvider implements UserProvider
             return false;
         }
 
-        return match (GameAccountPasswordScheme::tryFrom($passwordScheme)) {
+        return match ($passwordScheme) {
             GameAccountPasswordScheme::Plaintext => hash_equals($user->getAuthPassword(), $password),
             GameAccountPasswordScheme::Bcrypt => str_starts_with($user->getAuthPassword(), '$2') && password_verify($password, $user->getAuthPassword()),
             GameAccountPasswordScheme::DarksTeamMd5 => $this->validatesDarksTeamMd5($user, $password),

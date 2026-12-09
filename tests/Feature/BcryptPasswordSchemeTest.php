@@ -27,9 +27,10 @@ final class BcryptPasswordSchemeTest extends TestCase
         parent::setUp();
 
         if (config('game.profile.key') !== 'darksteam_97d99i') {
-            $this->markTestSkipped('The bcrypt scheme applies to the 97d+99i repositories.');
+            $this->markTestSkipped('The test swaps the profile key itself; run it from the default profile.');
         }
 
+        config()->set('game.profile.key', 'interweb_97d99i');
         config()->set('game.account_password_scheme', 'bcrypt');
         config()->set('database.connections.game', [
             'driver' => 'sqlite',
@@ -57,6 +58,17 @@ final class BcryptPasswordSchemeTest extends TestCase
         $this->assertNotSame('secret1', $stored);
         $this->assertTrue($this->validates('player01', 'secret1'));
         $this->assertFalse($this->validates('player01', 'wrong99'));
+    }
+
+    /**
+     * Confirms bcrypt is refused outside the Interweb profile instead of locking players out.
+     */
+    public function test_bcrypt_is_not_accepted_for_other_profiles(): void
+    {
+        config()->set('game.profile.key', 'darksteam_97d99i');
+        $this->gameConnection()->table('MEMB_INFO')->insert($this->account('dark01', password_hash('secret1', PASSWORD_BCRYPT)));
+
+        $this->assertFalse($this->validates('dark01', 'secret1'));
     }
 
     /**

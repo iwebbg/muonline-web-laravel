@@ -177,8 +177,8 @@ Interweb stores `MEMB_INFO.memb__pwd` as a bcrypt hash (cost 10, `$2b$`), so
 `GAME_ACCOUNT_PASSWORD_SCHEME=bcrypt` is its default. The new scheme is handled
 by `AccountPasswordCodec97d99i` for registration, sign-in, password change and
 recovery on the 97d+99i repositories; old plain-text values open nothing, and
-the game client's 10-character password limit still applies. Use `bcrypt` only
-with the 97d+99i family.
+the game client's 10-character password limit still applies. Other profiles
+refuse `bcrypt` (`GameAccountPasswordScheme::configuredFor`).
 
 Interweb also has an **Events** board in the public rankings, read from the
 server's own `public."EventRanking"` table (`Interweb97d99iEventRankingRepository`,
