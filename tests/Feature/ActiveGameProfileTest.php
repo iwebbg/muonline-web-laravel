@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Game\Contracts\CastleSiegeReadRepository;
+use App\Game\Contracts\NativeCreditsRepository;
 use App\Game\Contracts\RealmReadRepository;
 use App\Game\Versions\Contracts\GameDatabaseProfile;
 use App\Game\Versions\Contracts\GameVersionProfile;
@@ -18,6 +19,11 @@ use Tests\TestCase;
 final class ActiveGameProfileTest extends TestCase
 {
     use LazilyRefreshDatabase;
+
+    /**
+     * Subclass profiles that reuse a matrix profile's rules and have their own focused tests.
+     */
+    private const PROFILES_COVERED_BY_PARENT_PROFILE = ['interweb_97d99i'];
 
     /**
      * Keeps administrative support available independently of game-specific feature gates.
@@ -56,6 +62,7 @@ final class ActiveGameProfileTest extends TestCase
             static fn (string $profile): bool => $profile !== '',
         ));
         $configuredProfiles = array_keys((array) config('game.version_profiles', []));
+        $configuredProfiles = array_values(array_diff($configuredProfiles, self::PROFILES_COVERED_BY_PARENT_PROFILE));
 
         sort($matrixProfiles);
         sort($configuredProfiles);
@@ -71,7 +78,7 @@ final class ActiveGameProfileTest extends TestCase
         $profile = $this->app->make(GameVersionProfile::class);
 
         foreach ($profile->repositoryBindings() as $contract => $adapter) {
-            if (in_array($contract, [RealmReadRepository::class, CastleSiegeReadRepository::class], true)) {
+            if (in_array($contract, [RealmReadRepository::class, CastleSiegeReadRepository::class, NativeCreditsRepository::class], true)) {
                 continue;
             }
 

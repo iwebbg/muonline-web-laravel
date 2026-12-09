@@ -35,6 +35,8 @@ final readonly class GameVersionCapabilities
         public bool $gameCurrencyExchange = false,
         public bool $accountVip = false,
         public bool $journaledIdentityServices = false,
+        public bool $nativeCredits = false,
+        public bool $eventRanking = false,
     ) {}
 
     /**

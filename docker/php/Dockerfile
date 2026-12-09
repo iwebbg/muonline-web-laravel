@@ -16,6 +16,7 @@ RUN apt-get update \
         libfcgi-bin \
         libicu-dev \
         libonig-dev \
+        libpq-dev \
         libzip-dev \
         unzip \
     && curl --fail --show-error --silent --location \
@@ -32,6 +33,7 @@ RUN apt-get update \
         intl \
         mbstring \
         pcntl \
+        pdo_pgsql \
         zip \
     && pecl install \
         "sqlsrv-${SQLSRV_VERSION}" \

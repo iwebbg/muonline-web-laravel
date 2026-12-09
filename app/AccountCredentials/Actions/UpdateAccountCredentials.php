@@ -96,7 +96,7 @@ final readonly class UpdateAccountCredentials
             );
         }
 
-        if (GameAccountPasswordScheme::tryFrom((string) config('game.account_password_scheme')) === null) {
+        if (GameAccountPasswordScheme::configuredFor((string) config('game.profile.key')) === null) {
             throw new AccountCredentialUpdateRejected(
                 AccountCredentialBlockReason::PasswordSchemeUnsupported,
                 503,

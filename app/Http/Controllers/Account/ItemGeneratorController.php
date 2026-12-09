@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\Account;
 
 use App\Auth\GameAccount;
-use App\Economy\WalletCurrency;
+use App\Economy\AccountCreditsBalanceReader;
 use App\Game\Contracts\ItemGeneratorCatalog;
 use App\Game\Contracts\ItemGrantRules;
 use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Http\AccountPanelConfiguration;
 use App\Http\Controllers\Controller;
-use App\Models\AccountWallet;
 use App\Shop\EconomySettingReader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -30,6 +29,7 @@ final class ItemGeneratorController extends Controller
         AccountPanelConfiguration $configuration,
         GameVersionProfile $versionProfile,
         EconomySettingReader $economySettingReader,
+        AccountCreditsBalanceReader $creditsBalanceReader,
     ): View {
         $account = $request->user();
 
@@ -42,10 +42,7 @@ final class ItemGeneratorController extends Controller
             $itemsByCode[(string) $item['code']] = $item;
         }
 
-        $balance = AccountWallet::query()
-            ->where('account_id', $account->username)
-            ->where('currency', WalletCurrency::Credits)
-            ->value('balance') ?? 0;
+        $balance = $creditsBalanceReader->balance($account->username);
 
         return view('account.item-generator', [
             'itemsByCode' => $itemsByCode,

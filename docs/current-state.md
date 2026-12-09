@@ -157,6 +157,74 @@ and **MuOnline**, with distinct restricted logins:
   `GAME_DB_READONLY=false` and `GAME_WRITES_ENABLED=true` only after the
   read-only `game:doctor` commissioning check and disposable-account tests pass.
 
+## Interweb 97d+99i (PostgreSQL) and game-owned Credits
+
+`interweb_97d99i` is the DarksTeam 97d+99i rule set running on the PostgreSQL
+server in `muserver-linux-docker-97d99i`. Its 23 legacy tables keep their exact
+names and columns, so classes, items and every `SqlServer97d99i*` repository are
+shared. Dialect differences are handled inside those repositories (`ilike`
+search, `NULLS`-safe ranking order, `decode(?, 'hex')` item writes, bytea
+streams, SQLSTATE 23505) plus `Postgres97d99iItemSerialRepository`
+(`public."WZ_GetItemSerial"()`) and `PostgresRealmClock`. Configure it with
+`GAME_SERVER_PROFILE=interweb_97d99i`, `GAME_DB_CONNECTION=pgsql`,
+`GAME_DB_PORT=5432` and `GAME_DB_SSLMODE`. The PHP image now includes
+`pdo_pgsql`. The server owns its schema (its own migrations). With
+`APP_DB_BOOTSTRAP=true` the first start creates two restricted roles through a
+temporary administrator that is then cleared: `mu_web_app` (not superuser, no
+`CREATE ROLE`, owns only `MuOnline_Web`) and `mu_web_game` (CONNECT, USAGE on
+`public`, SELECT on every table, and writes only where the repositories write:
+`MEMB_INFO` insert/update, `VI_CURR_INFO` insert, `Character`, `warehouse`,
+`OptionData` update, `MEMB_CREDITS` insert/update, `UPDATE(ServerName)` on
+`MEMB_STAT` so escrow can lock `ConnectStat`, EXECUTE on `WZ_GetItemSerial`).
+Nothing is granted on the server's private `mu_runtime` schema.
+
+PostgreSQL 18 is exercised for real by `./docker/compose test-integration-interweb`
+(also a CI step): the game schema is a dump of the server's own migrations
+(`tests/Fixtures/Postgres/interweb-97d99i-schema.sql`, regenerate it with
+`pg_dump --schema-only --no-owner --no-privileges` after running
+`node src/migrate.ts` in `services/dataserver`), the bootstrap commands create
+the two roles, and `tests/IntegrationInterweb` runs only as those roles. It
+covers `php artisan migrate`, registration, activation, sign-in, password
+change and recovery with bcrypt (plain-text values are refused), rankings and
+the Events board, `MEMB_CREDITS` (two concurrent requests, one row), market
+and character-bag escrow including the `MEMB_STAT` row lock, the realm clock,
+item serials and UTC. Known server-side blocker: the `mu_runtime` trigger
+functions and `WZ_GetItemSerial` are not `SECURITY DEFINER` in the server's own
+migrations, so escrow writes and serial reservation would fail for `mu_web_game`.
+The suite applies `tests/Fixtures/Postgres/interweb-97d99i-security-definer.sql`
+after the dump as a stand-in; remove that file and its compose mount once the
+server ships `SECURITY DEFINER` for `track_character_items`,
+`track_warehouse_items`, `track_warehouse_bank_epoch`, `track_ground_item` and
+`WZ_GetItemSerial` and the dump is refreshed.
+
+Interweb stores `MEMB_INFO.memb__pwd` as a bcrypt hash (cost 10, `$2b$`), so
+`GAME_ACCOUNT_PASSWORD_SCHEME=bcrypt` is its default. The new scheme is handled
+by `AccountPasswordCodec97d99i` for registration, sign-in, password change and
+recovery on the 97d+99i repositories; old plain-text values open nothing, and
+the game client's 10-character password limit still applies. Other profiles
+refuse `bcrypt` (`GameAccountPasswordScheme::configuredFor`).
+
+Interweb also has an **Events** board in the public rankings, read from the
+server's own `public."EventRanking"` table (`Interweb97d99iEventRankingRepository`,
+capability `eventRanking`). One tab with event filters Blood Castle, Devil
+Square, Sky, Find and Race; Blood Castle (castles 1-6) and Devil Square
+(squares 1-4) also filter by level, otherwise levels are added up per
+character. Ordering is wins, then points; columns are wins, points and events
+played, with search and online-only. Other profiles do not list the board.
+After changing `resources/js/muonline.js` run `npm run build`.
+
+On `darksteam_97d99i`, `darksteam_1_0m` and `interweb_97d99i`, Credits are one
+balance: the game's `MEMB_CREDITS`. `AdjustWalletBalance` writes it through
+`NativeCreditsRepository` (`MembCreditsRepository`, which locks the account row
+and updates or inserts the single row) and keeps `account_wallets` and
+`wallet_transactions` as a mirror and ledger; screens read through
+`AccountCreditsBalanceReader`. The game write commits before the ledger write
+and is reversed if that write fails. After switching an existing site run
+`php artisan credits:migrate-to-native --dry-run`, then without `--dry-run`, once:
+it adds each website-only balance to `MEMB_CREDITS` and sets
+`account_wallets.native_migrated_at`. MuEMU S6 and S21 keep the website wallet.
+The 1.0M schema extension creates `MEMB_CREDITS` when it is missing.
+
 ## Architecture patterns
 
 ### Version profiles

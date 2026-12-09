@@ -11,8 +11,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Stores the current application-owned balance for one game account and currency.
+ *
+ * On profiles with game-owned Credits the balance is a mirror of MEMB_CREDITS, and native_migrated_at
+ * records that any older website-only balance was already moved into the game table.
  */
-#[Fillable(['account_id', 'currency', 'balance'])]
+#[Fillable(['account_id', 'currency', 'balance', 'native_migrated_at'])]
 final class AccountWallet extends Model
 {
     /** @use HasFactory<AccountWalletFactory> */
@@ -38,6 +41,7 @@ final class AccountWallet extends Model
         return [
             'currency' => WalletCurrency::class,
             'balance' => 'integer',
+            'native_migrated_at' => 'datetime',
         ];
     }
 }

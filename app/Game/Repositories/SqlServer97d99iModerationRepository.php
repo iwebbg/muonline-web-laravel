@@ -52,7 +52,7 @@ final readonly class SqlServer97d99iModerationRepository implements ModerationRe
             $characterAccountIds = $this->database
                 ->connection('game')
                 ->table('Character')
-                ->where('Name', 'like', '%'.$search.'%')
+                ->where('Name', $this->searchOperator(), '%'.$search.'%')
                 ->distinct()
                 ->pluck('AccountID')
                 ->map(static fn (mixed $accountId): string => (string) $accountId)
@@ -92,9 +92,10 @@ final readonly class SqlServer97d99iModerationRepository implements ModerationRe
 
         if ($search !== null) {
             $searchPattern = '%'.$search.'%';
+            $searchOperator = $this->searchOperator();
 
-            $query->where(static function (Builder $query) use ($characterAccountIds, $searchPattern): void {
-                $query->where('accounts.memb___id', 'like', $searchPattern);
+            $query->where(static function (Builder $query) use ($characterAccountIds, $searchPattern, $searchOperator): void {
+                $query->where('accounts.memb___id', $searchOperator, $searchPattern);
 
                 if ($characterAccountIds !== []) {
                     $query->orWhereIn('accounts.memb___id', $characterAccountIds);
@@ -127,6 +128,16 @@ final readonly class SqlServer97d99iModerationRepository implements ModerationRe
     }
 
     /**
+     * Chooses the substring operator; PostgreSQL needs ILIKE to match SQL Server's case-insensitive search.
+     */
+    private function searchOperator(): string
+    {
+        $driverName = $this->database->connection('game')->getDriverName();
+
+        return $driverName === 'pgsql' ? 'ilike' : 'like';
+    }
+
+    /**
      * Finds character names and their current control and account states.
      *
      * @return list<ModerationTarget>
@@ -148,11 +159,12 @@ final readonly class SqlServer97d99iModerationRepository implements ModerationRe
 
         if ($search !== null) {
             $searchPattern = '%'.$search.'%';
+            $searchOperator = $this->searchOperator();
 
-            $query->where(static function (Builder $query) use ($searchPattern): void {
+            $query->where(static function (Builder $query) use ($searchPattern, $searchOperator): void {
                 $query
-                    ->where('characters.Name', 'like', $searchPattern)
-                    ->orWhere('characters.AccountID', 'like', $searchPattern);
+                    ->where('characters.Name', $searchOperator, $searchPattern)
+                    ->orWhere('characters.AccountID', $searchOperator, $searchPattern);
             });
         }
 

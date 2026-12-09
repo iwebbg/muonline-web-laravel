@@ -7,10 +7,13 @@ use App\Economy\WalletAdjustmentBlockReason;
 use App\Economy\WalletCurrency;
 use App\Economy\WalletTransactionType;
 use App\Game\Contracts\GameAccountLookupRepository;
+use App\Game\Contracts\NativeCreditsRepository;
+use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Models\AccountWallet;
 use App\Models\WalletTransaction;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 /**
  * Applies one idempotent, append-only administrator wallet adjustment atomically.
@@ -20,10 +23,12 @@ final readonly class AdjustWalletBalance
     private const MAX_BALANCE = 9_000_000_000_000_000;
 
     /**
-     * Creates the action with the active game-account existence boundary.
+     * Creates the action with the account lookup, active profile and game Credits adapter.
      */
     public function __construct(
         private GameAccountLookupRepository $accountLookup,
+        private GameVersionProfile $versionProfile,
+        private NativeCreditsRepository $nativeCredits,
     ) {}
 
     /**
@@ -112,6 +117,22 @@ final readonly class AdjustWalletBalance
                     ->where('currency', $currency)
                     ->lockForUpdate()
                     ->firstOrFail();
+                $usesNativeCredits = $this->versionProfile->capabilities()->nativeCredits;
+
+                if ($usesNativeCredits) {
+                    return $this->recordNativeAdjustment(
+                        wallet: $wallet,
+                        accountId: $accountId,
+                        currency: $currency,
+                        type: $type,
+                        amount: $amount,
+                        reason: $reason,
+                        administratorId: $administratorId,
+                        idempotencyKey: $idempotencyKey,
+                        requestHash: $requestHash,
+                    );
+                }
+
                 $balanceBefore = $wallet->balance;
                 $balanceAfter = $balanceBefore + $amount;
 
@@ -131,20 +152,19 @@ final readonly class AdjustWalletBalance
                     'balance' => $balanceAfter,
                 ]);
 
-                return WalletTransaction::query()->create([
-                    'idempotency_key' => $idempotencyKey,
-                    'request_hash' => $requestHash,
-                    'account_wallet_id' => $wallet->getKey(),
-                    'account_id' => $accountId,
-                    'currency' => $currency->value,
-                    'type' => $type->value,
-                    'amount' => $amount,
-                    'balance_before' => $balanceBefore,
-                    'balance_after' => $balanceAfter,
-                    'reason' => $reason,
-                    'metadata' => null,
-                    'performed_by_administrator_id' => $administratorId,
-                ]);
+                return $this->createLedgerEntry(
+                    wallet: $wallet,
+                    accountId: $accountId,
+                    currency: $currency,
+                    type: $type,
+                    amount: $amount,
+                    balanceBefore: $balanceBefore,
+                    balanceAfter: $balanceAfter,
+                    reason: $reason,
+                    administratorId: $administratorId,
+                    idempotencyKey: $idempotencyKey,
+                    requestHash: $requestHash,
+                );
             }, attempts: 3);
         } catch (QueryException $exception) {
             $existingTransaction = WalletTransaction::query()
@@ -157,6 +177,102 @@ final readonly class AdjustWalletBalance
 
             throw $exception;
         }
+    }
+
+    /**
+     * Applies the delta to the game's MEMB_CREDITS balance and mirrors it into the website ledger.
+     *
+     * The game write commits first because it lives in another database. If the ledger write then fails, the
+     * game change is reversed so both sides keep one balance.
+     *
+     * @throws WalletAdjustmentRejected When the game balance cannot take the change.
+     * @throws Throwable When the ledger write fails after the game balance was restored.
+     */
+    private function recordNativeAdjustment(
+        AccountWallet $wallet,
+        string $accountId,
+        WalletCurrency $currency,
+        WalletTransactionType $type,
+        int $amount,
+        string $reason,
+        ?int $administratorId,
+        string $idempotencyKey,
+        string $requestHash,
+    ): WalletTransaction {
+        $change = $this->nativeCredits->apply($accountId, $amount);
+
+        try {
+            $this->mirrorNativeBalance($wallet, $change->balanceAfter);
+
+            return $this->createLedgerEntry(
+                wallet: $wallet,
+                accountId: $accountId,
+                currency: $currency,
+                type: $type,
+                amount: $amount,
+                balanceBefore: $change->balanceBefore,
+                balanceAfter: $change->balanceAfter,
+                reason: $reason,
+                administratorId: $administratorId,
+                idempotencyKey: $idempotencyKey,
+                requestHash: $requestHash,
+            );
+        } catch (Throwable $exception) {
+            $this->nativeCredits->apply($accountId, -$amount);
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * Copies the game balance into the wallet row unless it still holds an unmigrated website-only balance.
+     *
+     * Overwriting such a balance would lose Credits that `credits:migrate-to-native` has yet to move.
+     */
+    private function mirrorNativeBalance(AccountWallet $wallet, int $balanceAfter): void
+    {
+        $holdsUnmigratedBalance = $wallet->native_migrated_at === null && $wallet->balance > 0;
+
+        if ($holdsUnmigratedBalance) {
+            return;
+        }
+
+        $wallet->update([
+            'balance' => $balanceAfter,
+            'native_migrated_at' => $wallet->native_migrated_at ?? now(),
+        ]);
+    }
+
+    /**
+     * Appends the immutable ledger row for one completed balance change.
+     */
+    private function createLedgerEntry(
+        AccountWallet $wallet,
+        string $accountId,
+        WalletCurrency $currency,
+        WalletTransactionType $type,
+        int $amount,
+        int $balanceBefore,
+        int $balanceAfter,
+        string $reason,
+        ?int $administratorId,
+        string $idempotencyKey,
+        string $requestHash,
+    ): WalletTransaction {
+        return WalletTransaction::query()->create([
+            'idempotency_key' => $idempotencyKey,
+            'request_hash' => $requestHash,
+            'account_wallet_id' => $wallet->getKey(),
+            'account_id' => $accountId,
+            'currency' => $currency->value,
+            'type' => $type->value,
+            'amount' => $amount,
+            'balance_before' => $balanceBefore,
+            'balance_after' => $balanceAfter,
+            'reason' => $reason,
+            'metadata' => null,
+            'performed_by_administrator_id' => $administratorId,
+        ]);
     }
 
     /**

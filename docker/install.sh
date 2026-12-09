@@ -163,10 +163,12 @@ choose_profile() {
     local selection
     local position
     local -a profiles=()
+    # interweb_97d99i runs on PostgreSQL, which this SQL Server installer does not configure.
 
     mapfile -t profiles < <(awk '
         /\047version_profiles\047 => \[/ { registry = 1; next }
         registry && /\]/ { exit }
+        registry && /interweb_97d99i/ { next }
         registry && /=>/ { split($0, parts, "\047"); print parts[2] }
     ' "$project_directory/config/game.php")
 

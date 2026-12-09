@@ -127,6 +127,13 @@ CREATE TABLE [dbo].[MEMB_STAT] (
 );
 GO
 
+CREATE TABLE [dbo].[MEMB_CREDITS] (
+    [memb___id] [varchar](10) NOT NULL,
+    [credits] [int] NOT NULL CONSTRAINT [DF_MEMB_CREDITS_credits] DEFAULT (0),
+    CONSTRAINT [PK_MEMB_CREDITS] PRIMARY KEY CLUSTERED ([memb___id] ASC)
+);
+GO
+
 CREATE TABLE [dbo].[warehouse] (
     [AccountID] [varchar](10) NOT NULL,
     [Items] [varbinary](1200) NULL,

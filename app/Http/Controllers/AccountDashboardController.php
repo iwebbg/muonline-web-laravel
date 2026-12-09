@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Auth\GameAccount;
 use App\CharacterServices\CharacterClassChangeResolver;
 use App\CharacterServices\CharacterServiceType;
-use App\Economy\WalletCurrency;
+use App\Economy\AccountCreditsBalanceReader;
 use App\Game\Contracts\AccountMembershipReadRepository;
 use App\Game\Contracts\AccountReadRepository;
 use App\Game\Contracts\BattleCoreReadRepository;
@@ -18,7 +18,6 @@ use App\Game\Operations\CharacterOperationStatus;
 use App\Game\Versions\CharacterClassDefinition;
 use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Http\AccountPanelConfiguration;
-use App\Models\AccountWallet;
 use App\Models\CharacterServiceOperation;
 use App\Models\VipEntitlement;
 use App\Models\VipPlan;
@@ -52,6 +51,7 @@ final class AccountDashboardController extends Controller
         private readonly MasterProgressionRepository $masterProgressionRepository,
         private readonly GensMembershipRepository $gensMembershipRepository,
         private readonly LuckyCoinBalanceRepository $luckyCoinBalanceRepository,
+        private readonly AccountCreditsBalanceReader $creditsBalanceReader,
         private readonly ?GameCurrencyBalanceRepository $currencyBalanceRepository = null,
         private readonly ?BattleCoreReadRepository $battleCoreReadRepository = null,
         private readonly ?AccountMembershipReadRepository $accountMembershipReadRepository = null,
@@ -118,12 +118,9 @@ final class AccountDashboardController extends Controller
         $vipEnabled = $this->moduleManager->enabled(ServerModule::Vip)
             && $this->versionProfile->capabilities()->characterVip;
         $creditsEnabled = $this->moduleManager->enabled(ServerModule::Credits);
-        $wallet = $vipEnabled || $creditsEnabled
-            ? AccountWallet::query()
-                ->where('account_id', $account->username)
-                ->where('currency', WalletCurrency::Credits)
-                ->first()
-            : null;
+        $walletBalance = $vipEnabled || $creditsEnabled
+            ? $this->creditsBalanceReader->balance($account->username)
+            : 0;
         $vipPlanEntries = $vipEnabled
             ? VipPlan::query()
                 ->available()
@@ -279,7 +276,7 @@ final class AccountDashboardController extends Controller
         return view('account.dashboard', [
             'account' => $account,
             'characters' => $characters,
-            'walletBalance' => $wallet?->balance ?? 0,
+            'walletBalance' => $walletBalance,
             'luckyCoinBalance' => $luckyCoinBalance,
             'nativeCurrencyBalances' => $nativeCurrencyBalances,
             'battleCore' => $this->battleCoreReadRepository?->forAccount($account->username),

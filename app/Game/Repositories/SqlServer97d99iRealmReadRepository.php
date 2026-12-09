@@ -19,7 +19,9 @@ use App\Game\Rankings\RankingBoard;
 use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Game\Versions\Version97d99i\GuildMarkDecoder;
 use App\Game\Versions\Version97d99i\MapNameMapper;
+use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\Query\Builder;
 use stdClass;
 
 /**
@@ -192,7 +194,7 @@ final class SqlServer97d99iRealmReadRepository implements RealmReadRepository
         }
 
         if ($query->search !== '') {
-            $builder->where('characters.Name', 'like', '%'.$query->search.'%');
+            $builder->where('characters.Name', $this->searchOperator($connection), '%'.$query->search.'%');
         }
 
         if ($query->onlineOnly) {
@@ -202,14 +204,12 @@ final class SqlServer97d99iRealmReadRepository implements RealmReadRepository
         $total = (int) (clone $builder)->count('characters.Name');
 
         if ($query->board === RankingBoard::PlayerKillers) {
-            $builder
-                ->orderByDesc('characters.PkCount')
-                ->orderByDesc('characters.PkLevel');
+            $this->orderDescending($builder, $connection, 'characters.PkCount');
+            $this->orderDescending($builder, $connection, 'characters.PkLevel');
         } elseif ($query->board !== RankingBoard::Staff) {
-            $builder
-                ->orderByDesc('characters.GrandResets')
-                ->orderByDesc('characters.Resets')
-                ->orderByDesc('characters.cLevel');
+            $this->orderDescending($builder, $connection, 'characters.GrandResets');
+            $this->orderDescending($builder, $connection, 'characters.Resets');
+            $this->orderDescending($builder, $connection, 'characters.cLevel');
         }
 
         $rows = $builder
@@ -267,16 +267,19 @@ final class SqlServer97d99iRealmReadRepository implements RealmReadRepository
         $builder = $connection->table('Guild');
 
         if ($query->search !== '') {
-            $builder->where(function ($searchBuilder) use ($query): void {
+            $searchOperator = $this->searchOperator($connection);
+
+            $builder->where(function ($searchBuilder) use ($query, $searchOperator): void {
                 $searchBuilder
-                    ->where('G_Name', 'like', '%'.$query->search.'%')
-                    ->orWhere('G_Master', 'like', '%'.$query->search.'%');
+                    ->where('G_Name', $searchOperator, '%'.$query->search.'%')
+                    ->orWhere('G_Master', $searchOperator, '%'.$query->search.'%');
             });
         }
 
         $total = (int) (clone $builder)->count('G_Name');
+        $this->orderDescending($builder, $connection, 'G_Score');
+
         $rows = $builder
-            ->orderByDesc('G_Score')
             ->orderBy('G_Name')
             ->offset(($query->page - 1) * $query->perPage)
             ->limit($query->perPage)
@@ -336,7 +339,7 @@ final class SqlServer97d99iRealmReadRepository implements RealmReadRepository
             score: (int) $row->score,
             members: (int) $row->members,
             markColors: $this->guildMarkDecoder->colors(
-                is_string($row->mark) ? $row->mark : '',
+                $this->markBytes($row->mark),
             ),
         );
     }
@@ -346,12 +349,12 @@ final class SqlServer97d99iRealmReadRepository implements RealmReadRepository
      */
     public function publicCharacter(string $characterName): ?PublicCharacterProfile
     {
-        $row = $this->database
-            ->connection($this->rankingConnectionName())
+        $connection = $this->database->connection($this->rankingConnectionName());
+        $builder = $connection
             ->table('Character as characters')
             ->leftJoin('MEMB_STAT as account_status', 'characters.AccountID', '=', 'account_status.memb___id')
-            ->leftJoin('GuildMember as guild_member', 'characters.Name', '=', 'guild_member.Name')
-            ->where('characters.Name', $characterName)
+            ->leftJoin('GuildMember as guild_member', 'characters.Name', '=', 'guild_member.Name');
+        $row = $this->whereNameEquals($builder, $connection, 'characters.Name', $characterName)
             ->first([
                 'characters.Name as name',
                 'characters.cLevel as level',
@@ -388,14 +391,71 @@ final class SqlServer97d99iRealmReadRepository implements RealmReadRepository
     }
 
     /**
+     * Matches one name exactly; PostgreSQL compares case-sensitively, so it is lowered to match SQL Server's collation.
+     */
+    private function whereNameEquals(Builder $builder, ConnectionInterface $connection, string $column, string $name): Builder
+    {
+        if ($connection->getDriverName() !== 'pgsql') {
+            return $builder->where($column, $name);
+        }
+
+        return $builder->whereRaw(
+            'lower('.$builder->getGrammar()->wrap($column).' COLLATE "C") = lower(? COLLATE "C")',
+            [$name],
+        );
+    }
+
+    /**
+     * Chooses the substring operator; PostgreSQL needs ILIKE to match SQL Server's case-insensitive search.
+     */
+    private function searchOperator(ConnectionInterface $connection): string
+    {
+        return $connection->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+    }
+
+    /**
+     * Orders descending with empty values last, which PostgreSQL does not do by default.
+     */
+    private function orderDescending(
+        Builder $builder,
+        ConnectionInterface $connection,
+        string $column,
+    ): void {
+        if ($connection->getDriverName() !== 'pgsql') {
+            $builder->orderByDesc($column);
+
+            return;
+        }
+
+        $wrappedColumn = $connection->getQueryGrammar()->wrap($column);
+        $builder->orderByRaw('COALESCE('.$wrappedColumn.', 0) DESC');
+    }
+
+    /**
+     * Returns guild emblem bytes whether the driver hands them out as a string or a stream.
+     */
+    private function markBytes(mixed $value): string
+    {
+        if (is_string($value)) {
+            return $value;
+        }
+
+        if (is_resource($value)) {
+            $bytes = stream_get_contents($value);
+
+            return $bytes === false ? '' : $bytes;
+        }
+
+        return '';
+    }
+
+    /**
      * Returns one guild and roster from the public ranking connection.
      */
     public function publicGuild(string $guildName): ?PublicGuildProfile
     {
         $connection = $this->database->connection($this->rankingConnectionName());
-        $guild = $connection
-            ->table('Guild')
-            ->where('G_Name', $guildName)
+        $guild = $this->whereNameEquals($connection->table('Guild'), $connection, 'G_Name', $guildName)
             ->first([
                 'G_Name as name',
                 'G_Master as master',
@@ -412,7 +472,7 @@ final class SqlServer97d99iRealmReadRepository implements RealmReadRepository
             ->table('GuildMember as guild_members')
             ->join('Character as characters', 'guild_members.Name', '=', 'characters.Name')
             ->leftJoin('MEMB_STAT as account_status', 'characters.AccountID', '=', 'account_status.memb___id')
-            ->where('guild_members.G_Name', $guildName)
+            ->where('guild_members.G_Name', (string) $guild->name)
             ->orderByDesc('characters.GrandResets')
             ->orderByDesc('characters.Resets')
             ->orderBy('characters.Name')
@@ -447,7 +507,7 @@ final class SqlServer97d99iRealmReadRepository implements RealmReadRepository
             score: (int) $guild->score,
             notice: (string) ($guild->notice ?? ''),
             markColors: $this->guildMarkDecoder->colors(
-                is_string($guild->mark) ? $guild->mark : '',
+                $this->markBytes($guild->mark),
             ),
             members: $members,
         );

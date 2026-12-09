@@ -1,6 +1,9 @@
 <?php
 
-return [
+/*
+ * Interweb 97d+99i starts from the DarksTeam 97d+99i schedule and adds its own automatic events at the end of this file.
+ */
+$eventConfiguration = [
     'profiles' => [
         'mudevs_season_21' => [
             'name' => 'MUDevs Season 21 ep1–2',
@@ -803,3 +806,95 @@ return [
         ],
     ],
 ];
+
+$interwebSchedule = [
+    'happy-hour' => [
+        [
+            'key' => 'happy-hour',
+            'name' => 'Happy Hour',
+            'location' => 'Realm-wide',
+            'accent' => 'amber',
+            'enabled' => true,
+            'duration_minutes' => 60,
+            'times' => ['21:00'],
+            'source' => 'config/events/EventManager.json event 0 (every day) and MU_HAPPY_HOUR_DURATION',
+        ],
+        [
+            'key' => 'happy-hour-evening',
+            'name' => 'Happy Hour (Sunday and Monday)',
+            'location' => 'Realm-wide',
+            'accent' => 'amber',
+            'enabled' => true,
+            'duration_minutes' => 60,
+            'days_of_week' => [7, 1],
+            'times' => ['19:00'],
+            'source' => 'config/events/EventManager.json event 0 on Sunday and Monday',
+        ],
+    ],
+    'lucky-mixes' => [
+        [
+            'key' => 'lucky-mixes',
+            'name' => 'Lucky Mixes',
+            'location' => 'Chaos Machine',
+            'accent' => 'violet',
+            'enabled' => true,
+            'duration_minutes' => 5,
+            'times' => ['10:00'],
+            'source' => 'config/events/EventManager.json event 4',
+        ],
+        [
+            'key' => 'find-event',
+            'name' => 'Find Event',
+            'location' => 'A random map',
+            'accent' => 'crimson',
+            'enabled' => true,
+            'duration_minutes' => 15,
+            'times' => ['18:00'],
+            'source' => 'config/events/EventManager.json event 5; 5 minute countdown plus MU_FIND_EVENT_MINUTES',
+        ],
+        [
+            'key' => 'drop-event',
+            'name' => 'Drop Event',
+            'location' => 'Lorencia, Devias or Noria',
+            'accent' => 'amber',
+            'enabled' => true,
+            'duration_minutes' => 10,
+            'times' => ['20:00'],
+            'source' => 'config/events/EventManager.json event 6; 5 minute countdown, then the items lie on the ground',
+        ],
+        [
+            'key' => 'race-event',
+            'name' => 'Race Event',
+            'location' => 'Lorencia race track',
+            'accent' => 'violet',
+            'enabled' => true,
+            'duration_minutes' => 15,
+            'times' => ['22:00'],
+            'source' => 'config/events/EventManager.json event 7; 5 minute countdown plus MU_RACE_EVENT_MINUTES',
+        ],
+    ],
+];
+$interwebEvents = [];
+
+foreach ($eventConfiguration['profiles']['darksteam_97d99i']['events'] as $darksteamEvent) {
+    $replacement = $interwebSchedule[$darksteamEvent['key']] ?? null;
+
+    if ($replacement === null) {
+        $interwebEvents[] = $darksteamEvent;
+
+        continue;
+    }
+
+    foreach ($replacement as $interwebEvent) {
+        $interwebEvents[] = $interwebEvent;
+    }
+}
+
+$eventConfiguration['profiles']['interweb_97d99i'] = [
+    ...$eventConfiguration['profiles']['darksteam_97d99i'],
+    'name' => 'Interweb MuServer 97d+99i',
+    'reference' => 'config/events/EventManager.json and config/settings/events of muserver-linux-docker-97d99i',
+    'events' => $interwebEvents,
+];
+
+return $eventConfiguration;

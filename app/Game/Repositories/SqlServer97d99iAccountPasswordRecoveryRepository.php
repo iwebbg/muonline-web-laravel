@@ -6,6 +6,7 @@ use App\AccountRecovery\Exceptions\PasswordRecoveryRejected;
 use App\AccountRecovery\PasswordRecoveryBlockReason;
 use App\AccountRecovery\PasswordResetRecipient;
 use App\Game\Contracts\AccountPasswordRecoveryRepository;
+use App\Game\Versions\Version97d99i\AccountPasswordCodec97d99i;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Str;
 use SensitiveParameter;
@@ -19,7 +20,10 @@ final readonly class SqlServer97d99iAccountPasswordRecoveryRepository implements
     /**
      * Creates the adapter with Laravel's game connection manager.
      */
-    public function __construct(private DatabaseManager $database) {}
+    public function __construct(
+        private DatabaseManager $database,
+        private AccountPasswordCodec97d99i $passwordCodec,
+    ) {}
 
     /**
      * Finds an exact account and email pair without returning password data.
@@ -76,7 +80,7 @@ final readonly class SqlServer97d99iAccountPasswordRecoveryRepository implements
             $updatedRows = $connection
                 ->table('MEMB_INFO')
                 ->where('memb___id', $accountId)
-                ->update(['memb__pwd' => $newPassword]);
+                ->update(['memb__pwd' => $this->passwordCodec->encode($newPassword)]);
 
             if ($updatedRows !== 1) {
                 throw new PasswordRecoveryRejected(

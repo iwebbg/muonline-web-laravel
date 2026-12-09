@@ -110,7 +110,7 @@ final readonly class ResetGameAccountPassword
             );
         }
 
-        if (GameAccountPasswordScheme::tryFrom((string) config('game.account_password_scheme')) === null) {
+        if (GameAccountPasswordScheme::configuredFor((string) config('game.profile.key')) === null) {
             throw new PasswordRecoveryRejected(
                 PasswordRecoveryBlockReason::PasswordSchemeUnsupported,
                 503,

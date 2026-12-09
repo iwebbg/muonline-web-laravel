@@ -208,10 +208,27 @@ final class DiagnoseGameDatabase extends Command
     }
 
     /**
-     * Confirms SQL Server exposes the authoritative item serial procedure.
+     * Confirms the game database exposes the authoritative item serial procedure or function.
      */
     private function verifyItemSerialSource(Connection $connection): bool
     {
+        if ($connection->getDriverName() === 'pgsql') {
+            $function = $connection->selectOne(
+                'SELECT to_regprocedure(?) AS function_id',
+                ['public."WZ_GetItemSerial"()'],
+            );
+
+            if ($function === null || $function->function_id === null) {
+                $this->components->error('Missing required game function: public."WZ_GetItemSerial"()');
+
+                return false;
+            }
+
+            $this->components->info('Authoritative item serial function is available.');
+
+            return true;
+        }
+
         if ($connection->getDriverName() !== 'sqlsrv') {
             $this->components->warn('Item serial procedure verification skipped for a non-SQL Server test connection.');
 

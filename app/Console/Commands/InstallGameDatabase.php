@@ -33,8 +33,8 @@ final class InstallGameDatabase extends Command
             return self::FAILURE;
         }
 
-        if (config('database.connections.game.driver') !== 'sqlsrv') {
-            $this->components->error('Automatic game database access installation requires GAME_DB_CONNECTION=sqlsrv.');
+        if (! in_array(config('database.connections.game.driver'), ['sqlsrv', 'pgsql'], true)) {
+            $this->components->error('Automatic game database access installation requires GAME_DB_CONNECTION=sqlsrv or pgsql.');
 
             return self::FAILURE;
         }
@@ -42,21 +42,21 @@ final class InstallGameDatabase extends Command
         $databaseName = $this->configuredString('database.connections.game.database');
         $loginName = $this->configuredString('database.connections.game.username');
         $loginPassword = $this->configuredString('database.connections.game.password', trim: false);
-        $adminLoginName = $this->configuredString('database.connections.game_admin.username');
+        $adminLoginName = $this->configuredString('database.connections.'.config('game.database_bootstrap.admin_connection').'.username');
         $adminPassword = $this->configuredString(
-            'database.connections.game_admin.password',
+            'database.connections.'.config('game.database_bootstrap.admin_connection').'.password',
             trim: false,
         );
-        $applicationLoginName = $this->configuredString('database.connections.sqlsrv.username');
+        $applicationLoginName = $this->configuredString('database.connections.'.(config('database.default') === 'pgsql' ? 'pgsql' : 'sqlsrv').'.username');
         $roleName = $this->configuredString('game.database_bootstrap.role');
 
-        if (in_array(mb_strtolower($databaseName), ['master', 'model', 'msdb', 'tempdb'], true)) {
+        if (in_array(mb_strtolower($databaseName), ['master', 'model', 'msdb', 'tempdb', 'postgres', 'template0', 'template1'], true)) {
             $this->components->error('GAME_DB_MUONLINE must identify an existing game database.');
 
             return self::FAILURE;
         }
 
-        if ($loginName === '' || strcasecmp($loginName, 'sa') === 0) {
+        if ($loginName === '' || in_array(strtolower($loginName), ['sa', 'postgres'], true)) {
             $this->components->error('GAME_DB_USERNAME must be a dedicated non-administrator login.');
 
             return self::FAILURE;
@@ -105,8 +105,12 @@ final class InstallGameDatabase extends Command
 
         try {
             $installer->install($installation);
-        } catch (Throwable) {
+        } catch (Throwable $exception) {
             $this->components->error('Game database access installation failed. Check the database and temporary administrator credentials.');
+
+            if ($this->output->isVerbose()) {
+                $this->line($exception::class.': '.$exception->getMessage());
+            }
 
             return self::FAILURE;
         }

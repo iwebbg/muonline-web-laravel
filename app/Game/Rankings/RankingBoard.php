@@ -13,4 +13,5 @@ enum RankingBoard: string
     case Guilds = 'guilds';
     case CastleSiege = 'castle_siege';
     case Gens = 'gens';
+    case Events = 'events';
 }
