@@ -975,3 +975,54 @@
         grid-row: span 2;
     }
 }
+
+/*
+ * 6 · Page headers and access terminal
+ */
+
+/* Inner-page banners inherit the fantasy photograph from the default theme; replace it with the aurora grid. */
+.theme-aether [class*='backgrounds/default.jpg'] {
+    background-image:
+        linear-gradient(rgb(148 180 255 / 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(148 180 255 / 0.05) 1px, transparent 1px),
+        radial-gradient(40rem 20rem at 85% 0%, rgb(139 123 255 / 0.35), transparent 70%),
+        radial-gradient(34rem 18rem at 0% 100%, rgb(94 234 212 / 0.2), transparent 70%) !important;
+    background-size: 3.5rem 3.5rem, 3.5rem 3.5rem, auto, auto !important;
+    opacity: 0.9 !important;
+}
+
+.theme-aether main h1.font-display {
+    font-weight: 700;
+    letter-spacing: -0.045em;
+}
+
+.theme-aether .aether-access {
+    display: grid;
+    max-width: 38rem;
+    gap: 2rem;
+    padding-block: 3.5rem 2rem;
+}
+
+.theme-aether .aether-access-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 6vw, 4.2rem);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 0.98;
+    color: white;
+}
+
+.theme-aether .outcome-card {
+    border-color: var(--aether-line);
+    border-radius: 0.2rem;
+    background: rgb(148 180 255 / 0.03);
+}
+
+.theme-aether .outcome-card > span {
+    font-family: var(--font-hud);
+}
+
+/* Arbitrary large radii written directly in markup collapse to the same technical corner. */
+.theme-aether [class*='rounded-['] {
+    border-radius: 0.35rem;
+}
