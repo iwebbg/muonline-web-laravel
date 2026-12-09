@@ -162,3 +162,214 @@
         display: none;
     }
 }
+
+/* Brand lockup */
+.theme-aether .aether-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    min-width: 0;
+}
+
+.theme-aether .aether-brand-mark {
+    display: grid;
+    width: 2.7rem;
+    height: 2.7rem;
+    flex: none;
+    place-items: center;
+    overflow: hidden;
+    background: linear-gradient(140deg, var(--aether-cyan), var(--aether-violet));
+    clip-path: polygon(0 22%, 22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%);
+    color: #031018;
+    font-family: var(--font-hud);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+}
+
+.theme-aether .aether-brand-title {
+    display: block;
+    overflow: hidden;
+    color: white;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.theme-aether .aether-brand-subtitle {
+    display: block;
+    overflow: hidden;
+    color: var(--aether-cyan);
+    font-family: var(--font-hud);
+    font-size: 0.6rem;
+    letter-spacing: 0.22em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+/* Navigation list shared by the rail and the mobile drawer */
+.theme-aether .aether-nav {
+    display: grid;
+    gap: 0.2rem;
+}
+
+.theme-aether .aether-nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 0.9rem;
+    color: var(--color-silver);
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: color 160ms ease, background-color 160ms ease, padding-left 160ms ease;
+}
+
+.theme-aether .aether-nav-link::before {
+    position: absolute;
+    top: 0.55rem;
+    bottom: 0.55rem;
+    left: 0;
+    width: 2px;
+    background: var(--aether-cyan);
+    box-shadow: 0 0 14px var(--aether-cyan);
+    content: '';
+    opacity: 0;
+    transform: scaleY(0.2);
+    transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.theme-aether .aether-nav-link:hover {
+    background: rgb(148 180 255 / 0.06);
+    color: white;
+    padding-left: 1.1rem;
+}
+
+.theme-aether .aether-nav-link-active {
+    background: linear-gradient(90deg, rgb(94 234 212 / 0.14), transparent);
+    color: white;
+}
+
+.theme-aether .aether-nav-link-active::before {
+    opacity: 1;
+    transform: scaleY(1);
+}
+
+.theme-aether .aether-nav-index {
+    width: 1.3rem;
+    color: var(--color-steel);
+    font-family: var(--font-hud);
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+}
+
+.theme-aether .aether-nav-link-active .aether-nav-index {
+    color: var(--aether-cyan);
+}
+
+.theme-aether .aether-nav-icon {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+    color: var(--aether-cyan);
+    opacity: 0.8;
+}
+
+/* Rail footer: account actions */
+.theme-aether .aether-rail-account {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: auto;
+    border-top: 1px solid var(--aether-line);
+    padding-top: 1.2rem;
+}
+
+.theme-aether .aether-operator {
+    display: block;
+    border: 1px solid var(--aether-line);
+    background: rgb(94 234 212 / 0.05);
+    padding: 0.7rem 0.9rem;
+    transition: border-color 160ms ease;
+}
+
+.theme-aether .aether-operator:hover {
+    border-color: var(--aether-line-strong);
+}
+
+.theme-aether .aether-operator-label,
+.theme-aether .aether-hud-label {
+    display: block;
+    color: var(--aether-cyan);
+    font-family: var(--font-hud);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.theme-aether .aether-operator-name {
+    display: block;
+    overflow: hidden;
+    margin-top: 0.2rem;
+    color: white;
+    font-weight: 700;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Mobile top bar and drawer */
+.theme-aether .aether-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    border-bottom: 1px solid var(--aether-line);
+    background: rgb(4 6 12 / 0.86);
+    backdrop-filter: blur(18px);
+}
+
+.theme-aether .aether-drawer {
+    max-height: calc(100vh - 4rem);
+    overflow-y: auto;
+    border-top: 1px solid var(--aether-line);
+}
+
+/* Footer */
+.theme-aether .aether-footer {
+    position: relative;
+    margin-top: 5rem;
+    border-top: 1px solid var(--aether-line);
+    background: rgb(4 6 12 / 0.7);
+    color: var(--color-steel);
+    font-family: var(--font-hud);
+    font-size: 0.74rem;
+}
+
+.theme-aether .aether-footer nav a {
+    transition: color 160ms ease;
+}
+
+.theme-aether .aether-footer nav a:hover {
+    color: var(--aether-cyan);
+}
+
+/* Cookie notice docks to the corner as a compact HUD card. */
+.theme-aether .aether-cookie {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    left: 1rem;
+    z-index: 80;
+    max-width: 24rem;
+    margin-left: auto;
+    border: 1px solid var(--aether-line-strong);
+    background: rgb(7 11 22 / 0.96);
+    padding: 1.2rem;
+    box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.6), 0 0 0 1px rgb(94 234 212 / 0.06);
+    clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 0 100%);
+    backdrop-filter: blur(16px);
+}
