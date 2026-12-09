@@ -382,13 +382,9 @@
  */
 
 .theme-aether .button,
-.theme-aether .panel-card,
 .theme-aether .realm-card,
 .theme-aether .event-card,
-.theme-aether .ranking-showcase-card,
-.theme-aether .glass-stat,
-.theme-aether .outcome-card,
-.theme-aether .character-portrait-card {
+.theme-aether .ranking-showcase-card {
     border-radius: 0;
     clip-path: polygon(0 0, calc(100% - var(--aether-chamfer)) 0, 100% var(--aether-chamfer), 100% 100%, var(--aether-chamfer) 100%, 0 calc(100% - var(--aether-chamfer)));
 }
@@ -551,18 +547,41 @@
 
 /* Surfaces */
 .theme-aether .panel-card {
-    border: 0;
-    background:
-        linear-gradient(var(--aether-surface-solid), var(--aether-surface-solid)) padding-box,
-        linear-gradient(140deg, rgb(94 234 212 / 0.5), rgb(148 180 255 / 0.12) 35%, rgb(139 123 255 / 0.4)) border-box;
+    position: relative;
+    border: 1px solid var(--aether-line);
+    border-radius: 0.3rem;
+    background: linear-gradient(170deg, #0c1326, var(--aether-surface-solid));
     box-shadow: none;
-    outline: 1px solid var(--aether-line);
-    outline-offset: -1px;
     backdrop-filter: none;
 }
 
+/* Corner ticks give every panel an instrument-bezel feel without clipping tooltips. */
+.theme-aether .panel-card::before,
+.theme-aether .panel-card::after {
+    position: absolute;
+    width: 0.9rem;
+    height: 0.9rem;
+    border: 0 solid var(--aether-cyan);
+    content: '';
+    pointer-events: none;
+}
+
+.theme-aether .panel-card::before {
+    top: -1px;
+    left: -1px;
+    border-top-width: 2px;
+    border-left-width: 2px;
+}
+
+.theme-aether .panel-card::after {
+    right: -1px;
+    bottom: -1px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+}
+
 .theme-aether .panel-card-accent {
-    outline-color: var(--aether-line-strong);
+    border-color: var(--aether-line-strong);
     background:
         radial-gradient(circle at 100% 0, rgb(94 234 212 / 0.14), transparent 12rem),
         var(--aether-surface-solid);
@@ -606,9 +625,8 @@
 }
 
 .theme-aether .glass-stat {
-    border: 0;
-    outline: 1px solid var(--aether-line);
-    outline-offset: -1px;
+    border-color: var(--aether-line);
+    border-radius: 0.2rem;
     background: rgb(148 180 255 / 0.04);
 }
 
