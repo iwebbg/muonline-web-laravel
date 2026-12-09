@@ -140,7 +140,7 @@ final readonly class SqlServerMuDevsSeason21CharacterServiceRepository implement
         int $amount,
         ?PurchasedResetPolicy $policy,
     ): CharacterServiceResult {
-        $status = $connection->table('MEMB_STAT')->where('memb___id', $accountId)->value('ConnectStat');
+        $status = $connection->table('MEMB_STAT')->where('memb___id', $accountId)->lockForUpdate()->value('ConnectStat');
 
         if (GameAccountWriteStatus::blocksWrites($status)) {
             throw new CharacterServiceRejected(CharacterServiceBlockReason::CharacterOnline);
