@@ -51,7 +51,7 @@
                     </label>
                     <label
                         class="flex min-h-12 items-center gap-3 rounded-xl border border-white/10 bg-black/20 px-4 text-sm text-silver"
-                        x-show="['overall', 'pk', 'staff'].includes(board)"
+                        x-show="['overall', 'pk', 'staff', 'events'].includes(board)"
                     >
                         <input
                             type="checkbox"
@@ -62,6 +62,46 @@
                         {{ __('ui.rankings.online_only') }}
                     </label>
                 </div>
+            </div>
+
+            <div class="mt-5 border-t border-white/8 pt-5" x-cloak x-show="board === 'events'">
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-steel">{{ __('ui.rankings.filter_by_event') }}</p>
+                <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="{{ __('ui.rankings.filter_by_event') }}">
+                    @foreach ($eventRankingEvents as $eventOption)
+                        <button
+                            type="button"
+                            class="rounded-xl border px-4 py-2 text-xs font-bold transition"
+                            x-bind:class="eventFilter === '{{ $eventOption['value'] }}' ? 'border-gold/50 bg-gold/10 text-gold' : 'border-white/10 text-steel hover:border-white/25 hover:text-white'"
+                            x-on:click="selectEvent('{{ $eventOption['value'] }}')"
+                        >
+                            {{ $eventOption['label'] }}
+                        </button>
+                    @endforeach
+                </div>
+                @foreach ($eventRankingEvents as $eventOption)
+                    @if ($eventOption['levels'] !== [])
+                        <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="{{ __('ui.rankings.filter_by_level') }}" x-cloak x-show="eventFilter === '{{ $eventOption['value'] }}'">
+                            <button
+                                type="button"
+                                class="rounded-xl border px-3 py-2 text-xs font-bold transition"
+                                x-bind:class="levelFilter === null ? 'border-gold/50 bg-gold/10 text-gold' : 'border-white/10 text-steel hover:border-white/25 hover:text-white'"
+                                x-on:click="selectLevel(null)"
+                            >
+                                {{ __('ui.rankings.all_levels') }}
+                            </button>
+                            @foreach ($eventOption['levels'] as $eventLevel)
+                                <button
+                                    type="button"
+                                    class="rounded-xl border px-3 py-2 text-xs font-bold transition"
+                                    x-bind:class="levelFilter === {{ $eventLevel }} ? 'border-gold/50 bg-gold/10 text-gold' : 'border-white/10 text-steel hover:border-white/25 hover:text-white'"
+                                    x-on:click="selectLevel({{ $eventLevel }})"
+                                >
+                                    {{ __('ui.rankings.events_level_names.'.strtoupper($eventOption['value']), ['level' => $eventLevel]) }}
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
+                @endforeach
             </div>
 
             <div class="mt-5 border-t border-white/8 pt-5" x-show="['overall', 'pk', 'staff'].includes(board)">
@@ -94,7 +134,7 @@
         <div class="mt-7 flex flex-wrap items-end justify-between gap-4">
             <div>
                 <p class="eyebrow" x-show="board === 'staff'">{{ __('ui.rankings.staff') }}</p>
-                <p class="eyebrow" x-show="board !== 'staff'" x-text="board === 'castle_siege' ? @js(__('ui.rankings.castle_siege_owner')) : (board === 'guilds' ? @js(__('ui.rankings.guilds')) : (board === 'gens' ? @js(__('ui.rankings.gens_standings')) : (board === 'pk' ? @js(__('ui.rankings.top_pk')) : @js(__('ui.rankings.overall')))))"></p>
+                <p class="eyebrow" x-show="board !== 'staff'" x-text="board === 'castle_siege' ? @js(__('ui.rankings.castle_siege_owner')) : (board === 'guilds' ? @js(__('ui.rankings.guilds')) : (board === 'gens' ? @js(__('ui.rankings.gens_standings')) : (board === 'events' ? @js(__('ui.rankings.events_standings')) : (board === 'pk' ? @js(__('ui.rankings.top_pk')) : @js(__('ui.rankings.overall'))))))"></p>
                 <h2 class="mt-2 font-display text-4xl text-white" x-text="board === 'staff' ? @js(__('ui.rankings.staff_heading')) : @js(__('ui.rankings.leaderboard'))">{{ __('ui.rankings.leaderboard') }}</h2>
             </div>
             <p class="text-sm text-steel">
@@ -147,6 +187,13 @@
                                                 <div class="rounded-xl border border-red-300/15 bg-red-400/[0.04] p-3"><strong class="block text-red-200" x-text="entry.pk_count"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.pk_kills') }}</span></div>
                                                 <div class="rounded-xl border border-white/8 bg-white/[0.025] p-3"><strong class="block text-white" x-text="entry.pk_level"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.pk_level') }}</span></div>
                                                 <div class="rounded-xl border border-white/8 bg-white/[0.025] p-3"><strong class="block text-white" x-text="entry.resets"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.home.resets') }}</span></div>
+                                            </div>
+                                        </template>
+                                        <template x-if="board === 'events'">
+                                            <div class="contents">
+                                                <div class="rounded-xl border border-white/8 bg-white/[0.025] p-3"><strong class="block text-white" x-text="entry.wins.toLocaleString()"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.wins') }}</span></div>
+                                                <div class="rounded-xl border border-white/8 bg-white/[0.025] p-3"><strong class="block text-white" x-text="entry.points.toLocaleString()"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.points') }}</span></div>
+                                                <div class="rounded-xl border border-white/8 bg-white/[0.025] p-3"><strong class="block text-white" x-text="entry.plays.toLocaleString()"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.plays') }}</span></div>
                                             </div>
                                         </template>
                                         <template x-if="board === 'gens'">
@@ -236,6 +283,13 @@
                                     <p class="text-right"><strong class="block text-white" x-text="entry.pk_level"></strong><span class="text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.pk_level') }}</span></p>
                                 </div>
                             </template>
+                            <template x-if="board === 'events'">
+                                <div class="contents">
+                                    <p class="text-right"><strong class="block text-white" x-text="entry.wins.toLocaleString()"></strong><span class="text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.wins') }}</span></p>
+                                    <p class="text-right"><strong class="block text-white" x-text="entry.points.toLocaleString()"></strong><span class="text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.points') }}</span></p>
+                                    <p class="text-right"><strong class="block text-white" x-text="entry.plays.toLocaleString()"></strong><span class="text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.plays') }}</span></p>
+                                </div>
+                            </template>
                             <template x-if="board === 'gens'">
                                 <div class="contents">
                                     <p class="text-right"><strong class="block text-white" x-text="entry.contribution.toLocaleString()"></strong><span class="text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.contribution') }}</span></p>
@@ -256,7 +310,7 @@
 
             <div class="panel-card p-10 text-center text-steel" x-show="!failed && pageData.items.length === 0">
                 <p x-show="board === 'staff'">{{ __('ui.rankings.no_staff') }}</p>
-                <p x-show="board !== 'staff'" x-text="board === 'castle_siege' ? @js(__('ui.rankings.no_castle_owner')) : (board === 'guilds' ? @js(__('ui.rankings.no_guilds')) : (board === 'gens' ? @js(__('ui.rankings.no_gens_members')) : @js(__('ui.rankings.no_players'))))"></p>
+                <p x-show="board !== 'staff'" x-text="board === 'castle_siege' ? @js(__('ui.rankings.no_castle_owner')) : (board === 'guilds' ? @js(__('ui.rankings.no_guilds')) : (board === 'gens' ? @js(__('ui.rankings.no_gens_members')) : (board === 'events' ? @js(__('ui.rankings.no_event_standings')) : @js(__('ui.rankings.no_players')))))"></p>
             </div>
         </div>
 

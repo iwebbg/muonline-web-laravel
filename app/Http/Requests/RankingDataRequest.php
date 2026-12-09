@@ -3,8 +3,10 @@
 namespace App\Http\Requests;
 
 use App\Game\Data\CharacterRankingQuery;
+use App\Game\Data\EventRankingQuery;
 use App\Game\Data\GensRankingQuery;
 use App\Game\Data\GuildRankingQuery;
+use App\Game\Rankings\EventRankingEvent;
 use App\Game\Rankings\RankingBoard;
 use App\Game\Versions\Contracts\GameVersionProfile;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -38,6 +40,11 @@ final class RankingDataRequest extends FormRequest
             'per_page' => ['sometimes', 'integer', 'min:2', 'max:25'],
             'search' => ['sometimes', 'nullable', 'string', 'max:50'],
             'online' => ['sometimes', 'boolean'],
+            'event' => ['sometimes', 'nullable', Rule::in(array_map(
+                static fn (EventRankingEvent $event): string => $event->key(),
+                EventRankingEvent::cases(),
+            ))],
+            'level' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:6'],
         ];
     }
 
@@ -63,7 +70,7 @@ final class RankingDataRequest extends FormRequest
         );
         $board = $this->board();
 
-        if (in_array($board, [RankingBoard::Guilds, RankingBoard::CastleSiege, RankingBoard::Gens], true)) {
+        if (in_array($board, [RankingBoard::Guilds, RankingBoard::CastleSiege, RankingBoard::Gens, RankingBoard::Events], true)) {
             $board = RankingBoard::Overall;
         }
 
@@ -86,6 +93,25 @@ final class RankingDataRequest extends FormRequest
             page: max(1, $this->integer('page', 1)),
             perPage: max(2, min($this->integer('per_page', 12), 25)),
             search: trim((string) $this->input('search', '')),
+        );
+    }
+
+    /**
+     * Creates the typed event leaderboard query; an unknown level for the event adds up all its levels.
+     */
+    public function eventQuery(): EventRankingQuery
+    {
+        $event = EventRankingEvent::fromKey((string) $this->input('event')) ?? EventRankingEvent::BloodCastle;
+        $requestedLevel = $this->integer('level');
+        $level = in_array($requestedLevel, $event->levels(), true) ? $requestedLevel : null;
+
+        return new EventRankingQuery(
+            event: $event,
+            level: $level,
+            page: max(1, $this->integer('page', 1)),
+            perPage: max(2, min($this->integer('per_page', 12), 25)),
+            search: trim((string) $this->input('search', '')),
+            onlineOnly: $this->boolean('online'),
         );
     }
 
@@ -137,6 +163,10 @@ final class RankingDataRequest extends FormRequest
 
         if ($this->versionProfile()->capabilities()->gens) {
             $boards[] = RankingBoard::Gens->value;
+        }
+
+        if ($this->versionProfile()->capabilities()->eventRanking) {
+            $boards[] = RankingBoard::Events->value;
         }
 
         return $boards;

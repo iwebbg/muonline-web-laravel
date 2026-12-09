@@ -7,6 +7,7 @@ use App\Game\Clocks\PostgresRealmClock;
 use App\Game\Clocks\SqlServerRealmClock;
 use App\Game\Clocks\SystemRealmClock;
 use App\Game\Contracts\CastleSiegeReadRepository;
+use App\Game\Contracts\EventRankingRepository;
 use App\Game\Contracts\GameAccountLookupRepository;
 use App\Game\Contracts\GameServerStatus;
 use App\Game\Contracts\GensMembershipRepository;
@@ -19,6 +20,7 @@ use App\Game\Contracts\RealmReadRepository;
 use App\Game\Repositories\FixtureRealmReadRepository;
 use App\Game\Repositories\LegacyGameAccountLookupRepository;
 use App\Game\Repositories\UnavailableCastleSiegeReadRepository;
+use App\Game\Repositories\UnavailableEventRankingRepository;
 use App\Game\Repositories\UnavailableGensMembershipRepository;
 use App\Game\Repositories\UnavailableLuckyCoinBalanceRepository;
 use App\Game\Repositories\UnavailableMasterProgressionRepository;
@@ -110,6 +112,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             NativeCreditsRepository::class,
             UnavailableNativeCreditsRepository::class,
+        );
+        $this->app->bind(
+            EventRankingRepository::class,
+            UnavailableEventRankingRepository::class,
         );
 
         foreach ($versionProfile->repositoryBindings() as $contract => $adapter) {

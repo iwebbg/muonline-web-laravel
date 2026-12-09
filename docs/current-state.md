@@ -173,6 +173,15 @@ SQL Server only; PostgreSQL grants are managed on the server. PostgreSQL is only
 exercised by the SQLite-backed suite and the server project's own
 compatibility tests, not by a PostgreSQL integration run in this repository.
 
+Interweb also has an **Events** board in the public rankings, read from the
+server's own `public."EventRanking"` table (`Interweb97d99iEventRankingRepository`,
+capability `eventRanking`). One tab with event filters Blood Castle, Devil
+Square, Sky, Find and Race; Blood Castle (castles 1-6) and Devil Square
+(squares 1-4) also filter by level, otherwise levels are added up per
+character. Ordering is wins, then points; columns are wins, points and events
+played, with search and online-only. Other profiles do not list the board.
+After changing `resources/js/muonline.js` run `npm run build`.
+
 On `darksteam_97d99i`, `darksteam_1_0m` and `interweb_97d99i`, Credits are one
 balance: the game's `MEMB_CREDITS`. `AdjustWalletBalance` writes it through
 `NativeCreditsRepository` (`MembCreditsRepository`, which locks the account row
