@@ -81,6 +81,7 @@ final readonly class GameAccountUserProvider implements UserProvider
 
         return match (GameAccountPasswordScheme::tryFrom($passwordScheme)) {
             GameAccountPasswordScheme::Plaintext => hash_equals($user->getAuthPassword(), $password),
+            GameAccountPasswordScheme::Bcrypt => str_starts_with($user->getAuthPassword(), '$2') && password_verify($password, $user->getAuthPassword()),
             GameAccountPasswordScheme::DarksTeamMd5 => $this->validatesDarksTeamMd5($user, $password),
             default => false,
         };

@@ -49,7 +49,10 @@ return [
         FILTER_VALIDATE_BOOL,
     ),
 
-    'account_password_scheme' => env('GAME_ACCOUNT_PASSWORD_SCHEME', 'plaintext'),
+    'account_password_scheme' => env(
+        'GAME_ACCOUNT_PASSWORD_SCHEME',
+        $serverProfileKey === 'interweb_97d99i' ? 'bcrypt' : 'plaintext',
+    ),
 
     'password_reset_ttl_minutes' => (int) env('GAME_PASSWORD_RESET_TTL_MINUTES', 60),
 

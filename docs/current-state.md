@@ -173,6 +173,13 @@ SQL Server only; PostgreSQL grants are managed on the server. PostgreSQL is only
 exercised by the SQLite-backed suite and the server project's own
 compatibility tests, not by a PostgreSQL integration run in this repository.
 
+Interweb stores `MEMB_INFO.memb__pwd` as a bcrypt hash (cost 10, `$2b$`), so
+`GAME_ACCOUNT_PASSWORD_SCHEME=bcrypt` is its default. The new scheme is handled
+by `AccountPasswordCodec97d99i` for registration, sign-in, password change and
+recovery on the 97d+99i repositories; old plain-text values open nothing, and
+the game client's 10-character password limit still applies. Use `bcrypt` only
+with the 97d+99i family.
+
 Interweb also has an **Events** board in the public rankings, read from the
 server's own `public."EventRanking"` table (`Interweb97d99iEventRankingRepository`,
 capability `eventRanking`). One tab with event filters Blood Castle, Devil

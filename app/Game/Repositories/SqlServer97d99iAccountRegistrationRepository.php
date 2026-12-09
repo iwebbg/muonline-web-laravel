@@ -6,6 +6,7 @@ use App\AccountRegistration\AccountRegistrationBlockReason;
 use App\AccountRegistration\AccountRegistrationResult;
 use App\AccountRegistration\Exceptions\AccountRegistrationRejected;
 use App\Game\Contracts\AccountRegistrationRepository;
+use App\Game\Versions\Version97d99i\AccountPasswordCodec97d99i;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\QueryException;
@@ -21,6 +22,7 @@ final readonly class SqlServer97d99iAccountRegistrationRepository implements Acc
      */
     public function __construct(
         private DatabaseManager $database,
+        private AccountPasswordCodec97d99i $passwordCodec,
     ) {}
 
     /**
@@ -43,12 +45,13 @@ final readonly class SqlServer97d99iAccountRegistrationRepository implements Acc
                 $requiresEmailVerification,
             ): AccountRegistrationResult {
                 $this->rejectExistingAccount($connection, $username);
+                $storedPassword = $this->passwordCodec->encode($password);
 
                 $accountGuid = $connection
                     ->table('MEMB_INFO')
                     ->insertGetId([
                         'memb___id' => $username,
-                        'memb__pwd' => $password,
+                        'memb__pwd' => $storedPassword,
                         'memb_name' => $username,
                         'sno__numb' => '1111111111111',
                         'mail_addr' => $email,

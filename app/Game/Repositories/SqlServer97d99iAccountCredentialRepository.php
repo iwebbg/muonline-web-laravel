@@ -6,6 +6,7 @@ use App\AccountCredentials\AccountCredentialBlockReason;
 use App\AccountCredentials\AccountCredentialResult;
 use App\AccountCredentials\Exceptions\AccountCredentialUpdateRejected;
 use App\Game\Contracts\AccountCredentialRepository;
+use App\Game\Versions\Version97d99i\AccountPasswordCodec97d99i;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Support\Str;
 use SensitiveParameter;
@@ -21,6 +22,7 @@ final readonly class SqlServer97d99iAccountCredentialRepository implements Accou
      */
     public function __construct(
         private DatabaseManager $database,
+        private AccountPasswordCodec97d99i $passwordCodec,
     ) {}
 
     /**
@@ -59,7 +61,7 @@ final readonly class SqlServer97d99iAccountCredentialRepository implements Accou
 
             $storedPassword = (string) $account->memb__pwd;
 
-            if (! hash_equals($storedPassword, $currentPassword)) {
+            if (! $this->passwordCodec->verify($currentPassword, $storedPassword)) {
                 throw new AccountCredentialUpdateRejected(
                     AccountCredentialBlockReason::CurrentPasswordInvalid,
                 );
@@ -70,7 +72,7 @@ final readonly class SqlServer97d99iAccountCredentialRepository implements Accou
                 : (string) $account->mail_addr;
             $emailChanged = Str::lower((string) $currentEmail) !== Str::lower($email);
             $passwordChanged = $newPassword !== null
-                && ! hash_equals($storedPassword, $newPassword);
+                && ! $this->passwordCodec->verify($newPassword, $storedPassword);
 
             if (! $emailChanged && ! $passwordChanged) {
                 throw new AccountCredentialUpdateRejected(
@@ -85,7 +87,7 @@ final readonly class SqlServer97d99iAccountCredentialRepository implements Accou
             }
 
             if ($passwordChanged && $newPassword !== null) {
-                $updates['memb__pwd'] = $newPassword;
+                $updates['memb__pwd'] = $this->passwordCodec->encode($newPassword);
             }
 
             $updatedRows = $connection
