@@ -820,3 +820,158 @@
     color: var(--aether-cyan);
     font-family: var(--font-hud);
 }
+
+/*
+ * 5 · Home
+ */
+
+.theme-aether .aether-hero {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+    padding-block: 4rem 3rem;
+}
+
+@media (min-width: 64rem) {
+    .theme-aether .aether-hero {
+        grid-template-columns: minmax(0, 1.15fr) minmax(22rem, 0.85fr);
+        min-height: min(46rem, 90vh);
+        padding-block: 5rem 4rem;
+    }
+}
+
+/* The hero headline is deliberately outsized; it is the visual anchor of the whole theme. */
+.theme-aether .aether-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 8.2vw, 7.2rem);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 0.92;
+    color: white;
+}
+
+.theme-aether .aether-hero-console {
+    isolation: isolate;
+}
+
+.theme-aether .aether-hero-console .hero-orbit {
+    inset: -1.5rem;
+    z-index: -1;
+}
+
+/* Occupancy meter: a row of ticks reads as an instrument, not a progress bar. */
+.theme-aether .aether-meter {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 3px;
+    height: 1.4rem;
+}
+
+.theme-aether .aether-meter-tick {
+    background: rgb(148 180 255 / 0.12);
+    clip-path: polygon(0 0, 100% 0, 70% 100%, 0 100%);
+}
+
+.theme-aether .aether-meter-tick-on {
+    background: linear-gradient(0deg, var(--aether-violet), var(--aether-cyan));
+    box-shadow: 0 0 10px rgb(94 234 212 / 0.5);
+}
+
+.theme-aether .aether-readout {
+    font-family: var(--font-display);
+    font-size: clamp(3.5rem, 7vw, 5.5rem);
+    font-weight: 700;
+    letter-spacing: -0.06em;
+    line-height: 0.9;
+    color: white;
+    text-shadow: 0 0 40px rgb(94 234 212 / 0.35);
+}
+
+/* Telemetry strip */
+.theme-aether .aether-telemetry {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-block: 1px solid var(--aether-line);
+}
+
+.theme-aether .aether-telemetry > div {
+    border-left: 1px solid var(--aether-line);
+    padding: 1.4rem 1.2rem;
+}
+
+.theme-aether .aether-telemetry > div:first-child {
+    border-left: 0;
+}
+
+.theme-aether .aether-telemetry dt {
+    color: var(--color-steel);
+    font-family: var(--font-hud);
+    font-size: 0.64rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+}
+
+.theme-aether .aether-telemetry dd {
+    margin-top: 0.4rem;
+    color: white;
+    font-family: var(--font-display);
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+}
+
+@media (min-width: 40rem) {
+    .theme-aether .aether-telemetry {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 39.99rem) {
+    .theme-aether .aether-telemetry > div:nth-child(odd) {
+        border-left: 0;
+    }
+}
+
+/* Ranking podium: second · first · third, with the champion raised. */
+.theme-aether .aether-podium {
+    display: grid;
+    gap: 1.25rem;
+}
+
+@media (min-width: 64rem) {
+    .theme-aether .aether-podium {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: end;
+    }
+
+    .theme-aether .aether-podium-place-1 {
+        order: 2;
+        margin-bottom: 2.5rem;
+    }
+
+    .theme-aether .aether-podium-place-2 {
+        order: 1;
+    }
+
+    .theme-aether .aether-podium-place-3 {
+        order: 3;
+    }
+}
+
+/* News: one lead story beside a stack of shorter ones */
+.theme-aether .aether-news-grid {
+    display: grid;
+    gap: 1.25rem;
+}
+
+@media (min-width: 64rem) {
+    .theme-aether .aether-news-grid {
+        grid-template-columns: 1.4fr 1fr;
+        grid-template-rows: repeat(2, auto);
+    }
+
+    .theme-aether .aether-news-lead {
+        grid-row: span 2;
+    }
+}
