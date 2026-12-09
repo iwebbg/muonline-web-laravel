@@ -866,23 +866,33 @@
     padding-top: var(--aether-header-height);
 }
 
-/* Key art fills the viewport behind the header and melts into the page background at its foot. */
+/*
+ * Key art fills the viewport behind the header. The knight is mirrored so he
+ * stands on the right of the copy; the artwork's own transparent fog bottom
+ * melts into the page background.
+ */
 .theme-aether .aether-hero-art {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background-image:
-        linear-gradient(180deg, rgb(5 7 13 / 0.35) 0%, rgb(5 7 13 / 0) 30%, rgb(5 7 13 / 0.55) 75%, var(--color-void) 100%),
-        linear-gradient(90deg, rgb(5 7 13 / 0.88) 0%, rgb(5 7 13 / 0.35) 55%, rgb(5 7 13 / 0.1) 100%),
-        var(--hero-art);
-    background-position: center, center, 60% 8%;
-    background-size: cover, cover, cover;
+    overflow: hidden;
+    background: var(--color-void);
+}
+
+.theme-aether .aether-hero-art::before {
+    position: absolute;
+    inset: 0;
+    background: var(--hero-art) 50% 0 / cover no-repeat;
+    content: '';
+    transform: scaleX(-1);
 }
 
 .theme-aether .aether-hero-art::after {
     position: absolute;
     inset: 0;
-    background: radial-gradient(40rem 22rem at 78% 30%, rgb(255 122 69 / 0.16), transparent 70%);
+    background:
+        linear-gradient(180deg, rgb(5 7 13 / 0.55) 0%, rgb(5 7 13 / 0) 22%, rgb(5 7 13 / 0.25) 62%, var(--color-void) 100%),
+        linear-gradient(90deg, rgb(5 7 13 / 0.86) 0%, rgb(5 7 13 / 0.5) 38%, rgb(5 7 13 / 0) 70%);
     content: '';
 }
 
@@ -914,6 +924,12 @@
 
 .theme-aether .aether-hero-console {
     isolation: isolate;
+}
+
+@media (min-width: 64rem) {
+    .theme-aether .aether-hero-console {
+        align-self: end;
+    }
 }
 
 .theme-aether .aether-hero-console .hero-orbit {
@@ -1041,14 +1057,16 @@
  * 6 · Page headers and access terminal
  */
 
-/* Inner-page banners keep the key art, graded toward the page background and warmed with an ember glow. */
+/* Inner-page banners show the burning-sun half of the key art, graded toward the page background. */
 .theme-aether [class*='backgrounds/default.jpg'] {
+    background-color: var(--color-void) !important;
     background-image:
-        radial-gradient(34rem 16rem at 12% 100%, rgb(244 184 96 / 0.16), transparent 70%),
-        linear-gradient(180deg, rgb(5 7 13 / 0.45), rgb(5 7 13 / 0.92)),
-        url('/images/backgrounds/default.jpg') !important;
-    background-position: center, center, 60% 10% !important;
-    background-size: auto, cover, cover !important;
+        linear-gradient(90deg, rgb(5 7 13 / 0.85), rgb(5 7 13 / 0.2) 60%, rgb(5 7 13 / 0)),
+        linear-gradient(180deg, rgb(5 7 13 / 0.3), rgb(5 7 13 / 0.9)),
+        url('/themes/aether/hero.webp') !important;
+    background-position: center, center, 100% 30% !important;
+    background-repeat: no-repeat !important;
+    background-size: auto, auto, 200% auto !important;
     opacity: 1 !important;
 }
 
@@ -1286,8 +1304,9 @@
     background-image:
         linear-gradient(90deg, rgb(5 7 13 / 0.95), rgb(5 7 13 / 0.55) 60%, rgb(5 7 13 / 0.2)),
         var(--cta-art);
-    background-position: center, 70% 20%;
-    background-size: cover;
+    background-position: center, 100% 35%;
+    background-repeat: no-repeat;
+    background-size: auto, 170% auto;
 }
 
 .theme-aether .aether-cta-title {

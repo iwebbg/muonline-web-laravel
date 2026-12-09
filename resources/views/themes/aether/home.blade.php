@@ -15,7 +15,7 @@
     <section class="aether-hero">
         <div
             class="aether-hero-art"
-            style="--hero-art: url('{{ asset('images/backgrounds/default.jpg') }}')"
+            style="--hero-art: url('{{ asset('themes/aether/hero.webp') }}')"
             aria-hidden="true"
         ></div>
         <div class="shell aether-hero-grid">
@@ -351,7 +351,7 @@
 
     <section class="shell">
         <div class="aether-cta">
-            <div class="aether-cta-art" style="--cta-art: url('{{ asset('images/backgrounds/default.jpg') }}')" aria-hidden="true"></div>
+            <div class="aether-cta-art" style="--cta-art: url('{{ asset('themes/aether/hero.webp') }}')" aria-hidden="true"></div>
             <div class="relative max-w-2xl">
                 <h2 class="aether-cta-title">
                     {{ __('ui.home.hero_line_one') }}
