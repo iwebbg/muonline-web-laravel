@@ -189,11 +189,13 @@ change and recovery with bcrypt (plain-text values are refused), rankings and
 the Events board, `MEMB_CREDITS` (two concurrent requests, one row), market
 and character-bag escrow including the `MEMB_STAT` row lock, the realm clock,
 item serials and UTC. Known server-side blocker: the `mu_runtime` trigger
-functions and `WZ_GetItemSerial` are not `SECURITY DEFINER`, so escrow writes
-and serial reservation fail for `mu_web_game` until the server makes
-`track_character_items`, `track_warehouse_items`, `track_warehouse_bank_epoch`,
-`track_ground_item` and `WZ_GetItemSerial` `SECURITY DEFINER` (their search path is
-already pinned); with that change the whole suite passes.
+functions and `WZ_GetItemSerial` are not `SECURITY DEFINER` in the server's own
+migrations, so escrow writes and serial reservation would fail for `mu_web_game`.
+The suite applies `tests/Fixtures/Postgres/interweb-97d99i-security-definer.sql`
+after the dump as a stand-in; remove that file and its compose mount once the
+server ships `SECURITY DEFINER` for `track_character_items`,
+`track_warehouse_items`, `track_warehouse_bank_epoch`, `track_ground_item` and
+`WZ_GetItemSerial` and the dump is refreshed.
 
 Interweb stores `MEMB_INFO.memb__pwd` as a bcrypt hash (cost 10, `$2b$`), so
 `GAME_ACCOUNT_PASSWORD_SCHEME=bcrypt` is its default. The new scheme is handled
