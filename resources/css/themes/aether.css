@@ -290,19 +290,30 @@
     font-weight: 800;
 }
 
-/* An uploaded logo replaces both the hexagon and the text lockup, keeping its own proportions. */
+/*
+ * An uploaded logo replaces both the hexagon and the text lockup. The height is
+ * set on the image itself because a percentage height inside the auto-sized
+ * grid mark would resolve to the file's natural pixel size.
+ */
 .theme-aether .aether-brand-mark-image {
+    display: block;
     width: auto;
-    height: 3.2rem;
-    max-width: 16rem;
+    height: auto;
     overflow: visible;
     background: none;
     clip-path: none;
+}
+
+.theme-aether .aether-brand-mark-image img {
+    display: block;
+    width: auto;
+    max-width: 15rem;
+    height: 3rem;
     filter: drop-shadow(0 2px 10px rgb(0 0 0 / 0.5));
 }
 
-.theme-aether .aether-footer .aether-brand-mark-image {
-    height: 3.8rem;
+.theme-aether .aether-footer .aether-brand-mark-image img {
+    height: 3.4rem;
 }
 
 .theme-aether .aether-brand-title {
