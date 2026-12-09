@@ -175,14 +175,6 @@
         </dl>
     </section>
 
-    <section class="shell aether-heroes" aria-hidden="true">
-        @foreach (['dark-knight', 'dark-wizard', 'elf', 'dark-lord', 'slayer', 'summoner'] as $heroSlug)
-            <div class="aether-hero-tile">
-                <img src="{{ asset('themes/aether/heroes/'.$heroSlug.'.webp') }}" alt="" loading="lazy" width="560" height="840">
-            </div>
-        @endforeach
-    </section>
-
     <section
         id="events"
         class="shell scroll-mt-28 py-14"
