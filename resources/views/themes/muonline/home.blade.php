@@ -12,7 +12,7 @@
                 {{ $websiteSettings->brandTitle }} · {{ $websiteSettings->brandSubtitle }}
             </div>
 
-            <h1 class="font-display text-5xl leading-[0.95] text-white sm:text-6xl lg:text-8xl">
+            <h1 class="font-display text-4xl leading-[1] text-white sm:text-5xl lg:text-6xl">
                 {{ __('ui.home.hero_line_one') }}<br>
                 <span class="text-gradient">{{ __('ui.home.hero_line_two') }}</span>
             </h1>
