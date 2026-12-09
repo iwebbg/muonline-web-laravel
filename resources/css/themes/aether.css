@@ -5,11 +5,13 @@
  * rule is scoped under `.theme-aether` so the bundle can never leak into the
  * default theme, administration, mail or error pages.
  *
- * Design language: a deep-space "command rail" interface. A fixed vertical
- * rail replaces the top bar, geometry is chamfered rather than rounded, labels
- * use a monospace HUD voice, and light comes from an ice-cyan / violet aurora.
+ * Design language: cinematic "frost and ember". Full-bleed key art sits under a
+ * floating header, serif display type carries the fantasy voice, geometry is
+ * chamfered rather than rounded, and warm gold/ember accents burn against a
+ * cold steel-blue night.
  *
- * Sections: 1 tokens · 2 base & backdrop · 3 shell & rail
+ * Sections: 1 tokens · 2 base & backdrop · 3 header & footer · 4 components ·
+ * 5 home · 6 page banners · 7 player account
  */
 
 /* 1 · Tokens ------------------------------------------------------------- */
@@ -21,10 +23,10 @@
     --color-mist: #eaf2ff;
     --color-silver: #aebbd4;
     --color-steel: #6f7f9e;
-    --color-gold: #5eead4;
-    --color-crimson: #ff5d8f;
-    --color-amber-200: #b9fff1;
-    --color-amber-300: #7cf3df;
+    --color-gold: #f4b860;
+    --color-crimson: #ff5d73;
+    --color-amber-200: #ffe6b8;
+    --color-amber-300: #ffd28a;
 
     /* Squarer geometry: Tailwind radius steps collapse to a tight, technical corner. */
     --radius-lg: 0.2rem;
@@ -33,18 +35,17 @@
     --radius-3xl: 0.4rem;
 
     --font-sans: 'Inter', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
-    --font-display: 'Space Grotesk', 'Sora', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
-    --font-hud: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+    --font-display: 'Cinzel', 'Trajan Pro', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+    --font-hud: 'Inter', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
 
-    --aether-cyan: #5eead4;
-    --aether-violet: #8b7bff;
-    --aether-magenta: #ff5d8f;
-    --aether-line: rgb(148 180 255 / 0.14);
-    --aether-line-strong: rgb(94 234 212 / 0.38);
+    --aether-accent: #f4b860;
+    --aether-ember: #ff7a45;
+    --aether-rose: #ff5d73;
+    --aether-line: rgb(170 190 230 / 0.14);
+    --aether-line-strong: rgb(244 184 96 / 0.38);
     --aether-surface: rgb(12 18 34 / 0.72);
     --aether-surface-solid: #0b1120;
     --aether-chamfer: 0.7rem;
-    --aether-rail-width: 17rem;
 }
 
 /* 2 · Base & backdrop ---------------------------------------------------- */
@@ -53,11 +54,11 @@
     background-color: var(--color-void);
     color: var(--color-mist);
     font-family: var(--font-sans);
-    scrollbar-color: rgb(94 234 212 / 0.35) transparent;
+    scrollbar-color: rgb(244 184 96 / 0.35) transparent;
 }
 
 .theme-aether ::selection {
-    background: rgb(94 234 212 / 0.28);
+    background: rgb(244 184 96 / 0.28);
     color: white;
 }
 
@@ -68,7 +69,7 @@
 /* The two fixed layers of the legacy markup become an aurora mesh plus a perspective grid. */
 .theme-aether .site-background {
     background:
-        radial-gradient(60rem 38rem at 8% -8%, rgb(94 234 212 / 0.16), transparent 62%),
+        radial-gradient(60rem 38rem at 8% -8%, rgb(244 184 96 / 0.16), transparent 62%),
         radial-gradient(52rem 36rem at 92% 4%, rgb(139 123 255 / 0.2), transparent 60%),
         radial-gradient(40rem 30rem at 60% 108%, rgb(255 93 143 / 0.09), transparent 62%),
         linear-gradient(180deg, #060a14, var(--color-void) 60%);
@@ -77,8 +78,8 @@
 
 .theme-aether .site-vignette {
     background-image:
-        linear-gradient(rgb(148 180 255 / 0.045) 1px, transparent 1px),
-        linear-gradient(90deg, rgb(148 180 255 / 0.045) 1px, transparent 1px);
+        linear-gradient(rgb(170 190 230 / 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(170 190 230 / 0.045) 1px, transparent 1px);
     background-size: 3.5rem 3.5rem;
     mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black, transparent 78%);
 }
@@ -113,54 +114,157 @@
 .theme-aether input:focus-visible,
 .theme-aether select:focus-visible,
 .theme-aether textarea:focus-visible {
-    outline: 2px solid var(--aether-cyan);
+    outline: 2px solid var(--aether-accent);
     outline-offset: 3px;
 }
 
-/* 3 · Shell & rail ------------------------------------------------------- */
+/* 3 · Header, navigation & footer ---------------------------------------- */
 
 .theme-aether .shell {
-    width: min(100% - 2.5rem, 80rem);
+    width: min(100% - 2.5rem, 78rem);
     margin-inline: auto;
 }
 
-.theme-aether .aether-frame {
-    position: relative;
-    z-index: 10;
+.theme-aether {
+    --aether-header-height: 4.75rem;
 }
 
-.theme-aether .aether-rail {
+/* The header floats over page banners and turns solid once the page scrolls or the drawer opens. */
+.theme-aether .aether-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    border-bottom: 1px solid transparent;
+    background: linear-gradient(180deg, rgb(3 5 10 / 0.82), rgb(3 5 10 / 0));
+    transition: background-color 220ms ease, border-color 220ms ease, backdrop-filter 220ms ease;
+}
+
+.theme-aether .aether-header-solid {
+    border-bottom-color: var(--aether-line);
+    background: rgb(5 7 13 / 0.9);
+    backdrop-filter: blur(18px);
+}
+
+.theme-aether .aether-header-bar {
+    display: flex;
+    width: min(100% - 2.5rem, 84rem);
+    height: var(--aether-header-height);
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    margin-inline: auto;
+}
+
+.theme-aether .aether-nav,
+.theme-aether .aether-header-actions {
     display: none;
 }
 
-.theme-aether .aether-stage {
-    min-width: 0;
+.theme-aether .aether-burger {
+    display: grid;
 }
 
-@media (min-width: 64rem) {
-    .theme-aether .aether-frame {
-        display: grid;
-        grid-template-columns: var(--aether-rail-width) minmax(0, 1fr);
-    }
-
-    .theme-aether .aether-rail {
-        position: sticky;
-        top: 0;
+@media (min-width: 80rem) {
+    .theme-aether .aether-nav {
         display: flex;
-        height: 100vh;
-        flex-direction: column;
-        gap: 1.5rem;
-        overflow-y: auto;
-        border-right: 1px solid var(--aether-line);
-        background: linear-gradient(180deg, rgb(8 12 24 / 0.92), rgb(5 8 16 / 0.96));
-        padding: 1.5rem 1rem;
-        backdrop-filter: blur(20px);
-        scrollbar-width: thin;
+        align-items: center;
+        gap: 0.15rem;
     }
 
-    .theme-aether .aether-topbar {
-        display: none;
+    .theme-aether .aether-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
     }
+
+    .theme-aether .aether-burger,
+    .theme-aether .aether-drawer {
+        display: none !important;
+    }
+}
+
+.theme-aether .aether-nav-link {
+    position: relative;
+    padding: 0.7rem 0.85rem;
+    color: var(--color-silver);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color 160ms ease;
+}
+
+.theme-aether .aether-nav-link::after {
+    position: absolute;
+    right: 0.85rem;
+    bottom: 0.25rem;
+    left: 0.85rem;
+    height: 2px;
+    background: linear-gradient(90deg, var(--aether-accent), var(--aether-ember));
+    content: '';
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 200ms ease;
+}
+
+.theme-aether .aether-nav-link:hover,
+.theme-aether .aether-nav-link-active {
+    color: white;
+}
+
+.theme-aether .aether-nav-link:hover::after,
+.theme-aether .aether-nav-link-active::after {
+    transform: scaleX(1);
+}
+
+.theme-aether .aether-header-link {
+    max-width: 9rem;
+    overflow: hidden;
+    color: var(--color-mist);
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-overflow: ellipsis;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: color 160ms ease;
+}
+
+.theme-aether .aether-header-link:hover {
+    color: var(--aether-accent);
+}
+
+.theme-aether .aether-header .language-selector-trigger {
+    width: auto;
+}
+
+/* Mobile drawer */
+.theme-aether .aether-drawer {
+    max-height: calc(100vh - var(--aether-header-height));
+    overflow-y: auto;
+    border-top: 1px solid var(--aether-line);
+}
+
+.theme-aether .aether-drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.85rem 0.9rem;
+    color: var(--color-silver);
+    font-weight: 700;
+}
+
+.theme-aether .aether-drawer-link:hover,
+.theme-aether .aether-drawer-link-active {
+    background: rgb(244 184 96 / 0.08);
+    color: white;
+}
+
+.theme-aether .aether-nav-icon {
+    width: 1.15rem;
+    height: 1.15rem;
+    flex: none;
+    color: var(--aether-accent);
 }
 
 /* Brand lockup */
@@ -173,18 +277,17 @@
 
 .theme-aether .aether-brand-mark {
     display: grid;
-    width: 2.7rem;
-    height: 2.7rem;
+    width: 2.8rem;
+    height: 2.8rem;
     flex: none;
     place-items: center;
     overflow: hidden;
-    background: linear-gradient(140deg, var(--aether-cyan), var(--aether-violet));
-    clip-path: polygon(0 22%, 22% 0, 100% 0, 100% 78%, 78% 100%, 0 100%);
-    color: #031018;
-    font-family: var(--font-hud);
-    font-size: 0.82rem;
+    background: linear-gradient(140deg, #ffe0a3, var(--aether-accent) 45%, var(--aether-ember));
+    clip-path: polygon(50% 0, 100% 22%, 100% 78%, 50% 100%, 0 78%, 0 22%);
+    color: #1a0e02;
+    font-family: var(--font-display);
+    font-size: 0.9rem;
     font-weight: 800;
-    letter-spacing: 0.04em;
 }
 
 .theme-aether .aether-brand-title {
@@ -192,9 +295,9 @@
     overflow: hidden;
     color: white;
     font-family: var(--font-display);
-    font-size: 1rem;
+    font-size: 1.05rem;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.1em;
     text-overflow: ellipsis;
     text-transform: uppercase;
     white-space: nowrap;
@@ -203,161 +306,56 @@
 .theme-aether .aether-brand-subtitle {
     display: block;
     overflow: hidden;
-    color: var(--aether-cyan);
-    font-family: var(--font-hud);
+    color: var(--aether-accent);
     font-size: 0.6rem;
-    letter-spacing: 0.22em;
+    font-weight: 700;
+    letter-spacing: 0.28em;
     text-overflow: ellipsis;
     text-transform: uppercase;
     white-space: nowrap;
-}
-
-/* Navigation list shared by the rail and the mobile drawer */
-.theme-aether .aether-nav {
-    display: grid;
-    gap: 0.2rem;
-}
-
-.theme-aether .aether-nav-link {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 0.8rem 0.9rem;
-    color: var(--color-silver);
-    font-size: 0.9rem;
-    font-weight: 600;
-    transition: color 160ms ease, background-color 160ms ease, padding-left 160ms ease;
-}
-
-.theme-aether .aether-nav-link::before {
-    position: absolute;
-    top: 0.55rem;
-    bottom: 0.55rem;
-    left: 0;
-    width: 2px;
-    background: var(--aether-cyan);
-    box-shadow: 0 0 14px var(--aether-cyan);
-    content: '';
-    opacity: 0;
-    transform: scaleY(0.2);
-    transition: opacity 160ms ease, transform 160ms ease;
-}
-
-.theme-aether .aether-nav-link:hover {
-    background: rgb(148 180 255 / 0.06);
-    color: white;
-    padding-left: 1.1rem;
-}
-
-.theme-aether .aether-nav-link-active {
-    background: linear-gradient(90deg, rgb(94 234 212 / 0.14), transparent);
-    color: white;
-}
-
-.theme-aether .aether-nav-link-active::before {
-    opacity: 1;
-    transform: scaleY(1);
-}
-
-.theme-aether .aether-nav-index {
-    width: 1.3rem;
-    color: var(--color-steel);
-    font-family: var(--font-hud);
-    font-size: 0.6rem;
-    letter-spacing: 0.06em;
-}
-
-.theme-aether .aether-nav-link-active .aether-nav-index {
-    color: var(--aether-cyan);
-}
-
-.theme-aether .aether-nav-icon {
-    width: 1.15rem;
-    height: 1.15rem;
-    flex: none;
-    color: var(--aether-cyan);
-    opacity: 0.8;
-}
-
-/* Rail footer: account actions */
-.theme-aether .aether-rail-account {
-    display: grid;
-    gap: 0.6rem;
-    margin-top: auto;
-    border-top: 1px solid var(--aether-line);
-    padding-top: 1.2rem;
-}
-
-.theme-aether .aether-operator {
-    display: block;
-    border: 1px solid var(--aether-line);
-    background: rgb(94 234 212 / 0.05);
-    padding: 0.7rem 0.9rem;
-    transition: border-color 160ms ease;
-}
-
-.theme-aether .aether-operator:hover {
-    border-color: var(--aether-line-strong);
-}
-
-.theme-aether .aether-operator-label,
-.theme-aether .aether-hud-label {
-    display: block;
-    color: var(--aether-cyan);
-    font-family: var(--font-hud);
-    font-size: 0.62rem;
-    font-weight: 700;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-}
-
-.theme-aether .aether-operator-name {
-    display: block;
-    overflow: hidden;
-    margin-top: 0.2rem;
-    color: white;
-    font-weight: 700;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-/* Mobile top bar and drawer */
-.theme-aether .aether-topbar {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    border-bottom: 1px solid var(--aether-line);
-    background: rgb(4 6 12 / 0.86);
-    backdrop-filter: blur(18px);
-}
-
-.theme-aether .aether-drawer {
-    max-height: calc(100vh - 4rem);
-    overflow-y: auto;
-    border-top: 1px solid var(--aether-line);
 }
 
 /* Footer */
 .theme-aether .aether-footer {
     position: relative;
-    margin-top: 5rem;
+    z-index: 10;
+    margin-top: 6rem;
     border-top: 1px solid var(--aether-line);
-    background: rgb(4 6 12 / 0.7);
+    background:
+        radial-gradient(40rem 14rem at 50% 0, rgb(244 184 96 / 0.07), transparent 70%),
+        rgb(3 5 10 / 0.9);
     color: var(--color-steel);
-    font-family: var(--font-hud);
-    font-size: 0.74rem;
 }
 
-.theme-aether .aether-footer nav a {
+.theme-aether .aether-footer-grid {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: 3.5rem;
+}
+
+@media (min-width: 52rem) {
+    .theme-aether .aether-footer-grid {
+        grid-template-columns: 1.4fr 1fr 0.8fr;
+    }
+}
+
+.theme-aether .aether-footer-links {
+    display: grid;
+    align-content: start;
+    gap: 0.7rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.theme-aether .aether-footer-links a {
     transition: color 160ms ease;
 }
 
-.theme-aether .aether-footer nav a:hover {
-    color: var(--aether-cyan);
+.theme-aether .aether-footer-links a:hover {
+    color: var(--aether-accent);
 }
 
-/* Cookie notice docks to the corner as a compact HUD card. */
+/* Cookie notice docks to the corner. */
 .theme-aether .aether-cookie {
     position: fixed;
     right: 1rem;
@@ -367,11 +365,21 @@
     max-width: 24rem;
     margin-left: auto;
     border: 1px solid var(--aether-line-strong);
-    background: rgb(7 11 22 / 0.96);
+    background: rgb(7 10 18 / 0.96);
     padding: 1.2rem;
-    box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.6), 0 0 0 1px rgb(94 234 212 / 0.06);
+    box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 0.6);
     clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 0 100%);
     backdrop-filter: blur(16px);
+}
+
+.theme-aether .aether-hud-label,
+.theme-aether .aether-operator-label {
+    display: block;
+    color: var(--aether-accent);
+    font-size: 0.66rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
 }
 
 /*
@@ -402,9 +410,9 @@
 
 .theme-aether .button-primary {
     border-color: transparent;
-    background: linear-gradient(120deg, var(--aether-cyan), #6fb8ff 55%, var(--aether-violet));
+    background: linear-gradient(120deg, #ffd88f, var(--aether-accent) 45%, var(--aether-ember));
     box-shadow: none;
-    color: #021019;
+    color: #1d1004;
     transition: filter 160ms ease, transform 160ms ease;
 }
 
@@ -415,20 +423,20 @@
 
 .theme-aether .button-ghost {
     border-color: var(--aether-line);
-    background: rgb(148 180 255 / 0.05);
+    background: rgb(170 190 230 / 0.05);
     color: var(--color-mist);
 }
 
 .theme-aether .button-ghost:hover {
     border-color: var(--aether-line-strong);
-    background: rgb(94 234 212 / 0.09);
+    background: rgb(244 184 96 / 0.09);
     color: white;
 }
 
 .theme-aether .icon-button {
     border-color: var(--aether-line);
     border-radius: 0.25rem;
-    background: rgb(148 180 255 / 0.06);
+    background: rgb(170 190 230 / 0.06);
 }
 
 /* Language selector */
@@ -436,15 +444,15 @@
     width: 100%;
     border-color: var(--aether-line);
     border-radius: 0.25rem;
-    background: rgb(148 180 255 / 0.05);
-    color: var(--aether-cyan);
+    background: rgb(170 190 230 / 0.05);
+    color: var(--aether-accent);
     font-family: var(--font-hud);
 }
 
 .theme-aether .language-selector-trigger:hover,
 .theme-aether .language-selector-trigger:focus-visible {
     border-color: var(--aether-line-strong);
-    background: rgb(94 234 212 / 0.09);
+    background: rgb(244 184 96 / 0.09);
     color: white;
 }
 
@@ -461,14 +469,14 @@
 .theme-aether .language-selector-option:hover,
 .theme-aether .language-selector-option:focus-visible,
 .theme-aether .language-selector-option-active {
-    background: rgb(94 234 212 / 0.12);
+    background: rgb(244 184 96 / 0.12);
 }
 
 .theme-aether .language-selector-code {
     border-color: var(--aether-line-strong);
     border-radius: 0.15rem;
-    background: rgb(94 234 212 / 0.08);
-    color: var(--aether-cyan);
+    background: rgb(244 184 96 / 0.08);
+    color: var(--aether-accent);
     font-family: var(--font-hud);
 }
 
@@ -477,7 +485,7 @@
     display: inline-flex;
     align-items: center;
     gap: 0.6rem;
-    color: var(--aether-cyan);
+    color: var(--aether-accent);
     font-family: var(--font-hud);
     font-size: 0.68rem;
     font-weight: 700;
@@ -496,20 +504,20 @@
 .theme-aether .status-pill {
     border-color: var(--aether-line);
     border-radius: 0.2rem;
-    background: rgb(94 234 212 / 0.06);
-    color: var(--aether-cyan);
+    background: rgb(244 184 96 / 0.06);
+    color: var(--aether-accent);
     font-family: var(--font-hud);
     font-size: 0.66rem;
     letter-spacing: 0.16em;
 }
 
 .theme-aether .status-dot {
-    background: var(--aether-cyan);
-    box-shadow: 0 0 0 3px rgb(94 234 212 / 0.16), 0 0 14px rgb(94 234 212 / 0.8);
+    background: var(--aether-accent);
+    box-shadow: 0 0 0 3px rgb(244 184 96 / 0.16), 0 0 14px rgb(244 184 96 / 0.8);
 }
 
 .theme-aether .status-dot-server-offline {
-    background: var(--aether-magenta);
+    background: var(--aether-rose);
     box-shadow: 0 0 0 3px rgb(255 93 143 / 0.16), 0 0 14px rgb(255 93 143 / 0.7);
 }
 
@@ -517,8 +525,8 @@
 .theme-aether .preview-badge {
     border-color: var(--aether-line-strong);
     border-radius: 0.2rem;
-    background: rgb(94 234 212 / 0.08);
-    color: var(--aether-cyan);
+    background: rgb(244 184 96 / 0.08);
+    color: var(--aether-accent);
     font-family: var(--font-hud);
 }
 
@@ -529,7 +537,7 @@
 }
 
 .theme-aether .text-gradient {
-    background: linear-gradient(100deg, #fff 0%, var(--aether-cyan) 45%, var(--aether-violet) 100%);
+    background: linear-gradient(100deg, #fff 0%, var(--aether-accent) 45%, var(--aether-ember) 100%);
     background-clip: text;
     -webkit-background-clip: text;
 }
@@ -561,7 +569,7 @@
     position: absolute;
     width: 0.9rem;
     height: 0.9rem;
-    border: 0 solid var(--aether-cyan);
+    border: 0 solid var(--aether-accent);
     content: '';
     pointer-events: none;
 }
@@ -583,7 +591,7 @@
 .theme-aether .panel-card-accent {
     border-color: var(--aether-line-strong);
     background:
-        radial-gradient(circle at 100% 0, rgb(94 234 212 / 0.14), transparent 12rem),
+        radial-gradient(circle at 100% 0, rgb(244 184 96 / 0.14), transparent 12rem),
         var(--aether-surface-solid);
 }
 
@@ -593,19 +601,19 @@
     outline-offset: -1px;
     background:
         radial-gradient(circle at 88% 6%, rgb(139 123 255 / 0.25), transparent 14rem),
-        radial-gradient(circle at 0 100%, rgb(94 234 212 / 0.12), transparent 14rem),
+        radial-gradient(circle at 0 100%, rgb(244 184 96 / 0.12), transparent 14rem),
         #080d1a;
     box-shadow: none;
 }
 
 .theme-aether .realm-card::before {
     background-image:
-        linear-gradient(rgb(148 180 255 / 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgb(148 180 255 / 0.05) 1px, transparent 1px);
+        linear-gradient(rgb(170 190 230 / 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(170 190 230 / 0.05) 1px, transparent 1px);
 }
 
 .theme-aether .hero-orbit {
-    border-color: rgb(94 234 212 / 0.16);
+    border-color: rgb(244 184 96 / 0.16);
     background: radial-gradient(circle, rgb(139 123 255 / 0.2), transparent 66%);
 }
 
@@ -627,7 +635,7 @@
 .theme-aether .glass-stat {
     border-color: var(--aether-line);
     border-radius: 0.2rem;
-    background: rgb(148 180 255 / 0.04);
+    background: rgb(170 190 230 / 0.04);
 }
 
 .theme-aether .event-card {
@@ -647,19 +655,19 @@
 }
 
 .theme-aether .event-card-amber {
-    --event-color: rgb(94 234 212 / 0.22);
+    --event-color: rgb(244 184 96 / 0.22);
 }
 
 .theme-aether .event-rune {
     border-color: var(--aether-line-strong);
     border-radius: 0.2rem;
-    background: rgb(94 234 212 / 0.07);
-    color: var(--aether-cyan);
+    background: rgb(244 184 96 / 0.07);
+    color: var(--aether-accent);
 }
 
 .theme-aether .event-progress {
-    background: linear-gradient(90deg, var(--aether-violet), var(--aether-cyan));
-    box-shadow: 0 0 14px rgb(94 234 212 / 0.4);
+    background: linear-gradient(90deg, var(--aether-ember), var(--aether-accent));
+    box-shadow: 0 0 14px rgb(244 184 96 / 0.4);
 }
 
 /* Segmented control behaves as a tab strip with an underline marker. */
@@ -688,10 +696,10 @@
 }
 
 .theme-aether .segmented-control .segmented-control-active {
-    border-bottom-color: var(--aether-cyan);
-    background: linear-gradient(0deg, rgb(94 234 212 / 0.12), transparent);
+    border-bottom-color: var(--aether-accent);
+    background: linear-gradient(0deg, rgb(244 184 96 / 0.12), transparent);
     box-shadow: none;
-    color: var(--aether-cyan);
+    color: var(--aether-accent);
 }
 
 /* Data rows */
@@ -716,17 +724,17 @@
 .theme-aether .action-row {
     border-color: var(--aether-line);
     border-radius: 0.2rem;
-    background: rgb(148 180 255 / 0.03);
+    background: rgb(170 190 230 / 0.03);
 }
 
 .theme-aether .action-row:hover {
     border-color: var(--aether-line-strong);
-    background: rgb(94 234 212 / 0.06);
+    background: rgb(244 184 96 / 0.06);
 }
 
 /* Form controls */
 .theme-aether .field-group > span {
-    color: var(--aether-cyan);
+    color: var(--aether-accent);
     font-family: var(--font-hud);
     font-size: 0.66rem;
     letter-spacing: 0.16em;
@@ -739,7 +747,7 @@
     border-color: var(--aether-line);
     border-radius: 0.2rem;
     background: rgb(2 4 10 / 0.7);
-    box-shadow: inset 0 -2px 0 rgb(94 234 212 / 0.14);
+    box-shadow: inset 0 -2px 0 rgb(244 184 96 / 0.14);
     transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -747,7 +755,7 @@
 .theme-aether .field-group select:focus,
 .theme-aether .field-group textarea:focus {
     border-color: var(--aether-line-strong);
-    box-shadow: inset 0 -2px 0 var(--aether-cyan), 0 0 0 3px rgb(94 234 212 / 0.1);
+    box-shadow: inset 0 -2px 0 var(--aether-accent), 0 0 0 3px rgb(244 184 96 / 0.1);
     outline: none;
 }
 
@@ -755,7 +763,7 @@
 .theme-aether .character-selector {
     border-color: var(--aether-line);
     border-radius: 0.2rem;
-    background: rgb(148 180 255 / 0.03);
+    background: rgb(170 190 230 / 0.03);
 }
 
 .theme-aether .character-selector:hover {
@@ -764,8 +772,8 @@
 
 .theme-aether .character-selector-active {
     border-color: var(--aether-line-strong);
-    background: linear-gradient(120deg, rgb(94 234 212 / 0.12), rgb(139 123 255 / 0.08));
-    box-shadow: inset 2px 0 0 var(--aether-cyan);
+    background: linear-gradient(120deg, rgb(244 184 96 / 0.12), rgb(139 123 255 / 0.08));
+    box-shadow: inset 2px 0 0 var(--aether-accent);
 }
 
 .theme-aether .resource-chip,
@@ -791,7 +799,7 @@
 }
 
 .theme-aether .ranking-showcase-card-champion {
-    outline-color: var(--aether-cyan);
+    outline-color: var(--aether-accent);
     box-shadow: none;
 }
 
@@ -812,12 +820,12 @@
 
 .theme-aether .ranking-showcase-guild .ranking-showcase-media {
     background:
-        radial-gradient(circle at 50% 46%, rgb(94 234 212 / 0.2), transparent 11rem),
+        radial-gradient(circle at 50% 46%, rgb(244 184 96 / 0.2), transparent 11rem),
         linear-gradient(145deg, #0e1730, #070a14);
 }
 
 .theme-aether .ranking-showcase-online {
-    color: var(--aether-cyan);
+    color: var(--aether-accent);
     font-family: var(--font-hud);
 }
 
@@ -826,28 +834,56 @@
  */
 
 .theme-aether .aether-hero {
+    position: relative;
+    isolation: isolate;
+    margin-top: calc(var(--aether-header-height) * -1);
+    padding-top: var(--aether-header-height);
+}
+
+/* Key art fills the viewport behind the header and melts into the page background at its foot. */
+.theme-aether .aether-hero-art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+        linear-gradient(180deg, rgb(5 7 13 / 0.35) 0%, rgb(5 7 13 / 0) 30%, rgb(5 7 13 / 0.55) 75%, var(--color-void) 100%),
+        linear-gradient(90deg, rgb(5 7 13 / 0.88) 0%, rgb(5 7 13 / 0.35) 55%, rgb(5 7 13 / 0.1) 100%),
+        var(--hero-art);
+    background-position: center, center, 60% 8%;
+    background-size: cover, cover, cover;
+}
+
+.theme-aether .aether-hero-art::after {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(40rem 22rem at 78% 30%, rgb(255 122 69 / 0.16), transparent 70%);
+    content: '';
+}
+
+.theme-aether .aether-hero-grid {
     display: grid;
     gap: 3rem;
     align-items: center;
-    padding-block: 4rem 3rem;
+    padding-block: 4.5rem 7rem;
 }
 
 @media (min-width: 64rem) {
-    .theme-aether .aether-hero {
-        grid-template-columns: minmax(0, 1.15fr) minmax(22rem, 0.85fr);
-        min-height: min(46rem, 90vh);
-        padding-block: 5rem 4rem;
+    .theme-aether .aether-hero-grid {
+        grid-template-columns: minmax(0, 1.2fr) minmax(22rem, 0.8fr);
+        min-height: min(52rem, 92vh);
+        padding-block: 6rem 9rem;
     }
 }
 
-/* The hero headline is deliberately outsized; it is the visual anchor of the whole theme. */
 .theme-aether .aether-hero-title {
     font-family: var(--font-display);
-    font-size: clamp(3rem, 8.2vw, 7.2rem);
-    font-weight: 700;
-    letter-spacing: -0.05em;
-    line-height: 0.92;
+    font-size: clamp(2.8rem, 7.4vw, 6.4rem);
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    line-height: 0.98;
     color: white;
+    text-shadow: 0 6px 40px rgb(0 0 0 / 0.55);
+    text-transform: uppercase;
 }
 
 .theme-aether .aether-hero-console {
@@ -855,8 +891,7 @@
 }
 
 .theme-aether .aether-hero-console .hero-orbit {
-    inset: -1.5rem;
-    z-index: -1;
+    display: none;
 }
 
 /* Occupancy meter: a row of ticks reads as an instrument, not a progress bar. */
@@ -869,13 +904,13 @@
 }
 
 .theme-aether .aether-meter-tick {
-    background: rgb(148 180 255 / 0.12);
+    background: rgb(170 190 230 / 0.12);
     clip-path: polygon(0 0, 100% 0, 70% 100%, 0 100%);
 }
 
 .theme-aether .aether-meter-tick-on {
-    background: linear-gradient(0deg, var(--aether-violet), var(--aether-cyan));
-    box-shadow: 0 0 10px rgb(94 234 212 / 0.5);
+    background: linear-gradient(0deg, var(--aether-ember), var(--aether-accent));
+    box-shadow: 0 0 10px rgb(244 184 96 / 0.5);
 }
 
 .theme-aether .aether-readout {
@@ -885,7 +920,7 @@
     letter-spacing: -0.06em;
     line-height: 0.9;
     color: white;
-    text-shadow: 0 0 40px rgb(94 234 212 / 0.35);
+    text-shadow: 0 0 40px rgb(244 184 96 / 0.35);
 }
 
 /* Telemetry strip */
@@ -983,10 +1018,10 @@
 /* Inner-page banners inherit the fantasy photograph from the default theme; replace it with the aurora grid. */
 .theme-aether [class*='backgrounds/default.jpg'] {
     background-image:
-        linear-gradient(rgb(148 180 255 / 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgb(148 180 255 / 0.05) 1px, transparent 1px),
+        linear-gradient(rgb(170 190 230 / 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(170 190 230 / 0.05) 1px, transparent 1px),
         radial-gradient(40rem 20rem at 85% 0%, rgb(139 123 255 / 0.35), transparent 70%),
-        radial-gradient(34rem 18rem at 0% 100%, rgb(94 234 212 / 0.2), transparent 70%) !important;
+        radial-gradient(34rem 18rem at 0% 100%, rgb(244 184 96 / 0.2), transparent 70%) !important;
     background-size: 3.5rem 3.5rem, 3.5rem 3.5rem, auto, auto !important;
     opacity: 0.9 !important;
 }
@@ -1015,7 +1050,7 @@
 .theme-aether .outcome-card {
     border-color: var(--aether-line);
     border-radius: 0.2rem;
-    background: rgb(148 180 255 / 0.03);
+    background: rgb(170 190 230 / 0.03);
 }
 
 .theme-aether .outcome-card > span {
@@ -1065,7 +1100,7 @@
 .theme-aether .aether-operator-card p.text-xs,
 .theme-aether .aether-operator-card dt,
 .theme-aether .aether-operator-card span.text-xs {
-    color: var(--aether-cyan);
+    color: var(--aether-accent);
     font-family: var(--font-hud);
     font-size: 0.62rem;
     letter-spacing: 0.18em;
@@ -1081,7 +1116,7 @@
     font-weight: 700;
     letter-spacing: -0.05em;
     line-height: 1;
-    text-shadow: 0 0 28px rgb(94 234 212 / 0.45);
+    text-shadow: 0 0 28px rgb(244 184 96 / 0.45);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1119,8 +1154,8 @@
     bottom: -1px;
     left: 0;
     height: 2px;
-    background: var(--aether-cyan);
-    box-shadow: 0 0 12px var(--aether-cyan);
+    background: var(--aether-accent);
+    box-shadow: 0 0 12px var(--aether-accent);
     content: '';
     opacity: 0;
     transform: scaleX(0.3);
@@ -1128,12 +1163,12 @@
 }
 
 .theme-aether .aether-tab:hover {
-    background: rgb(148 180 255 / 0.05);
+    background: rgb(170 190 230 / 0.05);
     color: white;
 }
 
 .theme-aether .aether-tab-active {
-    background: linear-gradient(0deg, rgb(94 234 212 / 0.12), transparent);
+    background: linear-gradient(0deg, rgb(244 184 96 / 0.12), transparent);
     color: white;
 }
 
@@ -1147,7 +1182,7 @@
     width: 1.5rem;
     flex: none;
     place-items: center;
-    color: var(--aether-cyan);
+    color: var(--aether-accent);
 }
 
 /* Helper copy moves into the background; the label alone carries navigation. */
@@ -1174,14 +1209,14 @@
     position: absolute;
     inset: 0;
     z-index: 15;
-    background: repeating-linear-gradient(0deg, rgb(94 234 212 / 0.05) 0 1px, transparent 1px 4px);
+    background: repeating-linear-gradient(0deg, rgb(244 184 96 / 0.05) 0 1px, transparent 1px 4px);
     mix-blend-mode: screen;
     pointer-events: none;
 }
 
 .theme-aether .portrait-metric {
     border: 1px solid var(--aether-line);
-    background: rgb(94 234 212 / 0.04);
+    background: rgb(244 184 96 / 0.04);
     font-family: var(--font-hud);
 }
 
@@ -1193,4 +1228,96 @@
 .theme-aether .aether-account [class*='rounded-2xl'],
 .theme-aether .aether-account [class*='rounded-3xl'] {
     border-radius: 0.3rem;
+}
+
+/* Telemetry strip overlaps the hero foot as a set of server medals. */
+.theme-aether .aether-telemetry-wrap {
+    position: relative;
+    z-index: 5;
+    margin-top: -5rem;
+}
+
+.theme-aether .aether-telemetry {
+    border: 1px solid var(--aether-line-strong);
+    background: rgb(7 10 18 / 0.88);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 2rem 4rem rgb(0 0 0 / 0.5);
+}
+
+/* Heroes gallery: portrait tiles that fan out on hover, purely decorative. */
+.theme-aether .aether-heroes {
+    display: flex;
+    height: clamp(16rem, 34vw, 27rem);
+    gap: 0.5rem;
+    margin-top: 5rem;
+}
+
+.theme-aether .aether-hero-tile {
+    position: relative;
+    flex: 1 1 0;
+    overflow: hidden;
+    border: 1px solid var(--aether-line);
+    clip-path: polygon(0 0, calc(100% - 0.8rem) 0, 100% 0.8rem, 100% 100%, 0.8rem 100%, 0 calc(100% - 0.8rem));
+    transition: flex-grow 420ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 200ms ease;
+}
+
+.theme-aether .aether-hero-tile::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 55%, rgb(5 7 13 / 0.85)), linear-gradient(0deg, rgb(244 184 96 / 0.18), transparent 35%);
+    content: '';
+}
+
+.theme-aether .aether-hero-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 18%;
+    filter: saturate(0.85) brightness(0.8);
+    transition: filter 300ms ease, transform 600ms ease;
+}
+
+.theme-aether .aether-hero-tile:hover {
+    flex-grow: 2.6;
+    border-color: var(--aether-line-strong);
+}
+
+.theme-aether .aether-hero-tile:hover img {
+    filter: saturate(1.1) brightness(1);
+    transform: scale(1.05);
+}
+
+@media (max-width: 47.99rem) {
+    .theme-aether .aether-hero-tile:nth-child(n + 4) {
+        display: none;
+    }
+}
+
+/* Closing call to action */
+.theme-aether .aether-cta {
+    position: relative;
+    overflow: hidden;
+    margin-top: 6rem;
+    border: 1px solid var(--aether-line-strong);
+    padding: clamp(2rem, 6vw, 4.5rem);
+    clip-path: polygon(0 0, calc(100% - 1.4rem) 0, 100% 1.4rem, 100% 100%, 1.4rem 100%, 0 calc(100% - 1.4rem));
+}
+
+.theme-aether .aether-cta-art {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(90deg, rgb(5 7 13 / 0.95), rgb(5 7 13 / 0.55) 60%, rgb(5 7 13 / 0.2)),
+        var(--cta-art);
+    background-position: center, 70% 20%;
+    background-size: cover;
+}
+
+.theme-aether .aether-cta-title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 3.6rem);
+    font-weight: 800;
+    line-height: 1.02;
+    text-transform: uppercase;
+    color: white;
 }

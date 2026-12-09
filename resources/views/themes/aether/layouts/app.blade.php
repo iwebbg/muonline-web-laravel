@@ -79,7 +79,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#04060c">
+        <meta name="theme-color" content="#05070d">
         <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
 
         <title>{{ $pageTitle }}</title>
@@ -108,9 +108,18 @@
         <div class="site-background" aria-hidden="true"></div>
         <div class="site-vignette" aria-hidden="true"></div>
 
-        <div class="aether-frame">
-            {{-- Desktop command rail --}}
-            <aside class="aether-rail" aria-label="{{ __('ui.navigation.primary') }}">
+        @php
+            $registrationEnabled = $moduleManager->enabled(\App\Modules\ServerModule::Registration);
+            $playRoute = $registrationEnabled && ! auth('web')->check() ? route('register') : route('account.dashboard');
+        @endphp
+
+        <header
+            class="aether-header"
+            x-data="{ scrolled: false }"
+            x-on:scroll.window.passive="scrolled = window.scrollY > 24"
+            x-bind:class="{ 'aether-header-solid': scrolled || mobileMenuOpen }"
+        >
+            <div class="aether-header-bar">
                 <a href="{{ route('home') }}" class="aether-brand" aria-label="{{ __('ui.navigation.brand_home') }}">
                     <span class="aether-brand-mark" aria-hidden="true">
                         @if ($websiteLogoUrl !== null)
@@ -125,147 +134,134 @@
                     </span>
                 </a>
 
-                <x-language-selector align="left" />
-
                 <nav class="aether-nav" aria-label="{{ __('ui.navigation.primary') }}">
-                    @foreach ($navigationItems as $index => $navigationItem)
+                    @foreach ($navigationItems as $navigationItem)
                         @php($isActive = request()->routeIs(...$navigationItem['active']))
                         <a
                             href="{{ $navigationItem['route'] }}"
                             @class(['aether-nav-link', 'aether-nav-link-active' => $isActive])
                             @if ($isActive) aria-current="page" @endif
+                        >{{ $navigationItem['label'] }}</a>
+                    @endforeach
+                </nav>
+
+                <div class="aether-header-actions">
+                    <x-language-selector />
+                    @if (auth('admin')->check())
+                        <a href="{{ route('admin.dashboard') }}" class="aether-header-link">{{ auth('admin')->user()->name }}</a>
+                        <form method="POST" action="{{ route('admin.logout') }}">
+                            @csrf
+                            <button type="submit" class="button button-ghost">{{ __('ui.navigation.logout') }}</button>
+                        </form>
+                    @elseif (auth('web')->check())
+                        <a href="{{ route('account.dashboard') }}" class="aether-header-link">{{ auth('web')->user()->username }}</a>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="button button-ghost">{{ __('ui.navigation.logout') }}</button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="aether-header-link">{{ __('ui.navigation.enter_account') }}</a>
+                        <a href="{{ $playRoute }}" class="button button-primary">{{ __('ui.home.start') }}</a>
+                    @endif
+                </div>
+
+                <button
+                    type="button"
+                    class="icon-button aether-burger"
+                    aria-label="{{ __('ui.navigation.toggle') }}"
+                    aria-controls="aether-drawer"
+                    :aria-expanded="mobileMenuOpen"
+                    @click="toggleMobileMenu"
+                >
+                    <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                        <path x-show="!mobileMenuOpen" d="M4 7h16M4 12h10M4 17h16" />
+                        <path x-show="mobileMenuOpen" x-cloak d="m6 6 12 12M18 6 6 18" />
+                    </svg>
+                </button>
+            </div>
+
+            <nav
+                id="aether-drawer"
+                class="aether-drawer"
+                aria-label="{{ __('ui.navigation.mobile') }}"
+                x-show="mobileMenuOpen"
+                x-transition.opacity
+                x-cloak
+            >
+                <div class="shell grid gap-1 py-4">
+                    @foreach ($navigationItems as $navigationItem)
+                        @php($isActive = request()->routeIs(...$navigationItem['active']))
+                        <a
+                            href="{{ $navigationItem['route'] }}"
+                            @class(['aether-drawer-link', 'aether-drawer-link-active' => $isActive])
+                            @if ($isActive) aria-current="page" @endif
+                            @click="closeMobileMenu"
                         >
-                            <span class="aether-nav-index" aria-hidden="true">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
                             <svg viewBox="0 0 24 24" class="aether-nav-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $navigationItem['icon'] !!}</svg>
                             <span>{{ $navigationItem['label'] }}</span>
                         </a>
                     @endforeach
-                </nav>
 
-                <div class="aether-rail-account">
-                    @if (auth('admin')->check())
-                        <a href="{{ route('admin.dashboard') }}" class="button button-ghost w-full truncate">{{ auth('admin')->user()->name }}</a>
-                        <form method="POST" action="{{ route('admin.logout') }}">
-                            @csrf
-                            <button type="submit" class="button button-primary w-full">{{ __('ui.navigation.logout') }}</button>
-                        </form>
-                    @elseif (auth('web')->check())
-                        <a href="{{ route('account.dashboard') }}" class="aether-operator">
-                            <span class="aether-operator-label">{{ __('ui.navigation.account') }}</span>
-                            <span class="aether-operator-name">{{ auth('web')->user()->username }}</span>
-                        </a>
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <button type="submit" class="button button-ghost w-full">{{ __('ui.navigation.logout') }}</button>
-                        </form>
-                    @else
-                        <a href="{{ route('login') }}" class="button button-primary w-full">{{ __('ui.navigation.enter_account') }}</a>
-                        @if ($moduleManager->enabled(\App\Modules\ServerModule::Registration))
-                            <a href="{{ route('register') }}" class="button button-ghost w-full">{{ __('ui.navigation.register') }}</a>
+                    <div class="mt-3 grid gap-2 border-t border-white/10 pt-4">
+                        @if (auth('admin')->check())
+                            <a href="{{ route('admin.dashboard') }}" class="button button-ghost">{{ auth('admin')->user()->name }}</a>
+                            <form method="POST" action="{{ route('admin.logout') }}">
+                                @csrf
+                                <button type="submit" class="button button-primary w-full">{{ __('ui.navigation.logout') }}</button>
+                            </form>
+                        @elseif (auth('web')->check())
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit" class="button button-primary w-full">{{ __('ui.navigation.logout') }}</button>
+                            </form>
+                        @else
+                            <a href="{{ $playRoute }}" class="button button-primary">{{ __('ui.home.start') }}</a>
+                            <a href="{{ route('login') }}" class="button button-ghost">{{ __('ui.navigation.enter_account') }}</a>
                         @endif
-                    @endif
+                        <x-language-selector align="left" class="w-fit" />
+                    </div>
                 </div>
-            </aside>
+            </nav>
+        </header>
 
-            <div class="aether-stage">
-                {{-- Mobile top bar and drawer --}}
-                <header class="aether-topbar">
-                    <div class="shell flex h-16 items-center justify-between gap-4">
-                        <a href="{{ route('home') }}" class="aether-brand" aria-label="{{ __('ui.navigation.brand_home') }}">
-                            <span class="aether-brand-mark" aria-hidden="true">
-                                @if ($websiteLogoUrl !== null)
-                                    <img src="{{ $websiteLogoUrl }}" alt="" class="size-full object-cover">
-                                @else
-                                    MU
-                                @endif
-                            </span>
-                            <span class="min-w-0">
-                                <span class="aether-brand-title">{{ $websiteSettings->brandTitle }}</span>
-                                <span class="aether-brand-subtitle">{{ $websiteSettings->brandSubtitle }}</span>
-                            </span>
-                        </a>
-                        <button
-                            type="button"
-                            class="icon-button"
-                            aria-label="{{ __('ui.navigation.toggle') }}"
-                            aria-controls="aether-drawer"
-                            :aria-expanded="mobileMenuOpen"
-                            @click="toggleMobileMenu"
-                        >
-                            <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                <path x-show="!mobileMenuOpen" d="M4 7h16M4 12h10M4 17h16" />
-                                <path x-show="mobileMenuOpen" x-cloak d="m6 6 12 12M18 6 6 18" />
-                            </svg>
-                        </button>
-                    </div>
+        <main class="relative z-10">
+            @yield('content')
+        </main>
 
-                    <nav
-                        id="aether-drawer"
-                        class="aether-drawer"
-                        aria-label="{{ __('ui.navigation.mobile') }}"
-                        x-show="mobileMenuOpen"
-                        x-transition.opacity
-                        x-cloak
-                    >
-                        <div class="shell grid gap-1 py-4">
-                            @foreach ($navigationItems as $index => $navigationItem)
-                                @php($isActive = request()->routeIs(...$navigationItem['active']))
-                                <a
-                                    href="{{ $navigationItem['route'] }}"
-                                    @class(['aether-nav-link', 'aether-nav-link-active' => $isActive])
-                                    @if ($isActive) aria-current="page" @endif
-                                    @click="closeMobileMenu"
-                                >
-                                    <span class="aether-nav-index" aria-hidden="true">{{ str_pad((string) ($index + 1), 2, '0', STR_PAD_LEFT) }}</span>
-                                    <svg viewBox="0 0 24 24" class="aether-nav-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $navigationItem['icon'] !!}</svg>
-                                    <span>{{ $navigationItem['label'] }}</span>
-                                </a>
-                            @endforeach
-
-                            <div class="mt-3 grid gap-2 border-t border-white/10 pt-4">
-                                @if (auth('admin')->check())
-                                    <a href="{{ route('admin.dashboard') }}" class="button button-ghost">{{ auth('admin')->user()->name }}</a>
-                                    <form method="POST" action="{{ route('admin.logout') }}">
-                                        @csrf
-                                        <button type="submit" class="button button-primary w-full">{{ __('ui.navigation.logout') }}</button>
-                                    </form>
-                                @elseif (auth('web')->check())
-                                    <form method="POST" action="{{ route('logout') }}">
-                                        @csrf
-                                        <button type="submit" class="button button-primary w-full">{{ __('ui.navigation.logout') }}</button>
-                                    </form>
-                                @else
-                                    <a href="{{ route('login') }}" class="button button-primary">{{ __('ui.navigation.enter_account') }}</a>
-                                    @if ($moduleManager->enabled(\App\Modules\ServerModule::Registration))
-                                        <a href="{{ route('register') }}" class="button button-ghost">{{ __('ui.navigation.register') }}</a>
-                                    @endif
-                                @endif
-                                <x-language-selector align="left" class="w-fit" />
-                            </div>
-                        </div>
-                    </nav>
-                </header>
-
-                <main class="relative">
-                    @yield('content')
-                </main>
-
-                <footer class="aether-footer">
-                    <div class="shell flex flex-col gap-4 py-8 lg:flex-row lg:items-center lg:justify-between">
-                        <p>
-                            &copy; {{ now()->year }} {{ $websiteSettings->resolvedCopyrightHolder() }}.
-                            {{ __('ui.footer.created_by') }}
-                            <a href="https://interweb.bg" class="font-semibold text-silver transition hover:text-gold" target="_blank" rel="noopener noreferrer">InterWeb Ltd.</a>
-                        </p>
-                        <nav class="flex flex-wrap gap-x-6 gap-y-2" aria-label="{{ __('ui.footer.legal_navigation') }}">
-                            <a href="{{ route('pages.show', 'cookies') }}">{{ __('ui.footer.cookies') }}</a>
-                            <a href="{{ route('pages.show', 'privacy-policy') }}">{{ __('ui.footer.privacy') }}</a>
-                            <a href="{{ route('pages.show', 'terms-of-use') }}">{{ __('ui.footer.terms') }}</a>
-                        </nav>
-                    </div>
-                </footer>
+        <footer class="aether-footer">
+            <div class="shell aether-footer-grid">
+                <div>
+                    <a href="{{ route('home') }}" class="aether-brand" aria-label="{{ __('ui.navigation.brand_home') }}">
+                        <span class="aether-brand-mark" aria-hidden="true">
+                            @if ($websiteLogoUrl !== null)
+                                <img src="{{ $websiteLogoUrl }}" alt="" class="size-full object-cover">
+                            @else
+                                MU
+                            @endif
+                        </span>
+                        <span class="min-w-0">
+                            <span class="aether-brand-title">{{ $websiteSettings->brandTitle }}</span>
+                            <span class="aether-brand-subtitle">{{ $websiteSettings->brandSubtitle }}</span>
+                        </span>
+                    </a>
+                    <p class="mt-5 max-w-sm text-sm leading-6">
+                        &copy; {{ now()->year }} {{ $websiteSettings->resolvedCopyrightHolder() }}.
+                        {{ __('ui.footer.created_by') }}
+                        <a href="https://interweb.bg" class="font-semibold text-silver transition hover:text-gold" target="_blank" rel="noopener noreferrer">InterWeb Ltd.</a>
+                    </p>
+                </div>
+                <nav class="aether-footer-links" aria-label="{{ __('ui.navigation.primary') }}">
+                    @foreach ($navigationItems as $navigationItem)
+                        <a href="{{ $navigationItem['route'] }}">{{ $navigationItem['label'] }}</a>
+                    @endforeach
+                </nav>
+                <nav class="aether-footer-links" aria-label="{{ __('ui.footer.legal_navigation') }}">
+                    <a href="{{ route('pages.show', 'cookies') }}">{{ __('ui.footer.cookies') }}</a>
+                    <a href="{{ route('pages.show', 'privacy-policy') }}">{{ __('ui.footer.privacy') }}</a>
+                    <a href="{{ route('pages.show', 'terms-of-use') }}">{{ __('ui.footer.terms') }}</a>
+                </nav>
             </div>
-        </div>
+        </footer>
 
         <aside
             x-cloak

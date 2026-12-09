@@ -12,7 +12,13 @@
         $litTickCount = (int) ceil($occupancyRatio * $meterTickCount);
     @endphp
 
-    <section class="aether-hero shell">
+    <section class="aether-hero">
+        <div
+            class="aether-hero-art"
+            style="--hero-art: url('{{ asset('images/backgrounds/default.jpg') }}')"
+            aria-hidden="true"
+        ></div>
+        <div class="shell aether-hero-grid">
         <div class="aether-hero-copy">
             <div class="eyebrow mb-7">
                 <span @class(['status-dot', 'status-dot-server-offline' => ! $gameServerOnline])></span>
@@ -141,9 +147,10 @@
                 </section>
             @endif
         </div>
+        </div>
     </section>
 
-    <section class="shell" aria-label="{{ __('ui.home.live_realm') }}">
+    <section class="shell aether-telemetry-wrap" aria-label="{{ __('ui.home.live_realm') }}">
         <dl class="aether-telemetry">
             <div>
                 <dt>{{ __('ui.home.experience') }}</dt>
@@ -166,6 +173,14 @@
                 <dd>{{ number_format($server['guilds']) }}</dd>
             </div>
         </dl>
+    </section>
+
+    <section class="shell aether-heroes" aria-hidden="true">
+        @foreach (['dark-knight', 'dark-wizard', 'elf', 'dark-lord', 'slayer', 'summoner'] as $heroSlug)
+            <div class="aether-hero-tile">
+                <img src="{{ asset('themes/aether/heroes/'.$heroSlug.'.webp') }}" alt="" loading="lazy" width="560" height="840">
+            </div>
+        @endforeach
     </section>
 
     <section
@@ -341,4 +356,21 @@
             </div>
         </section>
     @endif
+
+    <section class="shell">
+        <div class="aether-cta">
+            <div class="aether-cta-art" style="--cta-art: url('{{ asset('images/backgrounds/default.jpg') }}')" aria-hidden="true"></div>
+            <div class="relative max-w-2xl">
+                <h2 class="aether-cta-title">
+                    {{ __('ui.home.hero_line_one') }}
+                    <span class="text-gradient">{{ __('ui.home.hero_line_two') }}</span>
+                </h2>
+                <p class="mt-4 text-lg leading-8 text-silver">{{ __('ui.home.intro') }}</p>
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <a href="{{ route('account.dashboard') }}" class="button button-primary button-large">{{ __('ui.home.start') }}</a>
+                    <a href="{{ route('downloads.index') }}" class="button button-ghost button-large">{{ __('ui.navigation.downloads') }}</a>
+                </div>
+            </div>
+        </div>
+    </section>
 @endsection
