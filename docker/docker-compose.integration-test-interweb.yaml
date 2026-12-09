@@ -29,6 +29,7 @@ services:
                 set -euo pipefail
                 psql -h postgres-test -U postgres -v ON_ERROR_STOP=1 -c 'CREATE DATABASE "MuOnline"'
                 psql -h postgres-test -U postgres -v ON_ERROR_STOP=1 -d MuOnline -q -f /fixtures/interweb-97d99i-schema.sql
+                psql -h postgres-test -U postgres -v ON_ERROR_STOP=1 -d MuOnline -q -f /fixtures/interweb-97d99i-security-definer.sql
         depends_on:
             postgres-test:
                 condition: service_healthy
@@ -36,6 +37,7 @@ services:
             - integration
         volumes:
             - ../tests/Fixtures/Postgres/interweb-97d99i-schema.sql:/fixtures/interweb-97d99i-schema.sql:ro
+            - ../tests/Fixtures/Postgres/interweb-97d99i-security-definer.sql:/fixtures/interweb-97d99i-security-definer.sql:ro
 
     integration-test:
         build:
