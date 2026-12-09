@@ -35,7 +35,7 @@ readable title.
 | Slug | Concept |
 | --- | --- |
 | `muonline` | Default dark-fantasy theme with a top navigation bar. |
-| `aether` | Command-rail theme: fixed vertical navigation, chamfered HUD surfaces and an ice-cyan/violet aurora. Overrides the layout, home and login views and re-skins the shared component classes from `resources/css/themes/aether.css`, scoped under `.theme-aether`. |
+| `aether` | Cinematic game-landing theme: floating top navigation, full-bleed key-art hero, serif display type, chamfered surfaces and a frost-and-ember palette. Overrides the layout, home, login, account dashboard and account navigation views and re-skins the shared component classes from `resources/css/themes/aether.css`, scoped under `.theme-aether`. Decorative hero artwork lives in `public/themes/aether/`. |
 
 A theme that needs its own stylesheet adds it as an input in `vite.config.js` and
 loads it from its layout with `@vite`.

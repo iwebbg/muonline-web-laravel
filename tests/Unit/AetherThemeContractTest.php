@@ -18,11 +18,11 @@ final class AetherThemeContractTest extends TestCase
         $manager = new ThemeManager(
             themesPath: dirname(__DIR__, 2).'/resources/views/themes',
             defaultTheme: 'muonline',
-            labels: ['aether' => 'Aether Command Rail'],
+            labels: ['aether' => 'Aether Frost & Ember'],
         );
 
         $this->assertArrayHasKey('aether', $manager->available());
-        $this->assertSame('Aether Command Rail', $manager->available()['aether']['name']);
+        $this->assertSame('Aether Frost & Ember', $manager->available()['aether']['name']);
     }
 
     /**

@@ -1015,15 +1015,15 @@
  * 6 · Page headers and access terminal
  */
 
-/* Inner-page banners inherit the fantasy photograph from the default theme; replace it with the aurora grid. */
+/* Inner-page banners keep the key art, graded toward the page background and warmed with an ember glow. */
 .theme-aether [class*='backgrounds/default.jpg'] {
     background-image:
-        linear-gradient(rgb(170 190 230 / 0.05) 1px, transparent 1px),
-        linear-gradient(90deg, rgb(170 190 230 / 0.05) 1px, transparent 1px),
-        radial-gradient(40rem 20rem at 85% 0%, rgb(139 123 255 / 0.35), transparent 70%),
-        radial-gradient(34rem 18rem at 0% 100%, rgb(244 184 96 / 0.2), transparent 70%) !important;
-    background-size: 3.5rem 3.5rem, 3.5rem 3.5rem, auto, auto !important;
-    opacity: 0.9 !important;
+        radial-gradient(34rem 16rem at 12% 100%, rgb(244 184 96 / 0.16), transparent 70%),
+        linear-gradient(180deg, rgb(5 7 13 / 0.45), rgb(5 7 13 / 0.92)),
+        url('/images/backgrounds/default.jpg') !important;
+    background-position: center, center, 60% 10% !important;
+    background-size: auto, cover, cover !important;
+    opacity: 1 !important;
 }
 
 .theme-aether main h1.font-display {

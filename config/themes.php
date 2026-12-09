@@ -5,6 +5,6 @@ return [
     'path' => resource_path('views/themes'),
     'labels' => [
         'muonline' => 'MuOnline Core',
-        'aether' => 'Aether Command Rail',
+        'aether' => 'Aether Frost & Ember',
     ],
 ];
