@@ -1026,3 +1026,171 @@
 .theme-aether [class*='rounded-['] {
     border-radius: 0.35rem;
 }
+
+/*
+ * 7 · Player account workbench
+ */
+
+.theme-aether .aether-account {
+    padding-top: 2rem;
+}
+
+.theme-aether .aether-account-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 4.5vw, 3.6rem);
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    color: white;
+}
+
+/* Operator card: identity and wallet read like a flight-deck readout. */
+.theme-aether .aether-operator-card {
+    width: 100%;
+    border: 1px solid var(--aether-line-strong);
+    background:
+        radial-gradient(circle at 100% 0, rgb(139 123 255 / 0.22), transparent 12rem),
+        rgb(7 11 22 / 0.9);
+    padding: 1.1rem 1.4rem;
+    clip-path: polygon(0 0, calc(100% - 0.9rem) 0, 100% 0.9rem, 100% 100%, 0.9rem 100%, 0 calc(100% - 0.9rem));
+}
+
+@media (min-width: 64rem) {
+    .theme-aether .aether-operator-card {
+        width: 30rem;
+        flex-shrink: 0;
+    }
+}
+
+.theme-aether .aether-operator-card p.text-xs,
+.theme-aether .aether-operator-card dt,
+.theme-aether .aether-operator-card span.text-xs {
+    color: var(--aether-cyan);
+    font-family: var(--font-hud);
+    font-size: 0.62rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.theme-aether .aether-credits {
+    display: block;
+    margin-top: 0.15rem;
+    color: white;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    font-weight: 700;
+    letter-spacing: -0.05em;
+    line-height: 1;
+    text-shadow: 0 0 28px rgb(94 234 212 / 0.45);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Section navigation: a compact tab strip with a glowing active edge. */
+.theme-aether .aether-account-nav {
+    border-bottom: 1px solid var(--aether-line);
+}
+
+.theme-aether .aether-account-nav-track {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.theme-aether .aether-tab {
+    position: relative;
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.85rem 1rem;
+    color: var(--color-silver);
+    transition: color 160ms ease, background-color 160ms ease;
+}
+
+.theme-aether .aether-tab strong {
+    font-size: 0.82rem;
+    font-weight: 650;
+}
+
+.theme-aether .aether-tab::after {
+    position: absolute;
+    right: 0;
+    bottom: -1px;
+    left: 0;
+    height: 2px;
+    background: var(--aether-cyan);
+    box-shadow: 0 0 12px var(--aether-cyan);
+    content: '';
+    opacity: 0;
+    transform: scaleX(0.3);
+    transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.theme-aether .aether-tab:hover {
+    background: rgb(148 180 255 / 0.05);
+    color: white;
+}
+
+.theme-aether .aether-tab-active {
+    background: linear-gradient(0deg, rgb(94 234 212 / 0.12), transparent);
+    color: white;
+}
+
+.theme-aether .aether-tab-active::after {
+    opacity: 1;
+    transform: scaleX(1);
+}
+
+.theme-aether .aether-tab-icon {
+    display: grid;
+    width: 1.5rem;
+    flex: none;
+    place-items: center;
+    color: var(--aether-cyan);
+}
+
+/* Helper copy moves into the background; the label alone carries navigation. */
+.theme-aether .aether-tab-help {
+    display: none;
+}
+
+/* Character portrait: framed like a scanned operator dossier. */
+.theme-aether .character-portrait-card {
+    border: 1px solid var(--aether-line-strong);
+    border-radius: 0.3rem;
+    background: #080c18;
+    box-shadow: none;
+}
+
+@media (min-width: 80rem) {
+    .theme-aether .aether-portrait-sticky {
+        position: sticky;
+        top: 1.5rem;
+    }
+}
+
+.theme-aether .aether-portrait-scan {
+    position: absolute;
+    inset: 0;
+    z-index: 15;
+    background: repeating-linear-gradient(0deg, rgb(94 234 212 / 0.05) 0 1px, transparent 1px 4px);
+    mix-blend-mode: screen;
+    pointer-events: none;
+}
+
+.theme-aether .portrait-metric {
+    border: 1px solid var(--aether-line);
+    background: rgb(94 234 212 / 0.04);
+    font-family: var(--font-hud);
+}
+
+.theme-aether .portrait-metric strong {
+    font-family: var(--font-display);
+}
+
+/* Account sub-panel chrome (inventory, stats, services…) reuses panel-card; tighten its rounded wrappers. */
+.theme-aether .aether-account [class*='rounded-2xl'],
+.theme-aether .aether-account [class*='rounded-3xl'] {
+    border-radius: 0.3rem;
+}
