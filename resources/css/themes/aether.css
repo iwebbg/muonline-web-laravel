@@ -1,0 +1,164 @@
+/*
+ * Aether public theme.
+ *
+ * Loaded only by resources/views/themes/aether/layouts/app.blade.php. Every
+ * rule is scoped under `.theme-aether` so the bundle can never leak into the
+ * default theme, administration, mail or error pages.
+ *
+ * Design language: a deep-space "command rail" interface. A fixed vertical
+ * rail replaces the top bar, geometry is chamfered rather than rounded, labels
+ * use a monospace HUD voice, and light comes from an ice-cyan / violet aurora.
+ *
+ * Sections: 1 tokens · 2 base & backdrop · 3 shell & rail
+ */
+
+/* 1 · Tokens ------------------------------------------------------------- */
+
+.theme-aether {
+    /* Re-map the shared palette so every legacy utility (text-gold, bg-panel…) adopts the new identity. */
+    --color-void: #04060c;
+    --color-panel: #0a0f1c;
+    --color-mist: #eaf2ff;
+    --color-silver: #aebbd4;
+    --color-steel: #6f7f9e;
+    --color-gold: #5eead4;
+    --color-crimson: #ff5d8f;
+    --color-amber-200: #b9fff1;
+    --color-amber-300: #7cf3df;
+
+    /* Squarer geometry: Tailwind radius steps collapse to a tight, technical corner. */
+    --radius-lg: 0.2rem;
+    --radius-xl: 0.25rem;
+    --radius-2xl: 0.3rem;
+    --radius-3xl: 0.4rem;
+
+    --font-sans: 'Inter', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Space Grotesk', 'Sora', 'Segoe UI', ui-sans-serif, system-ui, sans-serif;
+    --font-hud: 'JetBrains Mono', 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+    --aether-cyan: #5eead4;
+    --aether-violet: #8b7bff;
+    --aether-magenta: #ff5d8f;
+    --aether-line: rgb(148 180 255 / 0.14);
+    --aether-line-strong: rgb(94 234 212 / 0.38);
+    --aether-surface: rgb(12 18 34 / 0.72);
+    --aether-surface-solid: #0b1120;
+    --aether-chamfer: 0.7rem;
+    --aether-rail-width: 17rem;
+}
+
+/* 2 · Base & backdrop ---------------------------------------------------- */
+
+.theme-aether {
+    background-color: var(--color-void);
+    color: var(--color-mist);
+    font-family: var(--font-sans);
+    scrollbar-color: rgb(94 234 212 / 0.35) transparent;
+}
+
+.theme-aether ::selection {
+    background: rgb(94 234 212 / 0.28);
+    color: white;
+}
+
+.theme-aether .font-display {
+    letter-spacing: -0.02em;
+}
+
+/* The two fixed layers of the legacy markup become an aurora mesh plus a perspective grid. */
+.theme-aether .site-background {
+    background:
+        radial-gradient(60rem 38rem at 8% -8%, rgb(94 234 212 / 0.16), transparent 62%),
+        radial-gradient(52rem 36rem at 92% 4%, rgb(139 123 255 / 0.2), transparent 60%),
+        radial-gradient(40rem 30rem at 60% 108%, rgb(255 93 143 / 0.09), transparent 62%),
+        linear-gradient(180deg, #060a14, var(--color-void) 60%);
+    animation: aether-drift 28s ease-in-out infinite alternate;
+}
+
+.theme-aether .site-vignette {
+    background-image:
+        linear-gradient(rgb(148 180 255 / 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(148 180 255 / 0.045) 1px, transparent 1px);
+    background-size: 3.5rem 3.5rem;
+    mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, black, transparent 78%);
+}
+
+@keyframes aether-drift {
+    from {
+        background-position: 0 0, 0 0, 0 0, 0 0;
+        filter: hue-rotate(0deg);
+    }
+
+    to {
+        background-position: 3rem 2rem, -3rem 1rem, 0 -2rem, 0 0;
+        filter: hue-rotate(14deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-aether .site-background {
+        animation: none;
+    }
+
+    .theme-aether *,
+    .theme-aether *::before,
+    .theme-aether *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+.theme-aether button:focus-visible,
+.theme-aether a:focus-visible,
+.theme-aether input:focus-visible,
+.theme-aether select:focus-visible,
+.theme-aether textarea:focus-visible {
+    outline: 2px solid var(--aether-cyan);
+    outline-offset: 3px;
+}
+
+/* 3 · Shell & rail ------------------------------------------------------- */
+
+.theme-aether .shell {
+    width: min(100% - 2.5rem, 80rem);
+    margin-inline: auto;
+}
+
+.theme-aether .aether-frame {
+    position: relative;
+    z-index: 10;
+}
+
+.theme-aether .aether-rail {
+    display: none;
+}
+
+.theme-aether .aether-stage {
+    min-width: 0;
+}
+
+@media (min-width: 64rem) {
+    .theme-aether .aether-frame {
+        display: grid;
+        grid-template-columns: var(--aether-rail-width) minmax(0, 1fr);
+    }
+
+    .theme-aether .aether-rail {
+        position: sticky;
+        top: 0;
+        display: flex;
+        height: 100vh;
+        flex-direction: column;
+        gap: 1.5rem;
+        overflow-y: auto;
+        border-right: 1px solid var(--aether-line);
+        background: linear-gradient(180deg, rgb(8 12 24 / 0.92), rgb(5 8 16 / 0.96));
+        padding: 1.5rem 1rem;
+        backdrop-filter: blur(20px);
+        scrollbar-width: thin;
+    }
+
+    .theme-aether .aether-topbar {
+        display: none;
+    }
+}
