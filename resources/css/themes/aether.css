@@ -373,3 +373,432 @@
     clip-path: polygon(0 0, calc(100% - 1rem) 0, 100% 1rem, 100% 100%, 0 100%);
     backdrop-filter: blur(16px);
 }
+
+/*
+ * 4 · Component language
+ *
+ * Re-skins the semantic classes shared by every public and player view. The
+ * chamfer helper cuts the top-right and bottom-left corners instead of rounding.
+ */
+
+.theme-aether .button,
+.theme-aether .panel-card,
+.theme-aether .realm-card,
+.theme-aether .event-card,
+.theme-aether .ranking-showcase-card,
+.theme-aether .glass-stat,
+.theme-aether .outcome-card,
+.theme-aether .character-portrait-card {
+    border-radius: 0;
+    clip-path: polygon(0 0, calc(100% - var(--aether-chamfer)) 0, 100% var(--aether-chamfer), 100% 100%, var(--aether-chamfer) 100%, 0 calc(100% - var(--aether-chamfer)));
+}
+
+/* Buttons */
+.theme-aether .button {
+    --aether-chamfer: 0.55rem;
+    min-height: 2.75rem;
+    font-family: var(--font-hud);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.theme-aether .button-primary {
+    border-color: transparent;
+    background: linear-gradient(120deg, var(--aether-cyan), #6fb8ff 55%, var(--aether-violet));
+    box-shadow: none;
+    color: #021019;
+    transition: filter 160ms ease, transform 160ms ease;
+}
+
+.theme-aether .button-primary:hover {
+    box-shadow: none;
+    filter: brightness(1.12) saturate(1.1);
+}
+
+.theme-aether .button-ghost {
+    border-color: var(--aether-line);
+    background: rgb(148 180 255 / 0.05);
+    color: var(--color-mist);
+}
+
+.theme-aether .button-ghost:hover {
+    border-color: var(--aether-line-strong);
+    background: rgb(94 234 212 / 0.09);
+    color: white;
+}
+
+.theme-aether .icon-button {
+    border-color: var(--aether-line);
+    border-radius: 0.25rem;
+    background: rgb(148 180 255 / 0.06);
+}
+
+/* Language selector */
+.theme-aether .language-selector-trigger {
+    width: 100%;
+    border-color: var(--aether-line);
+    border-radius: 0.25rem;
+    background: rgb(148 180 255 / 0.05);
+    color: var(--aether-cyan);
+    font-family: var(--font-hud);
+}
+
+.theme-aether .language-selector-trigger:hover,
+.theme-aether .language-selector-trigger:focus-visible {
+    border-color: var(--aether-line-strong);
+    background: rgb(94 234 212 / 0.09);
+    color: white;
+}
+
+.theme-aether .language-selector-menu {
+    border-color: var(--aether-line-strong);
+    border-radius: 0.25rem;
+    background: rgb(6 10 20 / 0.98);
+}
+
+.theme-aether .language-selector-option {
+    border-radius: 0.15rem;
+}
+
+.theme-aether .language-selector-option:hover,
+.theme-aether .language-selector-option:focus-visible,
+.theme-aether .language-selector-option-active {
+    background: rgb(94 234 212 / 0.12);
+}
+
+.theme-aether .language-selector-code {
+    border-color: var(--aether-line-strong);
+    border-radius: 0.15rem;
+    background: rgb(94 234 212 / 0.08);
+    color: var(--aether-cyan);
+    font-family: var(--font-hud);
+}
+
+/* HUD voice: labels, kickers, pills */
+.theme-aether .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--aether-cyan);
+    font-family: var(--font-hud);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+}
+
+.theme-aether .kicker::before {
+    width: 1.4rem;
+    height: 1px;
+    background: currentcolor;
+    content: '';
+    opacity: 0.7;
+}
+
+.theme-aether .eyebrow,
+.theme-aether .status-pill {
+    border-color: var(--aether-line);
+    border-radius: 0.2rem;
+    background: rgb(94 234 212 / 0.06);
+    color: var(--aether-cyan);
+    font-family: var(--font-hud);
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+}
+
+.theme-aether .status-dot {
+    background: var(--aether-cyan);
+    box-shadow: 0 0 0 3px rgb(94 234 212 / 0.16), 0 0 14px rgb(94 234 212 / 0.8);
+}
+
+.theme-aether .status-dot-server-offline {
+    background: var(--aether-magenta);
+    box-shadow: 0 0 0 3px rgb(255 93 143 / 0.16), 0 0 14px rgb(255 93 143 / 0.7);
+}
+
+.theme-aether .online-badge,
+.theme-aether .preview-badge {
+    border-color: var(--aether-line-strong);
+    border-radius: 0.2rem;
+    background: rgb(94 234 212 / 0.08);
+    color: var(--aether-cyan);
+    font-family: var(--font-hud);
+}
+
+.theme-aether .online-badge-offline {
+    border-color: rgb(255 93 143 / 0.4);
+    background: rgb(255 93 143 / 0.1);
+    color: #ff9dbb;
+}
+
+.theme-aether .text-gradient {
+    background: linear-gradient(100deg, #fff 0%, var(--aether-cyan) 45%, var(--aether-violet) 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+}
+
+/* Section headings: oversized display type over a hairline rule */
+.theme-aether .section-heading {
+    border-bottom: 1px solid var(--aether-line);
+    padding-bottom: 1.25rem;
+}
+
+.theme-aether .section-heading h2 {
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+
+/* Surfaces */
+.theme-aether .panel-card {
+    border: 0;
+    background:
+        linear-gradient(var(--aether-surface-solid), var(--aether-surface-solid)) padding-box,
+        linear-gradient(140deg, rgb(94 234 212 / 0.5), rgb(148 180 255 / 0.12) 35%, rgb(139 123 255 / 0.4)) border-box;
+    box-shadow: none;
+    outline: 1px solid var(--aether-line);
+    outline-offset: -1px;
+    backdrop-filter: none;
+}
+
+.theme-aether .panel-card-accent {
+    outline-color: var(--aether-line-strong);
+    background:
+        radial-gradient(circle at 100% 0, rgb(94 234 212 / 0.14), transparent 12rem),
+        var(--aether-surface-solid);
+}
+
+.theme-aether .realm-card {
+    border: 0;
+    outline: 1px solid var(--aether-line-strong);
+    outline-offset: -1px;
+    background:
+        radial-gradient(circle at 88% 6%, rgb(139 123 255 / 0.25), transparent 14rem),
+        radial-gradient(circle at 0 100%, rgb(94 234 212 / 0.12), transparent 14rem),
+        #080d1a;
+    box-shadow: none;
+}
+
+.theme-aether .realm-card::before {
+    background-image:
+        linear-gradient(rgb(148 180 255 / 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgb(148 180 255 / 0.05) 1px, transparent 1px);
+}
+
+.theme-aether .hero-orbit {
+    border-color: rgb(94 234 212 / 0.16);
+    background: radial-gradient(circle, rgb(139 123 255 / 0.2), transparent 66%);
+}
+
+.theme-aether .metric-cell {
+    background: rgb(7 11 22 / 0.82);
+}
+
+.theme-aether .metric-cell dt,
+.theme-aether .glass-stat span {
+    font-family: var(--font-hud);
+    font-size: 0.6rem;
+}
+
+.theme-aether .metric-cell dd {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+}
+
+.theme-aether .glass-stat {
+    border: 0;
+    outline: 1px solid var(--aether-line);
+    outline-offset: -1px;
+    background: rgb(148 180 255 / 0.04);
+}
+
+.theme-aether .event-card {
+    border: 0;
+    outline: 1px solid var(--aether-line);
+    outline-offset: -1px;
+    background: linear-gradient(160deg, #0c1224, #070b16);
+    box-shadow: none;
+}
+
+.theme-aether .event-card:hover {
+    outline-color: var(--aether-line-strong);
+}
+
+.theme-aether .event-card-violet {
+    --event-color: rgb(139 123 255 / 0.3);
+}
+
+.theme-aether .event-card-amber {
+    --event-color: rgb(94 234 212 / 0.22);
+}
+
+.theme-aether .event-rune {
+    border-color: var(--aether-line-strong);
+    border-radius: 0.2rem;
+    background: rgb(94 234 212 / 0.07);
+    color: var(--aether-cyan);
+}
+
+.theme-aether .event-progress {
+    background: linear-gradient(90deg, var(--aether-violet), var(--aether-cyan));
+    box-shadow: 0 0 14px rgb(94 234 212 / 0.4);
+}
+
+/* Segmented control behaves as a tab strip with an underline marker. */
+.theme-aether .segmented-control {
+    border: 0;
+    border-bottom: 1px solid var(--aether-line);
+    border-radius: 0;
+    background: transparent;
+    padding: 0;
+    gap: 0;
+}
+
+.theme-aether .segmented-control button {
+    border-radius: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--color-steel);
+    font-family: var(--font-hud);
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+}
+
+.theme-aether .segmented-control button:hover {
+    color: white;
+}
+
+.theme-aether .segmented-control .segmented-control-active {
+    border-bottom-color: var(--aether-cyan);
+    background: linear-gradient(0deg, rgb(94 234 212 / 0.12), transparent);
+    box-shadow: none;
+    color: var(--aether-cyan);
+}
+
+/* Data rows */
+.theme-aether .stat-line,
+.theme-aether .preview-row {
+    border-bottom-color: var(--aether-line);
+    border-bottom-style: dashed;
+}
+
+.theme-aether .stat-line span,
+.theme-aether .preview-row dt {
+    font-family: var(--font-hud);
+    font-size: 0.7rem;
+    letter-spacing: 0.04em;
+}
+
+.theme-aether .stat-line strong,
+.theme-aether .preview-row dd {
+    font-family: var(--font-hud);
+}
+
+.theme-aether .action-row {
+    border-color: var(--aether-line);
+    border-radius: 0.2rem;
+    background: rgb(148 180 255 / 0.03);
+}
+
+.theme-aether .action-row:hover {
+    border-color: var(--aether-line-strong);
+    background: rgb(94 234 212 / 0.06);
+}
+
+/* Form controls */
+.theme-aether .field-group > span {
+    color: var(--aether-cyan);
+    font-family: var(--font-hud);
+    font-size: 0.66rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.theme-aether .field-group input:not([type='range']),
+.theme-aether .field-group select,
+.theme-aether .field-group textarea {
+    border-color: var(--aether-line);
+    border-radius: 0.2rem;
+    background: rgb(2 4 10 / 0.7);
+    box-shadow: inset 0 -2px 0 rgb(94 234 212 / 0.14);
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.theme-aether .field-group input:not([type='range']):focus,
+.theme-aether .field-group select:focus,
+.theme-aether .field-group textarea:focus {
+    border-color: var(--aether-line-strong);
+    box-shadow: inset 0 -2px 0 var(--aether-cyan), 0 0 0 3px rgb(94 234 212 / 0.1);
+    outline: none;
+}
+
+.theme-aether .check-card,
+.theme-aether .character-selector {
+    border-color: var(--aether-line);
+    border-radius: 0.2rem;
+    background: rgb(148 180 255 / 0.03);
+}
+
+.theme-aether .character-selector:hover {
+    border-color: var(--aether-line-strong);
+}
+
+.theme-aether .character-selector-active {
+    border-color: var(--aether-line-strong);
+    background: linear-gradient(120deg, rgb(94 234 212 / 0.12), rgb(139 123 255 / 0.08));
+    box-shadow: inset 2px 0 0 var(--aether-cyan);
+}
+
+.theme-aether .resource-chip,
+.theme-aether .portrait-metric,
+.theme-aether .allocation-row,
+.theme-aether .step-button {
+    border-color: var(--aether-line);
+    border-radius: 0.2rem;
+}
+
+/* Ranking showcase cards */
+.theme-aether .ranking-showcase-card {
+    border: 0;
+    outline: 1px solid var(--aether-line);
+    outline-offset: -1px;
+    background: #080c18;
+    box-shadow: none;
+}
+
+.theme-aether .ranking-showcase-card:hover {
+    outline-color: var(--aether-line-strong);
+    box-shadow: none;
+}
+
+.theme-aether .ranking-showcase-card-champion {
+    outline-color: var(--aether-cyan);
+    box-shadow: none;
+}
+
+.theme-aether .ranking-showcase-media {
+    background: #0b1224;
+}
+
+.theme-aether .ranking-showcase-media::after {
+    background: linear-gradient(to bottom, transparent 48%, rgb(8 12 24 / 0.3) 68%, #080c18 100%);
+}
+
+.theme-aether .ranking-medal {
+    border-color: var(--aether-line-strong);
+    border-radius: 0.2rem;
+    background: rgb(4 6 12 / 0.8);
+    font-family: var(--font-hud);
+}
+
+.theme-aether .ranking-showcase-guild .ranking-showcase-media {
+    background:
+        radial-gradient(circle at 50% 46%, rgb(94 234 212 / 0.2), transparent 11rem),
+        linear-gradient(145deg, #0e1730, #070a14);
+}
+
+.theme-aether .ranking-showcase-online {
+    color: var(--aether-cyan);
+    font-family: var(--font-hud);
+}
