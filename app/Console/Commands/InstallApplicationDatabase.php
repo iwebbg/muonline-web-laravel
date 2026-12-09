@@ -27,18 +27,20 @@ final class InstallApplicationDatabase extends Command
             return self::FAILURE;
         }
 
-        if (config('database.default') !== 'sqlsrv') {
-            $this->components->error('Automatic application database installation requires DB_CONNECTION=sqlsrv.');
+        $applicationConnection = (string) config('database.default');
+
+        if (! in_array($applicationConnection, ['sqlsrv', 'pgsql'], true)) {
+            $this->components->error('Automatic application database installation requires DB_CONNECTION=sqlsrv or pgsql.');
 
             return self::FAILURE;
         }
 
-        $databaseName = $this->configuredString('database.connections.sqlsrv.database');
-        $loginName = $this->configuredString('database.connections.sqlsrv.username');
-        $loginPassword = $this->configuredString('database.connections.sqlsrv.password', trim: false);
-        $adminLoginName = $this->configuredString('database.connections.application_admin.username');
+        $databaseName = $this->configuredString("database.connections.{$applicationConnection}.database");
+        $loginName = $this->configuredString("database.connections.{$applicationConnection}.username");
+        $loginPassword = $this->configuredString("database.connections.{$applicationConnection}.password", trim: false);
+        $adminLoginName = $this->configuredString('database.connections.'.config('application_database.bootstrap.admin_connection').'.username');
         $adminPassword = $this->configuredString(
-            'database.connections.application_admin.password',
+            'database.connections.'.config('application_database.bootstrap.admin_connection').'.password',
             trim: false,
         );
         $roleName = $this->configuredString('application_database.application_role');
@@ -56,7 +58,7 @@ final class InstallApplicationDatabase extends Command
             return self::FAILURE;
         }
 
-        if ($loginName === '' || strcasecmp($loginName, 'sa') === 0) {
+        if ($loginName === '' || in_array(strtolower($loginName), ['sa', 'postgres'], true)) {
             $this->components->error('DB_USERNAME must be a dedicated non-administrator login.');
 
             return self::FAILURE;

@@ -55,18 +55,32 @@ final class Interweb97d99iProfile extends Version97d99iProfile
     }
 
     /**
-     * Returns the objects the website needs on the PostgreSQL server, named as the server's public schema has them.
+     * Returns the exact rights the website needs in the server's public schema.
+     *
+     * Write rights exist only where the Interweb repositories write: account rows, the starting
+     * billing row, character and warehouse payloads, character options and the MEMB_CREDITS balance.
+     * Everything else stays read-only. PostgreSQL has no VIEW DEFINITION, so only EXECUTE is listed for the serial function.
      *
      * @return array<string, list<string>>
      */
     public function databaseObjectPermissions(): array
     {
-        $permissions = [];
-
-        foreach (parent::databaseObjectPermissions() as $object => $objectPermissions) {
-            $permissions[str_replace('dbo.', 'public.', $object)] = $objectPermissions;
-        }
-
-        return $permissions;
+        return [
+            'public.MEMB_INFO' => ['SELECT', 'INSERT', 'UPDATE'],
+            // PostgreSQL requires UPDATE on at least one column for SELECT ... FOR UPDATE, which escrow uses to lock ConnectStat.
+            // The website never writes ServerName, so the column grant carries no data-changing use.
+            'public.MEMB_STAT' => ['SELECT', 'UPDATE(ServerName)'],
+            'public.MEMB_CREDITS' => ['SELECT', 'INSERT', 'UPDATE'],
+            'public.VI_CURR_INFO' => ['SELECT', 'INSERT'],
+            'public.AccountCharacter' => ['SELECT'],
+            'public.Character' => ['SELECT', 'UPDATE'],
+            'public.warehouse' => ['SELECT', 'UPDATE'],
+            'public.OptionData' => ['SELECT', 'UPDATE'],
+            'public.Guild' => ['SELECT'],
+            'public.GuildMember' => ['SELECT'],
+            'public.GameServerInfo' => ['SELECT'],
+            'public.EventRanking' => ['SELECT'],
+            'public.WZ_GetItemSerial' => ['EXECUTE'],
+        ];
     }
 }

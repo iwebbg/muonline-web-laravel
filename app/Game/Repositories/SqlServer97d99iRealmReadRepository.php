@@ -349,12 +349,12 @@ final class SqlServer97d99iRealmReadRepository implements RealmReadRepository
      */
     public function publicCharacter(string $characterName): ?PublicCharacterProfile
     {
-        $row = $this->database
-            ->connection($this->rankingConnectionName())
+        $connection = $this->database->connection($this->rankingConnectionName());
+        $builder = $connection
             ->table('Character as characters')
             ->leftJoin('MEMB_STAT as account_status', 'characters.AccountID', '=', 'account_status.memb___id')
-            ->leftJoin('GuildMember as guild_member', 'characters.Name', '=', 'guild_member.Name')
-            ->where('characters.Name', $characterName)
+            ->leftJoin('GuildMember as guild_member', 'characters.Name', '=', 'guild_member.Name');
+        $row = $this->whereNameEquals($builder, $connection, 'characters.Name', $characterName)
             ->first([
                 'characters.Name as name',
                 'characters.cLevel as level',
@@ -387,6 +387,21 @@ final class SqlServer97d99iRealmReadRepository implements RealmReadRepository
             guildName: is_string($row->guild_name) ? $row->guild_name : null,
             online: (int) ($row->connect_stat ?? 0) === 1,
             vip: (int) $row->is_vip === 1,
+        );
+    }
+
+    /**
+     * Matches one name exactly; PostgreSQL compares case-sensitively, so it is lowered to match SQL Server's collation.
+     */
+    private function whereNameEquals(Builder $builder, ConnectionInterface $connection, string $column, string $name): Builder
+    {
+        if ($connection->getDriverName() !== 'pgsql') {
+            return $builder->where($column, $name);
+        }
+
+        return $builder->whereRaw(
+            'lower('.$builder->getGrammar()->wrap($column).' COLLATE "C") = lower(? COLLATE "C")',
+            [$name],
         );
     }
 
@@ -440,9 +455,7 @@ final class SqlServer97d99iRealmReadRepository implements RealmReadRepository
     public function publicGuild(string $guildName): ?PublicGuildProfile
     {
         $connection = $this->database->connection($this->rankingConnectionName());
-        $guild = $connection
-            ->table('Guild')
-            ->where('G_Name', $guildName)
+        $guild = $this->whereNameEquals($connection->table('Guild'), $connection, 'G_Name', $guildName)
             ->first([
                 'G_Name as name',
                 'G_Master as master',
@@ -459,7 +472,7 @@ final class SqlServer97d99iRealmReadRepository implements RealmReadRepository
             ->table('GuildMember as guild_members')
             ->join('Character as characters', 'guild_members.Name', '=', 'characters.Name')
             ->leftJoin('MEMB_STAT as account_status', 'characters.AccountID', '=', 'account_status.memb___id')
-            ->where('guild_members.G_Name', $guildName)
+            ->where('guild_members.G_Name', (string) $guild->name)
             ->orderByDesc('characters.GrandResets')
             ->orderByDesc('characters.Resets')
             ->orderBy('characters.Name')

@@ -168,10 +168,32 @@ streams, SQLSTATE 23505) plus `Postgres97d99iItemSerialRepository`
 (`public."WZ_GetItemSerial"()`) and `PostgresRealmClock`. Configure it with
 `GAME_SERVER_PROFILE=interweb_97d99i`, `GAME_DB_CONNECTION=pgsql`,
 `GAME_DB_PORT=5432` and `GAME_DB_SSLMODE`. The PHP image now includes
-`pdo_pgsql`. Automatic game-database provisioning (`game:database:install`) is
-SQL Server only; PostgreSQL grants are managed on the server. PostgreSQL is only
-exercised by the SQLite-backed suite and the server project's own
-compatibility tests, not by a PostgreSQL integration run in this repository.
+`pdo_pgsql`. The server owns its schema (its own migrations). With
+`APP_DB_BOOTSTRAP=true` the first start creates two restricted roles through a
+temporary administrator that is then cleared: `mu_web_app` (not superuser, no
+`CREATE ROLE`, owns only `MuOnline_Web`) and `mu_web_game` (CONNECT, USAGE on
+`public`, SELECT on every table, and writes only where the repositories write:
+`MEMB_INFO` insert/update, `VI_CURR_INFO` insert, `Character`, `warehouse`,
+`OptionData` update, `MEMB_CREDITS` insert/update, `UPDATE(ServerName)` on
+`MEMB_STAT` so escrow can lock `ConnectStat`, EXECUTE on `WZ_GetItemSerial`).
+Nothing is granted on the server's private `mu_runtime` schema.
+
+PostgreSQL 18 is exercised for real by `./docker/compose test-integration-interweb`
+(also a CI step): the game schema is a dump of the server's own migrations
+(`tests/Fixtures/Postgres/interweb-97d99i-schema.sql`, regenerate it with
+`pg_dump --schema-only --no-owner --no-privileges` after running
+`node src/migrate.ts` in `services/dataserver`), the bootstrap commands create
+the two roles, and `tests/IntegrationInterweb` runs only as those roles. It
+covers `php artisan migrate`, registration, activation, sign-in, password
+change and recovery with bcrypt (plain-text values are refused), rankings and
+the Events board, `MEMB_CREDITS` (two concurrent requests, one row), market
+and character-bag escrow including the `MEMB_STAT` row lock, the realm clock,
+item serials and UTC. Known server-side blocker: the `mu_runtime` trigger
+functions and `WZ_GetItemSerial` are not `SECURITY DEFINER`, so escrow writes
+and serial reservation fail for `mu_web_game` until the server makes
+`track_character_items`, `track_warehouse_items`, `track_warehouse_bank_epoch`,
+`track_ground_item` and `WZ_GetItemSerial` `SECURITY DEFINER` (their search path is
+already pinned); with that change the whole suite passes.
 
 Interweb stores `MEMB_INFO.memb__pwd` as a bcrypt hash (cost 10, `$2b$`), so
 `GAME_ACCOUNT_PASSWORD_SCHEME=bcrypt` is its default. The new scheme is handled

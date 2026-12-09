@@ -40,7 +40,7 @@ return [
 
     'database_bootstrap' => [
         'enabled' => env('APP_DB_BOOTSTRAP', false),
-        'admin_connection' => 'game_admin',
+        'admin_connection' => env('GAME_DB_CONNECTION') === 'pgsql' ? 'game_admin_pgsql' : 'game_admin',
         'role' => 'muonline_web_application',
     ],
 

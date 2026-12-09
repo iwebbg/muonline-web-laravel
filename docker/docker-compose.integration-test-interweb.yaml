@@ -1,0 +1,92 @@
+# Runs the Interweb 97d+99i adapter against a real PostgreSQL 18 whose game schema is the server's own
+# migrations output (tests/Fixtures/Postgres). The website connects only as the restricted roles that the
+# bootstrap commands create; the administrator password exists for the bootstrap step and nowhere else.
+services:
+    postgres-test:
+        image: postgres:18
+        restart: "no"
+        environment:
+            POSTGRES_PASSWORD: Integration-only_Password123
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U postgres"]
+            start_period: 10s
+            interval: 3s
+            timeout: 3s
+            retries: 30
+        networks:
+            - integration
+        tmpfs:
+            - /var/lib/postgresql
+
+    postgres-schema:
+        image: postgres:18
+        restart: "no"
+        entrypoint: ["/bin/bash", "-c"]
+        environment:
+            PGPASSWORD: Integration-only_Password123
+        command:
+            - |
+                set -euo pipefail
+                psql -h postgres-test -U postgres -v ON_ERROR_STOP=1 -c 'CREATE DATABASE "MuOnline"'
+                psql -h postgres-test -U postgres -v ON_ERROR_STOP=1 -d MuOnline -q -f /fixtures/interweb-97d99i-schema.sql
+        depends_on:
+            postgres-test:
+                condition: service_healthy
+        networks:
+            - integration
+        volumes:
+            - ../tests/Fixtures/Postgres/interweb-97d99i-schema.sql:/fixtures/interweb-97d99i-schema.sql:ro
+
+    integration-test:
+        build:
+            context: ..
+            dockerfile: docker/php/Dockerfile
+            target: integration-testing
+        restart: "no"
+        working_dir: /var/www/html
+        cap_drop:
+            - ALL
+        security_opt:
+            - no-new-privileges:true
+        environment:
+            APP_CONFIG_CACHE: /tmp/muonline-web-laravel-integration-interweb-config.php
+            APP_DEBUG: "false"
+            APP_ENV: testing
+            APP_KEY: ${APP_KEY}
+            APP_NAME: ${APP_NAME}
+            COMPOSER_ROOT_VERSION: dev-main
+            CONTAINER_ROLE: test
+            DB_PASSWORD: Integration-only_Runtime1!web
+            GAME_DB_PASSWORD: Integration-only_Runtime1!game
+            INTEGRATION_PG_OWNER_PASSWORD: Integration-only_Password123
+        depends_on:
+            postgres-schema:
+                condition: service_completed_successfully
+        networks:
+            - integration
+        tmpfs:
+            - /var/www/html/bootstrap/cache
+            - /var/www/html/storage
+        # The administrator variables are set only on the two bootstrap commands; the tests run without them.
+        entrypoint: ["/bin/bash", "-c"]
+        command:
+            - |
+                set -euo pipefail
+                mkdir -p storage/framework/views storage/framework/cache storage/framework/sessions storage/logs
+                bootstrap=(
+                    env
+                    APP_DB_BOOTSTRAP=true
+                    APP_DB_ADMIN_USERNAME=postgres
+                    APP_DB_ADMIN_PASSWORD=Integration-only_Password123
+                    DB_CONNECTION=pgsql DB_HOST=postgres-test DB_PORT=5432 DB_DATABASE=MuOnline_Web DB_USERNAME=mu_web_app DB_SSLMODE=disable
+                    GAME_DATA_SOURCE=database GAME_DB_CONNECTION=pgsql GAME_DB_HOST=postgres-test GAME_DB_PORT=5432
+                    GAME_DB_MUONLINE=MuOnline GAME_DB_USERNAME=mu_web_game GAME_DB_SSLMODE=disable
+                    GAME_SERVER_PROFILE=interweb_97d99i
+                )
+                "$${bootstrap[@]}" php artisan app:database:install --no-interaction
+                "$${bootstrap[@]}" php artisan game:database:install --no-interaction -v
+                composer test:integration-interweb
+
+networks:
+    integration:
+        internal: true

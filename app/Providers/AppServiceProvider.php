@@ -34,6 +34,8 @@ use App\Game\Versions\Version97d99i\MapNameMapper;
 use App\Installation\Contracts\ApplicationDatabaseInstaller;
 use App\Installation\Contracts\ApplicationDatabaseUninstaller;
 use App\Installation\Contracts\GameDatabaseInstaller;
+use App\Installation\PostgresApplicationDatabaseInstaller;
+use App\Installation\PostgresGameDatabaseInstaller;
 use App\Installation\SqlServerApplicationDatabaseInstaller;
 use App\Installation\SqlServerApplicationDatabaseUninstaller;
 use App\Installation\SqlServerGameDatabaseInstaller;
@@ -159,9 +161,19 @@ class AppServiceProvider extends ServiceProvider
                 labels: (array) config('themes.labels', []),
             ),
         );
-        $this->app->bind(ApplicationDatabaseInstaller::class, SqlServerApplicationDatabaseInstaller::class);
+        $this->app->bind(
+            ApplicationDatabaseInstaller::class,
+            fn (Application $application): ApplicationDatabaseInstaller => config('database.default') === 'pgsql'
+                ? $application->make(PostgresApplicationDatabaseInstaller::class)
+                : $application->make(SqlServerApplicationDatabaseInstaller::class),
+        );
         $this->app->bind(ApplicationDatabaseUninstaller::class, SqlServerApplicationDatabaseUninstaller::class);
-        $this->app->bind(GameDatabaseInstaller::class, SqlServerGameDatabaseInstaller::class);
+        $this->app->bind(
+            GameDatabaseInstaller::class,
+            fn (Application $application): GameDatabaseInstaller => config('database.connections.game.driver') === 'pgsql'
+                ? $application->make(PostgresGameDatabaseInstaller::class)
+                : $application->make(SqlServerGameDatabaseInstaller::class),
+        );
     }
 
     /**

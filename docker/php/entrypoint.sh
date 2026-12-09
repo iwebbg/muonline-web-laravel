@@ -53,14 +53,15 @@ if [ "${DB_CONNECTION:-}" = "sqlite" ] && [ "${DB_DATABASE:-}" != ":memory:" ]; 
 fi
 
 if [ "$container_role" = "app" ] && [ "${APP_DB_BOOTSTRAP:-false}" = "true" ]; then
-    if [ "${DB_CONNECTION:-}" != "sqlsrv" ]; then
-        echo "APP_DB_BOOTSTRAP requires DB_CONNECTION=sqlsrv." >&2
+    if [ "${DB_CONNECTION:-}" != "sqlsrv" ] && [ "${DB_CONNECTION:-}" != "pgsql" ]; then
+        echo "APP_DB_BOOTSTRAP requires DB_CONNECTION=sqlsrv or pgsql." >&2
         exit 1
     fi
 
     php artisan app:database:install --no-interaction
 
-    if [ "${GAME_DATA_SOURCE:-fixture}" = "database" ] && [ "${GAME_DB_CONNECTION:-sqlsrv}" != "pgsql" ]; then
+    if [ "${GAME_DATA_SOURCE:-fixture}" = "database" ]; then
+        # The PostgreSQL server owns its schema (its own migrations), so only SQL Server profiles install one here.
         php artisan game:database:install --no-interaction
 
         if [ "${GAME_SERVER_PROFILE:-darksteam_97d99i}" = "darksteam_1_0m" ]; then
