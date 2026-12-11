@@ -13,6 +13,8 @@ use App\Game\Data\GuildRankingPage;
 use App\Game\Rankings\EventRankingEvent;
 use App\Game\Rankings\RankingBoard;
 use App\Game\Versions\Contracts\GameVersionProfile;
+use App\HallOfFame\HallOfFameBoard;
+use App\Models\HallOfFamePeriod;
 use App\Http\Requests\RankingDataRequest;
 use DateTimeZone;
 use Illuminate\Contracts\View\View;
@@ -28,6 +30,7 @@ final class RankingsController extends Controller
      */
     public function __construct(
         private readonly GameVersionProfile $versionProfile,
+        private readonly HallOfFameBoard $hallOfFameBoard,
     ) {}
 
     /**
@@ -95,6 +98,10 @@ final class RankingsController extends Controller
             );
         }
 
+        if ($board === RankingBoard::HallOfFame) {
+            return $this->hallOfFamePayload($request);
+        }
+
         if ($board === RankingBoard::CastleSiege) {
             return $this->castleSiegePayload(
                 $request,
@@ -123,6 +130,55 @@ final class RankingsController extends Controller
             $realmReadRepository->characterRankings($request->characterQuery()),
             $request,
         );
+    }
+
+    /**
+     * Serializes one Hall of Fame period's heroes in placement order with the selectable periods.
+     *
+     * @return array<string, mixed>
+     */
+    private function hallOfFamePayload(RankingDataRequest $request): array
+    {
+        $periods = $this->hallOfFameBoard->periods();
+        $requestedPeriodId = $request->hallOfFamePeriodId();
+        $selectedPeriod = $requestedPeriodId === null
+            ? $this->hallOfFameBoard->latestPeriod()
+            : $periods->firstWhere('id', $requestedPeriodId);
+        $selectedPeriod ??= $this->hallOfFameBoard->latestPeriod();
+        $search = trim((string) $request->input('search', ''));
+        $heroes = $selectedPeriod instanceof HallOfFamePeriod
+            ? $this->hallOfFameBoard->heroes($selectedPeriod, $search)
+            : [];
+        $perPage = max(2, min($request->integer('per_page', 12), 25));
+        $currentPage = max(1, $request->integer('page', 1));
+        $total = count($heroes);
+        $items = array_slice($heroes, ($currentPage - 1) * $perPage, $perPage);
+        $periodOptions = [];
+
+        foreach ($periods as $period) {
+            $periodOptions[] = [
+                'id' => $period->getKey(),
+                'label' => $this->hallOfFameBoard->periodLabel($period),
+            ];
+        }
+
+        return [
+            'board' => RankingBoard::HallOfFame->value,
+            'class_filter' => '',
+            'search' => $search,
+            'online_only' => false,
+            'items' => $items,
+            'period' => $selectedPeriod?->getKey(),
+            'periods' => $periodOptions,
+            'meta' => [
+                'current_page' => $currentPage,
+                'last_page' => max(1, (int) ceil($total / $perPage)),
+                'per_page' => $perPage,
+                'total' => $total,
+                'from' => $total === 0 ? 0 : ($currentPage - 1) * $perPage + 1,
+                'to' => min(($currentPage - 1) * $perPage + count($items), $total),
+            ],
+        ];
     }
 
     /**
@@ -387,6 +443,10 @@ final class RankingsController extends Controller
 
         if ($this->versionProfile->capabilities()->eventRanking) {
             $boards[] = RankingBoard::Events->value;
+        }
+
+        if ($this->hallOfFameBoard->hasPeriods()) {
+            $boards[] = RankingBoard::HallOfFame->value;
         }
 
         return $boards;

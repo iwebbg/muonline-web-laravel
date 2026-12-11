@@ -17,6 +17,7 @@ use App\Models\DownloadRevision;
 use App\Models\EconomyRecoveryAction;
 use App\Models\EventScheduleEntryRevision;
 use App\Models\GameCurrencyExchangeRateRevision;
+use App\Models\HallOfFameRevision;
 use App\Models\ItemGrantOperation;
 use App\Models\MarketAdminAction;
 use App\Models\ModerationOperation;
@@ -134,6 +135,7 @@ final class AuditLogReader
             'module_profile',
             'website_settings',
             'event_schedule',
+            'hall_of_fame',
             'item_grant',
             'game_currency_rate',
         ];
@@ -345,6 +347,14 @@ final class AuditLogReader
 
             foreach ($eventRevisions as $eventRevision) {
                 $entries[] = $this->eventScheduleEntry($eventRevision);
+            }
+        }
+
+        if ($type === null || $type === 'hall_of_fame') {
+            $hallOfFameRevisions = $this->records(HallOfFameRevision::class, $limit, $dateFrom, $dateTo);
+
+            foreach ($hallOfFameRevisions as $hallOfFameRevision) {
+                $entries[] = $this->hallOfFameEntry($hallOfFameRevision);
             }
         }
 
@@ -736,6 +746,27 @@ final class AuditLogReader
             contextSnapshot: [
                 'action' => $revision->action,
                 'revision' => $revision->revision,
+                'changed_by_administrator_id' => $revision->changed_by_administrator_id,
+            ],
+            beforeSnapshot: $revision->before_snapshot,
+            afterSnapshot: $revision->after_snapshot,
+            occurredAt: $this->occurredAt($revision),
+        );
+    }
+
+    /**
+     * Normalizes one immutable Hall of Fame period revision.
+     */
+    private function hallOfFameEntry(HallOfFameRevision $revision): AuditLogEntry
+    {
+        return new AuditLogEntry(
+            type: 'hall_of_fame',
+            subject: 'hall-of-fame:'.$revision->hall_of_fame_period_id,
+            characterName: null,
+            status: 'completed',
+            failureCode: null,
+            contextSnapshot: [
+                'action' => $revision->action,
                 'changed_by_administrator_id' => $revision->changed_by_administrator_id,
             ],
             beforeSnapshot: $revision->before_snapshot,

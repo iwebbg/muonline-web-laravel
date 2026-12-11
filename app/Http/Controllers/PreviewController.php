@@ -9,6 +9,7 @@ use App\Game\Contracts\GameServerStatus;
 use App\Game\Contracts\RealmClock;
 use App\Game\Contracts\RealmReadRepository;
 use App\Game\Events\EventProfileReader;
+use App\HallOfFame\HallOfFameBoard;
 use App\Models\NewsPost;
 use App\Models\SocialLink;
 use App\Servers\GameServerDirectory;
@@ -34,6 +35,7 @@ class PreviewController extends Controller
         private readonly RealmEventSchedule $eventSchedule,
         private readonly GameServerStatus $gameServerStatus,
         private readonly GameServerDirectory $gameServerDirectory,
+        private readonly HallOfFameBoard $hallOfFameBoard,
     ) {}
 
     /**
@@ -88,7 +90,28 @@ class PreviewController extends Controller
             'eventServerNow' => $eventData['eventServerNow'],
             'rankings' => $rankings,
             'latestNews' => $latestNews,
+            'hallOfFame' => $this->hallOfFameSummary(),
         ]);
+    }
+
+    /**
+     * Summarizes the latest Hall of Fame period for the home page, or null when none exists.
+     *
+     * @return array{label: string, url: string, heroes: list<array<string, mixed>>}|null
+     */
+    private function hallOfFameSummary(): ?array
+    {
+        $latestPeriod = $this->hallOfFameBoard->latestPeriod();
+
+        if ($latestPeriod === null) {
+            return null;
+        }
+
+        return [
+            'label' => $this->hallOfFameBoard->periodLabel($latestPeriod),
+            'url' => route('rankings', ['board' => 'hall_of_fame', 'period' => $latestPeriod->getKey()]),
+            'heroes' => array_slice($this->hallOfFameBoard->heroes($latestPeriod), 0, 5),
+        ];
     }
 
     /**

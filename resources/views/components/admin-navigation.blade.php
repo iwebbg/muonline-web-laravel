@@ -31,6 +31,7 @@
         request()->routeIs('admin.modules.*') => 'modules',
         request()->routeIs('admin.news-posts.*') => 'content',
         request()->routeIs('admin.downloads.*') => 'downloads',
+        request()->routeIs('admin.hall-of-fame.*') => 'hall-of-fame',
         request()->routeIs('admin.audit-log') => 'audit-log',
         request()->routeIs('admin.support') => 'support',
         default => 'overview',
@@ -206,6 +207,9 @@
                         </a>
                         <a href="{{ route('admin.downloads.index') }}" class="admin-nav-link {{ $active === 'downloads' ? 'admin-nav-link-active' : '' }}">
                             <span>⇩</span>{{ __('ui.admin.downloads') }}
+                        </a>
+                        <a href="{{ route('admin.hall-of-fame.index') }}" class="admin-nav-link {{ $active === 'hall-of-fame' ? 'admin-nav-link-active' : '' }}">
+                            <span>♛</span>{{ __('ui.admin.hall_of_fame_nav') }}
                         </a>
                     @endif
                     @if (auth('admin')->user()?->hasPermission(\App\Admin\Authorization\AdministratorPermission::ViewAuditLog))

@@ -160,7 +160,7 @@ final class MuDevsSeason21Profile implements GameDatabaseProfile, GameDatabaseSc
                 'admin.login', 'admin.login.store', 'admin.logout', 'admin.dashboard', 'admin.audit-log', 'admin.support',
                 'admin.character-rules.*', 'admin.moderation*', 'admin.character-edit*', 'admin.game-masters.*', 'admin.modules.*',
                 'admin.s21-warehouse', 'admin.event-schedules.*', 'admin.item-grants.*',
-                'admin.news-posts.*', 'admin.downloads.*', 'admin.website-settings.*',
+                'admin.news-posts.*', 'admin.downloads.*', 'admin.hall-of-fame.*', 'admin.website-settings.*',
                 'admin.social-links.*',
                 'admin.game-servers.*', 'admin.wallet.*', 'admin.economy-settings.*',
                 'admin.credit-exchange-offers.*', 'admin.credit-packages.*', 'admin.credit-payments.*',

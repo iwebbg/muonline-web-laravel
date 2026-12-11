@@ -14,4 +14,5 @@ enum RankingBoard: string
     case CastleSiege = 'castle_siege';
     case Gens = 'gens';
     case Events = 'events';
+    case HallOfFame = 'hall_of_fame';
 }

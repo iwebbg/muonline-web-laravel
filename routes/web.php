@@ -56,6 +56,7 @@ use App\Http\Controllers\Admin\EconomySettingController;
 use App\Http\Controllers\Admin\EventScheduleController;
 use App\Http\Controllers\Admin\GameCurrencyExchangeRateController;
 use App\Http\Controllers\Admin\GameMasterController;
+use App\Http\Controllers\Admin\HallOfFameController;
 use App\Http\Controllers\Admin\GameServerController;
 use App\Http\Controllers\Admin\ItemGrantAccountController;
 use App\Http\Controllers\Admin\ItemGrantController;
@@ -619,6 +620,14 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                     ->name('downloads.update');
                 Route::delete('/content/downloads/{download}', [AdminDownloadController::class, 'destroy'])
                     ->name('downloads.destroy');
+                Route::get('/content/hall-of-fame', [HallOfFameController::class, 'index'])
+                    ->name('hall-of-fame.index');
+                Route::post('/content/hall-of-fame', [HallOfFameController::class, 'store'])
+                    ->name('hall-of-fame.store');
+                Route::put('/content/hall-of-fame/{hallOfFamePeriod}', [HallOfFameController::class, 'update'])
+                    ->name('hall-of-fame.update');
+                Route::delete('/content/hall-of-fame/{hallOfFamePeriod}', [HallOfFameController::class, 'destroy'])
+                    ->name('hall-of-fame.destroy');
             });
         Route::middleware('admin.full')->group(function (): void {
             Route::get('/game-masters', [GameMasterController::class, 'index'])

@@ -2291,6 +2291,7 @@ export function rankingExplorer(initialPage, dataUrl) {
         onlineOnly: initialPage.online_only,
         eventFilter: initialPage.event ?? 'bc',
         levelFilter: initialPage.level ?? null,
+        periodFilter: initialPage.period ?? null,
         pageData: initialPage,
         loading: false,
         failed: false,
@@ -2342,6 +2343,23 @@ export function rankingExplorer(initialPage, dataUrl) {
                 this.levelFilter = null;
             }
 
+            if (selectedBoard === 'hall_of_fame') {
+                this.classFilter = '';
+                this.onlineOnly = false;
+                this.periodFilter = null;
+            }
+
+            await this.loadPage(1);
+        },
+
+        /**
+         * Selects one Hall of Fame period by id, or null for the latest period.
+         *
+         * @param {number|null} selectedPeriod The period id or null for the latest period.
+         * @returns {Promise<void>}
+         */
+        async selectPeriod(selectedPeriod) {
+            this.periodFilter = selectedPeriod;
             await this.loadPage(1);
         },
 
@@ -2479,6 +2497,10 @@ export function rankingExplorer(initialPage, dataUrl) {
                 }
             }
 
+            if (this.board === 'hall_of_fame' && this.periodFilter !== null) {
+                parameters.set('period', String(this.periodFilter));
+            }
+
             return parameters;
         },
 
@@ -2496,6 +2518,7 @@ export function rankingExplorer(initialPage, dataUrl) {
             this.onlineOnly = parameters.get('online') === '1';
             this.eventFilter = parameters.get('event') ?? 'bc';
             this.levelFilter = parameters.get('level') === null ? null : Number(parameters.get('level'));
+            this.periodFilter = parameters.get('period') === null ? null : Number(parameters.get('period'));
 
             await this.loadPage(Number(parameters.get('page') ?? 1), false);
         },

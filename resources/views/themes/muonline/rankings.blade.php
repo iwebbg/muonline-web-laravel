@@ -104,6 +104,21 @@
                 @endforeach
             </div>
 
+            <div class="mt-5 border-t border-white/8 pt-5" x-cloak x-show="board === 'hall_of_fame'">
+                <p class="text-xs font-semibold uppercase tracking-[0.18em] text-steel">{{ __('ui.hall_of_fame.period') }}</p>
+                <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="{{ __('ui.hall_of_fame.period') }}">
+                    <template x-for="periodOption in (pageData.periods ?? [])" x-bind:key="periodOption.id">
+                        <button
+                            type="button"
+                            class="rounded-xl border px-4 py-2 text-xs font-bold transition"
+                            x-bind:class="pageData.period === periodOption.id ? 'border-gold/50 bg-gold/10 text-gold' : 'border-white/10 text-steel hover:border-white/25 hover:text-white'"
+                            x-on:click="selectPeriod(periodOption.id)"
+                            x-text="periodOption.label"
+                        ></button>
+                    </template>
+                </div>
+            </div>
+
             <div class="mt-5 border-t border-white/8 pt-5" x-show="['overall', 'pk', 'staff'].includes(board)">
                 <p class="text-xs font-semibold uppercase tracking-[0.18em] text-steel">{{ __('ui.rankings.filter_by_class') }}</p>
                 <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="{{ __('ui.rankings.filter_by_class') }}">
@@ -134,7 +149,7 @@
         <div class="mt-7 flex flex-wrap items-end justify-between gap-4">
             <div>
                 <p class="eyebrow" x-show="board === 'staff'">{{ __('ui.rankings.staff') }}</p>
-                <p class="eyebrow" x-show="board !== 'staff'" x-text="board === 'castle_siege' ? @js(__('ui.rankings.castle_siege_owner')) : (board === 'guilds' ? @js(__('ui.rankings.guilds')) : (board === 'gens' ? @js(__('ui.rankings.gens_standings')) : (board === 'events' ? @js(__('ui.rankings.events_standings')) : (board === 'pk' ? @js(__('ui.rankings.top_pk')) : @js(__('ui.rankings.overall'))))))"></p>
+                <p class="eyebrow" x-show="board !== 'staff'" x-text="board === 'castle_siege' ? @js(__('ui.rankings.castle_siege_owner')) : (board === 'guilds' ? @js(__('ui.rankings.guilds')) : (board === 'gens' ? @js(__('ui.rankings.gens_standings')) : (board === 'events' ? @js(__('ui.rankings.events_standings')) : (board === 'hall_of_fame' ? @js(__('ui.hall_of_fame.name')) : (board === 'pk' ? @js(__('ui.rankings.top_pk')) : @js(__('ui.rankings.overall')))))))"></p>
                 <h2 class="mt-2 font-display text-4xl text-white" x-text="board === 'staff' ? @js(__('ui.rankings.staff_heading')) : @js(__('ui.rankings.leaderboard'))">{{ __('ui.rankings.leaderboard') }}</h2>
             </div>
             <p class="text-sm text-steel">
@@ -187,6 +202,11 @@
                                                 <div class="rounded-xl border border-red-300/15 bg-red-400/[0.04] p-3"><strong class="block text-red-200" x-text="entry.pk_count"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.pk_kills') }}</span></div>
                                                 <div class="rounded-xl border border-white/8 bg-white/[0.025] p-3"><strong class="block text-white" x-text="entry.pk_level"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.pk_level') }}</span></div>
                                                 <div class="rounded-xl border border-white/8 bg-white/[0.025] p-3"><strong class="block text-white" x-text="entry.resets"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.home.resets') }}</span></div>
+                                            </div>
+                                        </template>
+                                        <template x-if="board === 'hall_of_fame'">
+                                            <div class="contents">
+                                                <div class="rounded-xl border border-white/8 bg-white/[0.025] p-3"><strong class="block text-white" x-text="entry.level"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.hall_of_fame.level') }}</span></div>
                                             </div>
                                         </template>
                                         <template x-if="board === 'events'">
@@ -283,6 +303,11 @@
                                     <p class="text-right"><strong class="block text-white" x-text="entry.pk_level"></strong><span class="text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.pk_level') }}</span></p>
                                 </div>
                             </template>
+                            <template x-if="board === 'hall_of_fame'">
+                                <div class="contents">
+                                    <p class="text-right"><strong class="block text-white" x-text="entry.level"></strong><span class="text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.hall_of_fame.level') }}</span></p>
+                                </div>
+                            </template>
                             <template x-if="board === 'events'">
                                 <div class="contents">
                                     <p class="text-right"><strong class="block text-white" x-text="entry.wins.toLocaleString()"></strong><span class="text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.wins') }}</span></p>
@@ -310,7 +335,7 @@
 
             <div class="panel-card p-10 text-center text-steel" x-show="!failed && pageData.items.length === 0">
                 <p x-show="board === 'staff'">{{ __('ui.rankings.no_staff') }}</p>
-                <p x-show="board !== 'staff'" x-text="board === 'castle_siege' ? @js(__('ui.rankings.no_castle_owner')) : (board === 'guilds' ? @js(__('ui.rankings.no_guilds')) : (board === 'gens' ? @js(__('ui.rankings.no_gens_members')) : (board === 'events' ? @js(__('ui.rankings.no_event_standings')) : @js(__('ui.rankings.no_players')))))"></p>
+                <p x-show="board !== 'staff'" x-text="board === 'castle_siege' ? @js(__('ui.rankings.no_castle_owner')) : (board === 'guilds' ? @js(__('ui.rankings.no_guilds')) : (board === 'gens' ? @js(__('ui.rankings.no_gens_members')) : (board === 'events' ? @js(__('ui.rankings.no_event_standings')) : (board === 'hall_of_fame' ? @js(__('ui.hall_of_fame.no_heroes')) : @js(__('ui.rankings.no_players'))))))"></p>
             </div>
         </div>
 
