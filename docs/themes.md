@@ -30,6 +30,16 @@ Direct child directories are discovered automatically. Optional display labels
 may be added to `config/themes.php`; otherwise the slug is converted into a
 readable title.
 
+## Bundled themes
+
+| Slug | Concept |
+| --- | --- |
+| `muonline` | Default dark-fantasy theme with a top navigation bar. |
+| `aether` | Cinematic game-landing theme: floating top navigation, full-bleed key-art hero, serif display type, chamfered surfaces and a frost-and-ember palette. Overrides the layout, home, login, account dashboard and account navigation views and re-skins the shared component classes from `resources/css/themes/aether.css`, scoped under `.theme-aether`. |
+
+A theme that needs its own stylesheet adds it as an input in `vite.config.js` and
+loads it from its layout with `@vite`.
+
 ## Overrides and fallback
 
 An override uses the same relative path as the default theme:

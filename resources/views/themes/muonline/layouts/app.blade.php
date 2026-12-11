@@ -50,17 +50,16 @@
         <header class="sticky top-0 z-50 border-b border-white/8 bg-void/82 backdrop-blur-xl">
             <div class="shell flex h-18 items-center justify-between gap-6">
                 <a href="{{ route('home') }}" class="group flex items-center gap-3" aria-label="{{ __('ui.navigation.brand_home') }}">
-                    <span class="brand-mark overflow-hidden" aria-hidden="true">
-                        @if ($websiteLogoUrl !== null)
-                            <img src="{{ $websiteLogoUrl }}" alt="" class="size-full object-cover">
-                        @else
-                            MU
-                        @endif
-                    </span>
-                    <span>
-                        <span class="block font-display text-sm tracking-[0.22em] text-white">{{ $websiteSettings->brandTitle }}</span>
-                        <span class="block text-[0.62rem] font-semibold uppercase tracking-[0.28em] text-gold">{{ $websiteSettings->brandSubtitle }}</span>
-                    </span>
+                    @if ($websiteLogoUrl !== null)
+                        <img src="{{ $websiteLogoUrl }}" alt="" class="h-12 w-auto max-w-60 object-contain">
+                        <span class="sr-only">{{ $websiteSettings->brandTitle }} {{ $websiteSettings->brandSubtitle }}</span>
+                    @else
+                        <span class="brand-mark overflow-hidden" aria-hidden="true">MU</span>
+                        <span>
+                            <span class="block font-display text-sm tracking-[0.22em] text-white">{{ $websiteSettings->brandTitle }}</span>
+                            <span class="block text-[0.62rem] font-semibold uppercase tracking-[0.28em] text-gold">{{ $websiteSettings->brandSubtitle }}</span>
+                        </span>
+                    @endif
                 </a>
 
                 <nav class="hidden items-center gap-1 lg:flex" aria-label="{{ __('ui.navigation.primary') }}">
