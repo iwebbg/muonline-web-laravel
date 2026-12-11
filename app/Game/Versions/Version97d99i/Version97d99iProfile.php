@@ -7,6 +7,7 @@ use App\Game\Contracts\AccountCredentialRepository;
 use App\Game\Contracts\AccountPasswordRecoveryRepository;
 use App\Game\Contracts\AccountReadRepository;
 use App\Game\Contracts\AccountRegistrationRepository;
+use App\Game\Contracts\CharacterEditRepository;
 use App\Game\Contracts\CharacterGrandResetRepository;
 use App\Game\Contracts\CharacterInventoryEscrowRepository;
 use App\Game\Contracts\CharacterMoveRepository;
@@ -35,6 +36,7 @@ use App\Game\Repositories\SqlServer97d99iAccountCredentialRepository;
 use App\Game\Repositories\SqlServer97d99iAccountPasswordRecoveryRepository;
 use App\Game\Repositories\SqlServer97d99iAccountReadRepository;
 use App\Game\Repositories\SqlServer97d99iAccountRegistrationRepository;
+use App\Game\Repositories\SqlServer97d99iCharacterEditRepository;
 use App\Game\Repositories\SqlServer97d99iCharacterGrandResetRepository;
 use App\Game\Repositories\SqlServer97d99iCharacterInventoryEscrowRepository;
 use App\Game\Repositories\SqlServer97d99iCharacterMoveRepository;
@@ -292,6 +294,7 @@ class Version97d99iProfile implements GameDatabaseProfile, GameVersionProfile
             AccountRegistrationRepository::class => SqlServer97d99iAccountRegistrationRepository::class,
             AccountReadRepository::class => SqlServer97d99iAccountReadRepository::class,
             CharacterResetRepository::class => SqlServer97d99iCharacterResetRepository::class,
+            CharacterEditRepository::class => SqlServer97d99iCharacterEditRepository::class,
             CharacterGrandResetRepository::class => SqlServer97d99iCharacterGrandResetRepository::class,
             CharacterMoveRepository::class => SqlServer97d99iCharacterMoveRepository::class,
             CharacterPkClearRepository::class => SqlServer97d99iCharacterPkClearRepository::class,

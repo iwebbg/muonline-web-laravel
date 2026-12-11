@@ -8,6 +8,7 @@ use App\Game\Contracts\AccountPasswordRecoveryRepository;
 use App\Game\Contracts\AccountReadRepository;
 use App\Game\Contracts\AccountRegistrationRepository;
 use App\Game\Contracts\CastleSiegeReadRepository;
+use App\Game\Contracts\CharacterEditRepository;
 use App\Game\Contracts\CharacterGrandResetRepository;
 use App\Game\Contracts\CharacterInventoryEscrowRepository;
 use App\Game\Contracts\CharacterMoveRepository;
@@ -38,6 +39,7 @@ use App\Game\Repositories\SqlServerMuEmuSeason6AccountPasswordRecoveryRepository
 use App\Game\Repositories\SqlServerMuEmuSeason6AccountReadRepository;
 use App\Game\Repositories\SqlServerMuEmuSeason6AccountRegistrationRepository;
 use App\Game\Repositories\SqlServerMuEmuSeason6CastleSiegeReadRepository;
+use App\Game\Repositories\SqlServerMuEmuSeason6CharacterEditRepository;
 use App\Game\Repositories\SqlServerMuEmuSeason6CharacterGrandResetRepository;
 use App\Game\Repositories\SqlServerMuEmuSeason6CharacterInventoryEscrowRepository;
 use App\Game\Repositories\SqlServerMuEmuSeason6CharacterMoveRepository;
@@ -344,6 +346,7 @@ final class MuEmuSeason6Profile implements GameDatabaseProfile, GameVersionProfi
             AccountRegistrationRepository::class => SqlServerMuEmuSeason6AccountRegistrationRepository::class,
             AccountReadRepository::class => SqlServerMuEmuSeason6AccountReadRepository::class,
             CharacterResetRepository::class => SqlServerMuEmuSeason6CharacterResetRepository::class,
+            CharacterEditRepository::class => SqlServerMuEmuSeason6CharacterEditRepository::class,
             CharacterGrandResetRepository::class => SqlServerMuEmuSeason6CharacterGrandResetRepository::class,
             CharacterMoveRepository::class => SqlServerMuEmuSeason6CharacterMoveRepository::class,
             CharacterPkClearRepository::class => SqlServerMuEmuSeason6CharacterPkClearRepository::class,

@@ -10,6 +10,7 @@ use App\Game\Contracts\AccountReadRepository;
 use App\Game\Contracts\AccountRegistrationRepository;
 use App\Game\Contracts\BattleCoreReadRepository;
 use App\Game\Contracts\CastleSiegeReadRepository;
+use App\Game\Contracts\CharacterEditRepository;
 use App\Game\Contracts\CharacterGrandResetRepository;
 use App\Game\Contracts\CharacterInventoryEscrowRepository;
 use App\Game\Contracts\CharacterMoveRepository;
@@ -46,6 +47,7 @@ use App\Game\Repositories\SqlServerMuDevsSeason21AccountRegistrationRepository;
 use App\Game\Repositories\SqlServerMuDevsSeason21AccountServiceRepository;
 use App\Game\Repositories\SqlServerMuDevsSeason21BattleCoreReadRepository;
 use App\Game\Repositories\SqlServerMuDevsSeason21CastleSiegeReadRepository;
+use App\Game\Repositories\SqlServerMuDevsSeason21CharacterEditRepository;
 use App\Game\Repositories\SqlServerMuDevsSeason21CharacterGrandResetRepository;
 use App\Game\Repositories\SqlServerMuDevsSeason21CharacterInventoryEscrowRepository;
 use App\Game\Repositories\SqlServerMuDevsSeason21CharacterMoveRepository;
@@ -511,6 +513,7 @@ final class MuDevsSeason21Profile implements GameDatabaseProfile, GameDatabaseSc
             CharacterServiceRepository::class => SqlServerMuDevsSeason21CharacterServiceRepository::class,
             JournaledCharacterServiceRepository::class => SqlServerMuDevsSeason21CharacterServiceRepository::class,
             CharacterIdentityMuDevsSeason21::class => CharacterIdentityMuDevsSeason21::class,
+            CharacterEditRepository::class => SqlServerMuDevsSeason21CharacterEditRepository::class,
             CharacterGrandResetRepository::class => SqlServerMuDevsSeason21CharacterGrandResetRepository::class,
             CharacterStatAllocationRepository::class => SqlServerMuDevsSeason21CharacterStatAllocationRepository::class,
             CharacterStatResetRepository::class => SqlServerMuDevsSeason21CharacterStatResetRepository::class,
