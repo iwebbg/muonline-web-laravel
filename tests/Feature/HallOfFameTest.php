@@ -104,7 +104,7 @@ final class HallOfFameTest extends TestCase
      */
     public function test_home_shows_latest_period_only_when_one_exists(): void
     {
-        $this->get('/')->assertOk()->assertDontSee('Hell of Frame');
+        $this->get('/')->assertOk()->assertDontSee('Hell of Fame');
 
         $period = HallOfFamePeriod::factory()->create([
             'date_from' => '2026-12-01',
@@ -118,7 +118,7 @@ final class HallOfFameTest extends TestCase
 
         $this->get('/')
             ->assertOk()
-            ->assertSee('Hell of Frame (01.12.2026 - 07.12.2026)')
+            ->assertSee('Hell of Fame (01.12.2026 - 07.12.2026)')
             ->assertSee('Alpha');
     }
 

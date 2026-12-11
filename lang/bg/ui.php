@@ -1405,9 +1405,9 @@ return [
         'empty_help' => 'Първото ръководство за света все още се подготвя.',
     ],
     'hall_of_fame' => [
-        'name' => 'Hell of Frame',
+        'name' => 'Hell of Fame',
         'eyebrow' => 'Легендите на сървъра',
-        'heading' => 'Hell of Frame',
+        'heading' => 'Hell of Fame',
         'period' => 'Период',
         'view_all' => 'Пълна класация',
         'position' => 'Място',
@@ -1485,7 +1485,7 @@ return [
         'no_castle_owner' => 'Все още няма записан собственик на замъка.',
         'no_gens_members' => 'Няма Gens член, който отговаря на търсенето.',
         'events' => 'Събития',
-        'hall_of_fame' => 'Hell of Frame',
+        'hall_of_fame' => 'Hell of Fame',
         'events_standings' => 'Класация по събития',
         'events_names' => [
             'bc' => 'Blood Castle',
