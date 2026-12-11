@@ -13,6 +13,7 @@ use App\Game\Versions\MuEmuSeason6\MuEmuSeason6Profile;
 use App\Game\Versions\Version1_0M\Version1_0MProfile;
 use DateTimeImmutable;
 use DateTimeZone;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
 /**
@@ -20,6 +21,8 @@ use Tests\TestCase;
  */
 final class RankingDataEndpointTest extends TestCase
 {
+    use LazilyRefreshDatabase;
+
     /**
      * Confirms character pages use absolute ranks across page boundaries.
      */

@@ -10,6 +10,7 @@ use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Game\Versions\Interweb97d99i\Interweb97d99iProfile;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
 /**
@@ -17,6 +18,8 @@ use Tests\TestCase;
  */
 final class EventRankingTest extends TestCase
 {
+    use LazilyRefreshDatabase;
+
     /**
      * Creates the Interweb event table beside the character tables on an isolated game connection.
      */

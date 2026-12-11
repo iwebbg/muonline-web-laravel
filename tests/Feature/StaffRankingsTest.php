@@ -15,12 +15,15 @@ use App\Game\Versions\MuEmuSeason6\MuEmuSeason6Profile;
 use App\Game\Versions\Version1_0M\Version1_0MProfile;
 use App\Game\Versions\Version97d99i\Version97d99iProfile;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /** Exercises the Staff board against every version's actual SQL query adapter. */
 final class StaffRankingsTest extends TestCase
 {
+    use LazilyRefreshDatabase;
+
     /**
      * Returns every public SQL reader and its corresponding version catalog.
      *
