@@ -3,6 +3,7 @@
 namespace App\HallOfFame;
 
 use App\Game\Contracts\RealmReadRepository;
+use App\Models\HallOfFameEntry;
 use App\Models\HallOfFamePeriod;
 use Illuminate\Support\Collection;
 
@@ -61,22 +62,34 @@ final readonly class HallOfFameBoard
     }
 
     /**
-     * Returns a period's heroes in placement order, optionally narrowed by a name search.
+     * Returns a period's placements in order, optionally narrowed by a name search.
      *
-     * Heroes whose character no longer exists keep their position with empty game data.
+     * @return Collection<int, HallOfFameEntry>
+     */
+    public function matchingEntries(HallOfFamePeriod $period, string $search = ''): Collection
+    {
+        $needle = mb_strtolower(trim($search));
+
+        return $period->entries->filter(
+            static fn (HallOfFameEntry $entry): bool => $needle === ''
+                || str_contains(mb_strtolower($entry->character_name), $needle),
+        )->values();
+    }
+
+    /**
+     * Returns a period's heroes in placement order, enriched with live character data.
+     *
+     * Only the requested window is looked up in the game database. Heroes whose
+     * character no longer exists keep their position with empty game data.
      *
      * @return list<array{rank: int, name: string, class: string, class_abbreviation: string, image: string, imagePosition: string, level: int, online: bool, profile_url: string|null}>
      */
-    public function heroes(HallOfFamePeriod $period, string $search = ''): array
+    public function heroes(HallOfFamePeriod $period, string $search = '', int $offset = 0, ?int $limit = null): array
     {
         $heroes = [];
-        $needle = mb_strtolower(trim($search));
+        $entries = $this->matchingEntries($period, $search)->slice($offset, $limit);
 
-        foreach ($period->entries as $entry) {
-            if ($needle !== '' && ! str_contains(mb_strtolower($entry->character_name), $needle)) {
-                continue;
-            }
-
+        foreach ($entries as $entry) {
             $profile = $this->realmReadRepository->publicCharacter($entry->character_name);
 
             $heroes[] = [

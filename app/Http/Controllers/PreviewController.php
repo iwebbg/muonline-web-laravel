@@ -110,7 +110,7 @@ class PreviewController extends Controller
         return [
             'label' => $this->hallOfFameBoard->periodLabel($latestPeriod),
             'url' => route('rankings', ['board' => 'hall_of_fame', 'period' => $latestPeriod->getKey()]),
-            'heroes' => array_slice($this->hallOfFameBoard->heroes($latestPeriod), 0, 5),
+            'heroes' => $this->hallOfFameBoard->heroes($latestPeriod, '', 0, 5),
         ];
     }
 

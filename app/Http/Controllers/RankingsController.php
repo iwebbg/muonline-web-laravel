@@ -146,13 +146,14 @@ final class RankingsController extends Controller
             : $periods->firstWhere('id', $requestedPeriodId);
         $selectedPeriod ??= $this->hallOfFameBoard->latestPeriod();
         $search = trim((string) $request->input('search', ''));
-        $heroes = $selectedPeriod instanceof HallOfFamePeriod
-            ? $this->hallOfFameBoard->heroes($selectedPeriod, $search)
-            : [];
         $perPage = max(2, min($request->integer('per_page', 12), 25));
         $currentPage = max(1, $request->integer('page', 1));
-        $total = count($heroes);
-        $items = array_slice($heroes, ($currentPage - 1) * $perPage, $perPage);
+        $total = $selectedPeriod instanceof HallOfFamePeriod
+            ? $this->hallOfFameBoard->matchingEntries($selectedPeriod, $search)->count()
+            : 0;
+        $items = $selectedPeriod instanceof HallOfFamePeriod
+            ? $this->hallOfFameBoard->heroes($selectedPeriod, $search, ($currentPage - 1) * $perPage, $perPage)
+            : [];
         $periodOptions = [];
 
         foreach ($periods as $period) {
