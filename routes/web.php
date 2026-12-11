@@ -44,6 +44,7 @@ use App\Http\Controllers\Account\ZenBankController;
 use App\Http\Controllers\AccountDashboardController;
 use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Admin\AuthenticatedSessionController as AdminAuthenticatedSessionController;
+use App\Http\Controllers\Admin\CharacterEditController;
 use App\Http\Controllers\Admin\CharacterRuleProfileController;
 use App\Http\Controllers\Admin\CreditExchangeOfferController;
 use App\Http\Controllers\Admin\CreditPackageController;
@@ -579,6 +580,15 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                     ->middleware('throttle:admin-market')
                     ->name('market.return');
             });
+        Route::get('/character-edit', [CharacterEditController::class, 'show'])
+            ->middleware('admin.permission:'.AdministratorPermission::EditCharacters->value)
+            ->name('character-edit');
+        Route::post('/character-edit', [CharacterEditController::class, 'update'])
+            ->middleware([
+                'admin.permission:'.AdministratorPermission::EditCharacters->value,
+                'throttle:admin-moderation',
+            ])
+            ->name('character-edit.update');
         Route::post('/moderation/accounts', [ModerationController::class, 'account'])
             ->middleware([
                 'admin.permission:'.AdministratorPermission::ModerateAccounts->value,
