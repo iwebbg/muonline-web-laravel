@@ -18,6 +18,7 @@ use App\Models\EventScheduleEntryRevision;
 use App\Models\GameCurrencyExchangeRateRevision;
 use App\Models\ItemGrantOperation;
 use App\Models\MarketAdminAction;
+use App\Models\CharacterEditOperation;
 use App\Models\ModerationOperation;
 use App\Models\ModuleProfileRevision;
 use App\Models\NativeAccountPurchase;
@@ -103,6 +104,11 @@ final class AuditLogReader
         [
             'model' => ModerationOperation::class,
             'type' => 'moderation',
+            'context' => ['context_snapshot'],
+        ],
+        [
+            'model' => CharacterEditOperation::class,
+            'type' => 'character_edit',
             'context' => ['context_snapshot'],
         ],
     ];
