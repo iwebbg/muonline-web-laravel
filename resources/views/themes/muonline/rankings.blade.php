@@ -207,6 +207,8 @@
                                         <template x-if="board === 'hall_of_fame'">
                                             <div class="contents">
                                                 <div class="rounded-xl border border-white/8 bg-white/[0.025] p-3"><strong class="block text-white" x-text="entry.level"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.hall_of_fame.level') }}</span></div>
+                                                <div class="rounded-xl border border-white/8 bg-white/[0.025] p-3"><strong class="block text-white" x-text="entry.resets"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.home.resets') }}</span></div>
+                                                <div class="rounded-xl border border-white/8 bg-white/[0.025] p-3"><strong class="block text-white" x-text="entry.grand_resets"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.home.grand') }}</span></div>
                                             </div>
                                         </template>
                                         <template x-if="board === 'events'">
@@ -306,6 +308,8 @@
                             <template x-if="board === 'hall_of_fame'">
                                 <div class="contents">
                                     <p class="text-right"><strong class="block text-white" x-text="entry.level"></strong><span class="text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.hall_of_fame.level') }}</span></p>
+                                    <p class="text-right"><strong class="block text-white" x-text="entry.resets"></strong><span class="text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.home.resets') }}</span></p>
+                                    <p class="text-right"><strong class="block text-white" x-text="entry.grand_resets"></strong><span class="text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.home.grand') }}</span></p>
                                 </div>
                             </template>
                             <template x-if="board === 'events'">

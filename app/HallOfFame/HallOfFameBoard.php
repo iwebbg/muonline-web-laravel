@@ -82,7 +82,7 @@ final readonly class HallOfFameBoard
      * Only the requested window is looked up in the game database. Heroes whose
      * character no longer exists keep their position with empty game data.
      *
-     * @return list<array{rank: int, name: string, class: string, class_abbreviation: string, image: string, imagePosition: string, level: int, online: bool, profile_url: string|null}>
+     * @return list<array{rank: int, name: string, class: string, class_abbreviation: string, image: string, imagePosition: string, level: int, resets: int, grand_resets: int, online: bool, profile_url: string|null}>
      */
     public function heroes(HallOfFamePeriod $period, string $search = '', int $offset = 0, ?int $limit = null): array
     {
@@ -100,6 +100,8 @@ final readonly class HallOfFameBoard
                 'image' => $profile?->image ?? '',
                 'imagePosition' => $profile?->imagePosition ?? 'center top',
                 'level' => $profile?->displayLevel() ?? 0,
+                'resets' => $profile?->resets ?? 0,
+                'grand_resets' => $profile?->grandResets ?? 0,
                 'online' => $profile?->online ?? false,
                 'profile_url' => $profile === null
                     ? null
