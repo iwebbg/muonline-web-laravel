@@ -13,6 +13,7 @@
         request()->routeIs('admin.event-schedules.*') => 'event-schedules',
         request()->routeIs('admin.s21-warehouse') => 's21-warehouse',
         request()->routeIs('admin.moderation*') => 'moderation',
+        request()->routeIs('admin.character-edit*') => 'character-edit',
         request()->routeIs('admin.item-grants.*') => 'item-grants',
         request()->routeIs('admin.game-masters.*') => 'game-masters',
         request()->routeIs('admin.economy-settings.*', 'admin.credit-exchange-offers.*') => 'economy-settings',
@@ -30,6 +31,7 @@
         request()->routeIs('admin.modules.*') => 'modules',
         request()->routeIs('admin.news-posts.*') => 'content',
         request()->routeIs('admin.downloads.*') => 'downloads',
+        request()->routeIs('admin.hall-of-fame.*') => 'hall-of-fame',
         request()->routeIs('admin.audit-log') => 'audit-log',
         request()->routeIs('admin.support') => 'support',
         default => 'overview',
@@ -78,6 +80,7 @@
             auth('admin')->user()?->hasPermission(\App\Admin\Authorization\AdministratorPermission::ManageSettings)
             || auth('admin')->user()?->hasPermission(\App\Admin\Authorization\AdministratorPermission::ModerateAccounts)
             || auth('admin')->user()?->hasPermission(\App\Admin\Authorization\AdministratorPermission::ModerateCharacters)
+            || auth('admin')->user()?->hasPermission(\App\Admin\Authorization\AdministratorPermission::EditCharacters)
             || auth('admin')->user()?->hasPermission(\App\Admin\Authorization\AdministratorPermission::GrantItems)
             || auth('admin')->user()?->role === \App\Admin\Authorization\AdministratorRole::Administrator
         )
@@ -104,6 +107,11 @@
                     )
                         <a href="{{ route('admin.moderation') }}" class="admin-nav-link {{ $active === 'moderation' ? 'admin-nav-link-active' : '' }}">
                             <span>⚑</span>{{ __('ui.admin.moderation') }}
+                        </a>
+                    @endif
+                    @if ($gameCapabilities->allowsRoute('admin.character-edit') && auth('admin')->user()?->hasPermission(\App\Admin\Authorization\AdministratorPermission::EditCharacters))
+                        <a href="{{ route('admin.character-edit') }}" class="admin-nav-link {{ $active === 'character-edit' ? 'admin-nav-link-active' : '' }}">
+                            <span>✎</span>{{ __('ui.admin.character_edit_nav') }}
                         </a>
                     @endif
                     @if ($gameCapabilities->allowsRoute('admin.item-grants.index') && auth('admin')->user()?->hasPermission(\App\Admin\Authorization\AdministratorPermission::GrantItems))
@@ -199,6 +207,9 @@
                         </a>
                         <a href="{{ route('admin.downloads.index') }}" class="admin-nav-link {{ $active === 'downloads' ? 'admin-nav-link-active' : '' }}">
                             <span>⇩</span>{{ __('ui.admin.downloads') }}
+                        </a>
+                        <a href="{{ route('admin.hall-of-fame.index') }}" class="admin-nav-link {{ $active === 'hall-of-fame' ? 'admin-nav-link-active' : '' }}">
+                            <span>♛</span>{{ __('ui.admin.hall_of_fame_nav') }}
                         </a>
                     @endif
                     @if (auth('admin')->user()?->hasPermission(\App\Admin\Authorization\AdministratorPermission::ViewAuditLog))

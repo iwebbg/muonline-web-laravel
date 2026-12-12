@@ -64,17 +64,58 @@ final class ItemGeneratorCatalog1_0MTest extends TestCase
     }
 
     /**
-     * Confirms accessory restrictions come from the supplied legacy item data.
+     * Confirms every generator ring and pendant offers item levels up to +13.
+     *
+     * Players reported that rings rejected a level; the audited set is the two
+     * rings and two pendants sold by the 1.0M generator.
      */
-    public function test_rejects_item_levels_for_ring_without_level_support(): void
+    #[DataProvider('ringAndPendantCodes')]
+    public function test_every_ring_and_pendant_allows_levels_up_to_thirteen(int $group, int $index): void
     {
-        $options = $this->capeOptions();
-        $options['group'] = 13;
-        $options['index'] = 8;
-        $options['level'] = 1;
-        $options['has_luck'] = false;
+        $catalog = $this->catalog();
+        $itemsByCode = array_column($catalog->items(), null, 'code');
+        $code = $group.':'.$index;
 
-        $this->assertNull($this->catalog()->quote($options));
+        $this->assertArrayHasKey($code, $itemsByCode);
+        $this->assertTrue($itemsByCode[$code]['allowsLevel']);
+        $this->assertSame(13, $itemsByCode[$code]['maxLevel']);
+
+        foreach ([1, 13] as $level) {
+            $options = array_replace($this->capeOptions(), [
+                'group' => $group,
+                'index' => $index,
+                'level' => $level,
+                'has_luck' => false,
+            ]);
+            $quote = $catalog->quote($options);
+
+            $this->assertNotNull($quote, $code.' at +'.$level.' must be accepted.');
+            $this->assertSame($level, $quote->itemSnapshot['level']);
+        }
+
+        $tooHigh = array_replace($this->capeOptions(), [
+            'group' => $group,
+            'index' => $index,
+            'level' => 14,
+            'has_luck' => false,
+        ]);
+
+        $this->assertNull($catalog->quote($tooHigh));
+    }
+
+    /**
+     * Lists the rings and pendants that the 1.0M generator sells.
+     *
+     * @return array<string, array{int, int}>
+     */
+    public static function ringAndPendantCodes(): array
+    {
+        return [
+            'ring of ice' => [13, 8],
+            'ring of poison' => [13, 9],
+            'pendant of lighting' => [13, 12],
+            'pendant of fire' => [13, 13],
+        ];
     }
 
     /**

@@ -316,6 +316,10 @@
         </div>
     </section>
 
+    @if ($hallOfFame !== null && $hallOfFame['heroes'] !== [])
+        <x-hall-of-fame-home :hall-of-fame="$hallOfFame" />
+    @endif
+
     @if ($latestNews->isNotEmpty())
         <section class="shell py-14 lg:pb-20">
             <div class="section-heading">

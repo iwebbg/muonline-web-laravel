@@ -9,6 +9,7 @@ use App\Game\Data\GuildRankingQuery;
 use App\Game\Rankings\EventRankingEvent;
 use App\Game\Rankings\RankingBoard;
 use App\Game\Versions\Contracts\GameVersionProfile;
+use App\HallOfFame\HallOfFameBoard;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -45,6 +46,7 @@ final class RankingDataRequest extends FormRequest
                 EventRankingEvent::cases(),
             ))],
             'level' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:6'],
+            'period' => ['sometimes', 'nullable', 'integer', 'min:1'],
         ];
     }
 
@@ -70,7 +72,7 @@ final class RankingDataRequest extends FormRequest
         );
         $board = $this->board();
 
-        if (in_array($board, [RankingBoard::Guilds, RankingBoard::CastleSiege, RankingBoard::Gens, RankingBoard::Events], true)) {
+        if (in_array($board, [RankingBoard::Guilds, RankingBoard::CastleSiege, RankingBoard::Gens, RankingBoard::Events, RankingBoard::HallOfFame], true)) {
             $board = RankingBoard::Overall;
         }
 
@@ -169,7 +171,19 @@ final class RankingDataRequest extends FormRequest
             $boards[] = RankingBoard::Events->value;
         }
 
+        if (app(HallOfFameBoard::class)->hasPeriods()) {
+            $boards[] = RankingBoard::HallOfFame->value;
+        }
+
         return $boards;
+    }
+
+    /**
+     * Returns the requested Hall of Fame period id, or null for the latest period.
+     */
+    public function hallOfFamePeriodId(): ?int
+    {
+        return $this->filled('period') ? $this->integer('period') : null;
     }
 
     /**

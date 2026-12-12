@@ -15,6 +15,7 @@ import {
     itemAdvancedOptions,
     itemGrantManager,
     marketExpiry,
+    hallOfFamePicker,
     moderationPanel,
     rankingBoard,
     rankingExplorer,
@@ -44,6 +45,7 @@ Alpine.data('itemAdvancedOptions', itemAdvancedOptions);
 Alpine.data('itemGrantManager', itemGrantManager);
 Alpine.data('marketExpiry', marketExpiry);
 Alpine.data('moderationPanel', moderationPanel);
+Alpine.data('hallOfFamePicker', hallOfFamePicker);
 Alpine.data('rankingBoard', rankingBoard);
 Alpine.data('rankingExplorer', rankingExplorer);
 Alpine.data('rankingLevelDetails', rankingLevelDetails);

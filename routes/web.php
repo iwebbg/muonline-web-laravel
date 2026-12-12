@@ -44,6 +44,7 @@ use App\Http\Controllers\Account\ZenBankController;
 use App\Http\Controllers\AccountDashboardController;
 use App\Http\Controllers\Admin\AuditLogController as AdminAuditLogController;
 use App\Http\Controllers\Admin\AuthenticatedSessionController as AdminAuthenticatedSessionController;
+use App\Http\Controllers\Admin\CharacterEditController;
 use App\Http\Controllers\Admin\CharacterRuleProfileController;
 use App\Http\Controllers\Admin\CreditExchangeOfferController;
 use App\Http\Controllers\Admin\CreditPackageController;
@@ -56,6 +57,7 @@ use App\Http\Controllers\Admin\EventScheduleController;
 use App\Http\Controllers\Admin\GameCurrencyExchangeRateController;
 use App\Http\Controllers\Admin\GameMasterController;
 use App\Http\Controllers\Admin\GameServerController;
+use App\Http\Controllers\Admin\HallOfFameController;
 use App\Http\Controllers\Admin\ItemGrantAccountController;
 use App\Http\Controllers\Admin\ItemGrantController;
 use App\Http\Controllers\Admin\MarketController as AdminMarketController;
@@ -579,6 +581,15 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                     ->middleware('throttle:admin-market')
                     ->name('market.return');
             });
+        Route::get('/character-edit', [CharacterEditController::class, 'show'])
+            ->middleware('admin.permission:'.AdministratorPermission::EditCharacters->value)
+            ->name('character-edit');
+        Route::post('/character-edit', [CharacterEditController::class, 'update'])
+            ->middleware([
+                'admin.permission:'.AdministratorPermission::EditCharacters->value,
+                'throttle:admin-moderation',
+            ])
+            ->name('character-edit.update');
         Route::post('/moderation/accounts', [ModerationController::class, 'account'])
             ->middleware([
                 'admin.permission:'.AdministratorPermission::ModerateAccounts->value,
@@ -609,6 +620,17 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                     ->name('downloads.update');
                 Route::delete('/content/downloads/{download}', [AdminDownloadController::class, 'destroy'])
                     ->name('downloads.destroy');
+                Route::get('/content/hall-of-fame', [HallOfFameController::class, 'index'])
+                    ->name('hall-of-fame.index');
+                Route::get('/content/hall-of-fame/characters', [HallOfFameController::class, 'characters'])
+                    ->middleware('throttle:admin-moderation')
+                    ->name('hall-of-fame.characters');
+                Route::post('/content/hall-of-fame', [HallOfFameController::class, 'store'])
+                    ->name('hall-of-fame.store');
+                Route::put('/content/hall-of-fame/{hallOfFamePeriod}', [HallOfFameController::class, 'update'])
+                    ->name('hall-of-fame.update');
+                Route::delete('/content/hall-of-fame/{hallOfFamePeriod}', [HallOfFameController::class, 'destroy'])
+                    ->name('hall-of-fame.destroy');
             });
         Route::middleware('admin.full')->group(function (): void {
             Route::get('/game-masters', [GameMasterController::class, 'index'])

@@ -162,7 +162,7 @@ final class MuEmuSeason6ProfileTest extends TestCase
     {
         $bindings = (new MuEmuSeason6Profile)->repositoryBindings();
 
-        $this->assertCount(26, $bindings);
+        $this->assertCount(27, $bindings);
         $this->assertSame(
             SqlServerMuEmuSeason6RealmReadRepository::class,
             $bindings[RealmReadRepository::class],
