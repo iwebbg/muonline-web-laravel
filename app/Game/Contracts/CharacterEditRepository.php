@@ -18,6 +18,13 @@ interface CharacterEditRepository
     public function find(string $characterName): ?CharacterEditSnapshot;
 
     /**
+     * Lists real character names starting with the given prefix, alphabetically.
+     *
+     * @return list<string>
+     */
+    public function searchNames(string $prefix, int $limit): array;
+
+    /**
      * Overwrites the requested fields of an offline character in one transaction.
      *
      * @throws CharacterEditRejected When the character is missing, online or a value is invalid.

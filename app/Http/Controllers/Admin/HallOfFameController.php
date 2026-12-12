@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Game\Contracts\CharacterEditRepository;
 use App\HallOfFame\Actions\ManageHallOfFamePeriod;
 use App\HallOfFame\HallOfFameBoard;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SaveHallOfFamePeriodRequest;
 use App\Models\Administrator;
 use App\Models\HallOfFamePeriod;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -25,6 +27,22 @@ final class HallOfFameController extends Controller
         return view('admin.hall-of-fame', [
             'periods' => $hallOfFameBoard->periods()->load('entries'),
             'hallOfFameBoard' => $hallOfFameBoard,
+        ]);
+    }
+
+    /**
+     * Suggests real character names starting with the typed prefix for the hero picker.
+     */
+    public function characters(Request $request, CharacterEditRepository $characterEditRepository): JsonResponse
+    {
+        $prefix = trim($request->string('q')->toString());
+
+        if (preg_match('/\A[A-Za-z0-9_-]{2,10}\z/', $prefix) !== 1) {
+            return response()->json(['names' => []]);
+        }
+
+        return response()->json([
+            'names' => $characterEditRepository->searchNames($prefix, 10),
         ]);
     }
 

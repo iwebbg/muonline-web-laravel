@@ -31,11 +31,39 @@
                         <input type="date" name="dateTo" value="{{ old('dateTo') }}" required>
                     </label>
                 </div>
-                <label class="field-group">
+                <div class="field-group">
                     <span>{{ __('ui.admin.hall_of_fame_heroes') }}</span>
-                    <textarea name="heroes" rows="6" required>{{ old('heroes') }}</textarea>
+<div class="grid gap-2" x-data="hallOfFamePicker(@js(array_values((array) old('heroes', []))), @js(route('admin.hall-of-fame.characters')))">
+                        <template x-for="(row, index) in rows" x-bind:key="row.key">
+                            <div class="relative flex items-center gap-2">
+                                <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-gold/30 bg-gold/[0.06] font-display text-gold" x-text="index + 1"></span>
+                                <input
+                                    type="text"
+                                    name="heroes[]"
+                                    class="min-w-0 flex-1"
+                                    maxlength="10"
+                                    autocomplete="off"
+                                    placeholder="{{ __('ui.admin.hall_of_fame_hero_search') }}"
+                                    x-model="row.query"
+                                    x-on:input="search(row)"
+                                    x-on:keydown.escape="row.open = false"
+                                    x-on:blur="window.setTimeout(() => row.open = false, 150)"
+                                    required
+                                >
+                                <button type="button" class="button button-ghost px-3" x-on:click="moveRow(index, -1)" x-bind:disabled="index === 0" title="{{ __('ui.admin.hall_of_fame_move_up') }}" aria-label="{{ __('ui.admin.hall_of_fame_move_up') }}">↑</button>
+                                <button type="button" class="button button-ghost px-3" x-on:click="moveRow(index, 1)" x-bind:disabled="index === rows.length - 1" title="{{ __('ui.admin.hall_of_fame_move_down') }}" aria-label="{{ __('ui.admin.hall_of_fame_move_down') }}">↓</button>
+                                <button type="button" class="button button-ghost px-3" x-on:click="removeRow(index)" title="{{ __('ui.admin.hall_of_fame_remove_hero') }}" aria-label="{{ __('ui.admin.hall_of_fame_remove_hero') }}">✕</button>
+                                <ul class="absolute left-12 top-11 z-20 max-h-56 w-64 overflow-auto rounded-xl border border-white/10 bg-[#0e1117] p-1 shadow-2xl" x-cloak x-show="row.open">
+                                    <template x-for="name in row.suggestions" x-bind:key="name">
+                                        <li><button type="button" class="block w-full rounded-lg px-3 py-2 text-left text-sm text-white hover:bg-white/10" x-on:mousedown.prevent="pick(row, name)" x-text="name"></button></li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </template>
+                        <div><button type="button" class="button button-ghost" x-on:click="addRow()">+ {{ __('ui.admin.hall_of_fame_add_hero') }}</button></div>
+                    </div>
                     <small class="text-steel">{{ __('ui.admin.hall_of_fame_heroes_help') }}</small>
-                </label>
+                </div>
                 <div><button type="submit" class="button button-primary">{{ __('ui.admin.hall_of_fame_save') }}</button></div>
             </form>
 
@@ -58,10 +86,38 @@
                                 <input type="date" name="dateTo" value="{{ $period->date_to->toDateString() }}" required>
                             </label>
                         </div>
-                        <label class="field-group">
+                        <div class="field-group">
                             <span>{{ __('ui.admin.hall_of_fame_heroes') }}</span>
-                            <textarea name="heroes" rows="6" required>{{ $period->entries->pluck('character_name')->implode("\n") }}</textarea>
-                        </label>
+<div class="grid gap-2" x-data="hallOfFamePicker(@js($period->entries->pluck('character_name')->all()), @js(route('admin.hall-of-fame.characters')))">
+                        <template x-for="(row, index) in rows" x-bind:key="row.key">
+                            <div class="relative flex items-center gap-2">
+                                <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-gold/30 bg-gold/[0.06] font-display text-gold" x-text="index + 1"></span>
+                                <input
+                                    type="text"
+                                    name="heroes[]"
+                                    class="min-w-0 flex-1"
+                                    maxlength="10"
+                                    autocomplete="off"
+                                    placeholder="{{ __('ui.admin.hall_of_fame_hero_search') }}"
+                                    x-model="row.query"
+                                    x-on:input="search(row)"
+                                    x-on:keydown.escape="row.open = false"
+                                    x-on:blur="window.setTimeout(() => row.open = false, 150)"
+                                    required
+                                >
+                                <button type="button" class="button button-ghost px-3" x-on:click="moveRow(index, -1)" x-bind:disabled="index === 0" title="{{ __('ui.admin.hall_of_fame_move_up') }}" aria-label="{{ __('ui.admin.hall_of_fame_move_up') }}">↑</button>
+                                <button type="button" class="button button-ghost px-3" x-on:click="moveRow(index, 1)" x-bind:disabled="index === rows.length - 1" title="{{ __('ui.admin.hall_of_fame_move_down') }}" aria-label="{{ __('ui.admin.hall_of_fame_move_down') }}">↓</button>
+                                <button type="button" class="button button-ghost px-3" x-on:click="removeRow(index)" title="{{ __('ui.admin.hall_of_fame_remove_hero') }}" aria-label="{{ __('ui.admin.hall_of_fame_remove_hero') }}">✕</button>
+                                <ul class="absolute left-12 top-11 z-20 max-h-56 w-64 overflow-auto rounded-xl border border-white/10 bg-[#0e1117] p-1 shadow-2xl" x-cloak x-show="row.open">
+                                    <template x-for="name in row.suggestions" x-bind:key="name">
+                                        <li><button type="button" class="block w-full rounded-lg px-3 py-2 text-left text-sm text-white hover:bg-white/10" x-on:mousedown.prevent="pick(row, name)" x-text="name"></button></li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </template>
+                        <div><button type="button" class="button button-ghost" x-on:click="addRow()">+ {{ __('ui.admin.hall_of_fame_add_hero') }}</button></div>
+                    </div>
+                        </div>
                         <div class="flex flex-wrap gap-3">
                             <button type="submit" class="button button-primary">{{ __('ui.admin.hall_of_fame_save') }}</button>
                         </div>

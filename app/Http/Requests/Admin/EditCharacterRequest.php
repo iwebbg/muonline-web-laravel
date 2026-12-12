@@ -32,6 +32,7 @@ final class EditCharacterRequest extends FormRequest
     {
         return [
             'characterName' => ['required', 'string', 'min:3', 'max:10', 'regex:/\A[A-Za-z0-9_-]+\z/'],
+            'classCode' => ['nullable', 'integer', 'min:0', 'max:255'],
             'level' => ['nullable', 'integer', 'min:0', 'max:2147483647'],
             'levelUpPoints' => ['nullable', 'integer', 'min:0', 'max:2147483647'],
             'stats' => ['nullable', 'array'],
@@ -90,6 +91,7 @@ final class EditCharacterRequest extends FormRequest
         }
 
         return new CharacterEditChanges(
+            classCode: $this->changedValue('classCode', $current->classCode),
             level: $this->changedValue('level', $current->level),
             levelUpPoints: $this->changedValue('levelUpPoints', $current->levelUpPoints),
             stats: $changedStats,

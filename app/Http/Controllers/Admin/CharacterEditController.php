@@ -46,6 +46,7 @@ final class CharacterEditController extends Controller
             'statDefinitions' => $snapshot === null
                 ? []
                 : $versionProfile->statsForClass($snapshot->classCode),
+            'classOptions' => $versionProfile->classes(),
             'classLabel' => $snapshot === null
                 ? null
                 : $versionProfile->classForCode($snapshot->classCode)?->name,

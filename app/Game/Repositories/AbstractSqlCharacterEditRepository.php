@@ -70,6 +70,29 @@ abstract readonly class AbstractSqlCharacterEditRepository implements CharacterE
     }
 
     /**
+     * Lists real character names starting with the prefix.
+     *
+     * The caller restricts the prefix to letters, digits, underscore and hyphen,
+     * so the only wildcard that can occur is a single-character underscore.
+     *
+     * @return list<string>
+     */
+    public function searchNames(string $prefix, int $limit): array
+    {
+        $connection = $this->database->connection('game');
+        $operator = $connection->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+        $names = $connection
+            ->table('Character')
+            ->where('Name', $operator, $prefix.'%')
+            ->orderBy('Name')
+            ->limit($limit)
+            ->pluck('Name')
+            ->all();
+
+        return array_values(array_map('strval', $names));
+    }
+
+    /**
      * Overwrites the requested fields of an offline character in one transaction.
      *
      * @throws CharacterEditRejected When the character is missing, online or a value is invalid.
@@ -98,9 +121,15 @@ abstract readonly class AbstractSqlCharacterEditRepository implements CharacterE
                 throw new CharacterEditRejected(CharacterEditBlockReason::CharacterOnline, 409);
             }
 
+            $effectiveClassCode = $changes->classCode ?? $before->classCode;
+
+            if ($this->versionProfile->classForCode($effectiveClassCode) === null) {
+                throw new CharacterEditRejected(CharacterEditBlockReason::InvalidValue);
+            }
+
             CharacterEditLimits::assertWithinLimits(
                 $changes,
-                $this->versionProfile->statsForClass($before->classCode),
+                $this->versionProfile->statsForClass($effectiveClassCode),
             );
 
             $updatedRows = $connection
@@ -165,6 +194,7 @@ abstract readonly class AbstractSqlCharacterEditRepository implements CharacterE
     private function columnUpdates(CharacterEditChanges $changes, CharacterEditSnapshot $before): array
     {
         $scalarColumns = [
+            'Class' => $changes->classCode,
             'cLevel' => $changes->level,
             'LevelUpPoint' => $changes->levelUpPoints,
             'PkLevel' => $changes->pkLevel,
@@ -179,7 +209,7 @@ abstract readonly class AbstractSqlCharacterEditRepository implements CharacterE
             static fn (?int $value): bool => $value !== null,
         );
 
-        foreach ($this->versionProfile->statsForClass($before->classCode) as $definition) {
+        foreach ($this->versionProfile->statsForClass($changes->classCode ?? $before->classCode) as $definition) {
             if (array_key_exists($definition->key, $changes->stats)) {
                 $updates[$definition->databaseColumn] = $changes->stats[$definition->key];
             }

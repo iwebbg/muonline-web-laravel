@@ -622,6 +622,9 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                     ->name('downloads.destroy');
                 Route::get('/content/hall-of-fame', [HallOfFameController::class, 'index'])
                     ->name('hall-of-fame.index');
+                Route::get('/content/hall-of-fame/characters', [HallOfFameController::class, 'characters'])
+                    ->middleware('throttle:admin-moderation')
+                    ->name('hall-of-fame.characters');
                 Route::post('/content/hall-of-fame', [HallOfFameController::class, 'store'])
                     ->name('hall-of-fame.store');
                 Route::put('/content/hall-of-fame/{hallOfFamePeriod}', [HallOfFameController::class, 'update'])

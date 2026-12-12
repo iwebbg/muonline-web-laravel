@@ -6,6 +6,7 @@ use App\Models\Administrator;
 use App\Models\HallOfFameEntry;
 use App\Models\HallOfFamePeriod;
 use App\Models\HallOfFameRevision;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
@@ -15,6 +16,46 @@ use Tests\TestCase;
 final class HallOfFameTest extends TestCase
 {
     use LazilyRefreshDatabase;
+
+    /**
+     * Creates an isolated game database holding the characters the tests may pick.
+     */
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        config()->set('database.connections.game', [
+            'driver' => 'sqlite',
+            'database' => ':memory:',
+            'prefix' => '',
+            'foreign_key_constraints' => true,
+            'readonly' => false,
+        ]);
+
+        $database = $this->app->make(DatabaseManager::class);
+
+        $database->purge('game');
+
+        $connection = $database->connection('game');
+
+        $connection->statement('CREATE TABLE MEMB_STAT (memb___id TEXT PRIMARY KEY, ConnectStat INTEGER NULL)');
+        $connection->statement(
+            'CREATE TABLE Character ('
+            .'AccountID TEXT NOT NULL, Name TEXT PRIMARY KEY, Class INTEGER NOT NULL, cLevel INTEGER NOT NULL, '
+            .'LevelUpPoint INTEGER NOT NULL, Strength INTEGER NOT NULL, Dexterity INTEGER NOT NULL, '
+            .'Vitality INTEGER NOT NULL, Energy INTEGER NOT NULL, PkLevel INTEGER NOT NULL, '
+            .'PkCount INTEGER NOT NULL, PkTime INTEGER NOT NULL, Money INTEGER NOT NULL, '
+            .'Resets INTEGER NOT NULL, GrandResets INTEGER NOT NULL)',
+        );
+
+        foreach (['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo'] as $name) {
+            $connection->table('Character')->insert([
+                'AccountID' => 'owner_'.$name, 'Name' => $name, 'Class' => 0, 'cLevel' => 1,
+                'LevelUpPoint' => 0, 'Strength' => 1, 'Dexterity' => 1, 'Vitality' => 1, 'Energy' => 1,
+                'PkLevel' => 3, 'PkCount' => 0, 'PkTime' => 0, 'Money' => 0, 'Resets' => 0, 'GrandResets' => 0,
+            ]);
+        }
+    }
 
     /**
      * Confirms an administrator stores heroes in submitted order with an audit revision.
@@ -28,7 +69,7 @@ final class HallOfFameTest extends TestCase
             ->post('/admin/content/hall-of-fame', [
                 'dateFrom' => '2026-12-01',
                 'dateTo' => '2026-12-07',
-                'heroes' => "Alpha\nBravo\n\nCharlie",
+                'heroes' => ['Alpha', 'Bravo', 'Charlie'],
             ])
             ->assertSessionHasNoErrors();
 
@@ -52,12 +93,13 @@ final class HallOfFameTest extends TestCase
     public function test_invalid_period_input_is_rejected(): void
     {
         $administrator = Administrator::factory()->create();
-        $valid = ['dateFrom' => '2026-12-01', 'dateTo' => '2026-12-07', 'heroes' => 'Alpha'];
+        $valid = ['dateFrom' => '2026-12-01', 'dateTo' => '2026-12-07', 'heroes' => ['Alpha']];
 
         foreach ([
-            [...$valid, 'heroes' => "Alpha\nalpha"],
-            [...$valid, 'heroes' => 'bad name!'],
-            [...$valid, 'heroes' => "\n"],
+            [...$valid, 'heroes' => ['Alpha', 'alpha']],
+            [...$valid, 'heroes' => ['bad name!']],
+            [...$valid, 'heroes' => ['NoSuchHero']],
+            [...$valid, 'heroes' => []],
             [...$valid, 'dateTo' => '2026-11-30'],
         ] as $payload) {
             $this
@@ -81,7 +123,7 @@ final class HallOfFameTest extends TestCase
             ->put('/admin/content/hall-of-fame/'.$period->getKey(), [
                 'dateFrom' => '2026-12-01',
                 'dateTo' => '2026-12-31',
-                'heroes' => "Delta\nEcho",
+                'heroes' => ['Delta', 'Echo'],
             ])
             ->assertSessionHasNoErrors();
         $this->actingAs($administrator, 'admin')
@@ -162,5 +204,24 @@ final class HallOfFameTest extends TestCase
     public function test_rankings_board_is_hidden_without_periods(): void
     {
         $this->getJson('/rankings/data?board=hall_of_fame')->assertUnprocessable();
+    }
+
+    /**
+     * Confirms the hero picker suggests only real characters by name prefix.
+     */
+    public function test_character_search_suggests_real_characters(): void
+    {
+        $administrator = Administrator::factory()->create();
+
+        $this
+            ->actingAs($administrator, 'admin')
+            ->getJson('/admin/content/hall-of-fame/characters?q=al')
+            ->assertOk()
+            ->assertExactJson(['names' => ['Alpha']]);
+        $this
+            ->actingAs($administrator, 'admin')
+            ->getJson('/admin/content/hall-of-fame/characters?q=a')
+            ->assertOk()
+            ->assertExactJson(['names' => []]);
     }
 }

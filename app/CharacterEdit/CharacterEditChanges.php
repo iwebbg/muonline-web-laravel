@@ -15,6 +15,7 @@ final readonly class CharacterEditChanges
      * @param  array<string, int>  $stats  New attribute values keyed by the version profile's stat key.
      */
     public function __construct(
+        public ?int $classCode = null,
         public ?int $level = null,
         public ?int $levelUpPoints = null,
         public array $stats = [],
@@ -42,6 +43,7 @@ final readonly class CharacterEditChanges
     public function toArray(): array
     {
         $requested = [
+            'class_code' => $this->classCode,
             'level' => $this->level,
             'level_up_points' => $this->levelUpPoints,
             'pk_level' => $this->pkLevel,

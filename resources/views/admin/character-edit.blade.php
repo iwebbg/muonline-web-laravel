@@ -70,6 +70,17 @@
                     </div>
 
                     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <label class="field-group sm:col-span-2">
+                            <span>{{ __('ui.admin.character_edit_class') }}</span>
+                            <select name="classCode">
+                                @foreach ($classOptions as $classOption)
+                                    <option value="{{ $classOption->code }}" @selected((int) old('classCode', $snapshot->classCode) === $classOption->code)>{{ $classOption->name }}</option>
+                                @endforeach
+                            </select>
+                        </label>
+                    </div>
+
+                    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                         @foreach ($scalarFields as $field)
                             <label class="field-group">
                                 <span>{{ __('ui.admin.'.$field['label']) }}</span>

@@ -90,6 +90,32 @@ final class AdminCharacterEditTest extends TestCase
     }
 
     /**
+     * Confirms the class and zen can be changed, and unknown classes are rejected.
+     */
+    public function test_class_and_zen_can_be_changed_and_unknown_class_is_rejected(): void
+    {
+        $this->insertCharacter('owner1', 'EditHero');
+        $administrator = Administrator::factory()->create();
+
+        $this
+            ->actingAs($administrator, 'admin')
+            ->post('/admin/character-edit', $this->payload(['classCode' => 200, 'idempotencyKey' => '5c4d1d5e-1d37-4f4e-8f5b-0a8c0f7a2b01']))
+            ->assertSessionHasErrors('character_edit');
+        $this
+            ->actingAs($administrator, 'admin')
+            ->post('/admin/character-edit', $this->payload(['classCode' => 16, 'zen' => 123456789]))
+            ->assertSessionHasNoErrors();
+
+        $row = $this->characterRow('EditHero');
+        $operation = CharacterEditOperation::query()->where('status', CharacterOperationStatus::Completed)->sole();
+
+        $this->assertSame(16, (int) $row->Class);
+        $this->assertSame(123456789, (int) $row->Money);
+        $this->assertSame(0, $operation->before_snapshot['class_code']);
+        $this->assertSame(16, $operation->after_snapshot['class_code']);
+    }
+
+    /**
      * Confirms an administrator without the capability is turned away before any write.
      */
     public function test_game_master_without_permission_cannot_edit(): void

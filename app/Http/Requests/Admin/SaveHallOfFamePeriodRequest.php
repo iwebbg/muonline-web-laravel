@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Admin;
 
+use App\Game\Contracts\CharacterEditRepository;
 use App\Models\Administrator;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -12,6 +13,9 @@ use Illuminate\Foundation\Http\FormRequest;
 final class SaveHallOfFamePeriodRequest extends FormRequest
 {
     public const int MAXIMUM_HEROES = 50;
+
+    /** @var list<string> */
+    private array $canonicalHeroNames = [];
 
     /**
      * Allows only authenticated application administrator identities.
@@ -31,12 +35,13 @@ final class SaveHallOfFamePeriodRequest extends FormRequest
         return [
             'dateFrom' => ['required', 'date_format:Y-m-d'],
             'dateTo' => ['required', 'date_format:Y-m-d', 'after_or_equal:dateFrom'],
-            'heroes' => ['required', 'string', 'max:2000'],
+            'heroes' => ['required', 'array', 'min:1', 'max:'.self::MAXIMUM_HEROES],
+            'heroes.*' => ['required', 'string', 'min:3', 'max:10', 'regex:/\A[A-Za-z0-9_-]+\z/'],
         ];
     }
 
     /**
-     * Rejects hero lists that are empty, too long, malformed or contain a repeated name.
+     * Rejects repeated names and names that are not real characters in the game database.
      *
      * @return list<callable>
      */
@@ -44,31 +49,34 @@ final class SaveHallOfFamePeriodRequest extends FormRequest
     {
         return [
             function ($validator): void {
-                if ($validator->errors()->has('heroes')) {
+                if ($validator->errors()->isNotEmpty()) {
                     return;
                 }
 
-                $names = $this->heroNames();
+                $repository = app(CharacterEditRepository::class);
+                $canonicalNames = [];
 
-                if ($names === [] || count($names) > self::MAXIMUM_HEROES) {
-                    $validator->errors()->add('heroes', __('ui.admin.hall_of_fame_heroes_count', ['max' => self::MAXIMUM_HEROES]));
+                foreach ($this->input('heroes', []) as $submittedName) {
+                    $snapshot = $repository->find(trim((string) $submittedName));
 
-                    return;
-                }
-
-                foreach ($names as $name) {
-                    if (preg_match('/\A[A-Za-z0-9_-]{3,10}\z/', $name) !== 1) {
-                        $validator->errors()->add('heroes', __('ui.admin.hall_of_fame_heroes_invalid', ['name' => $name]));
+                    if ($snapshot === null) {
+                        $validator->errors()->add('heroes', __('ui.admin.hall_of_fame_heroes_unknown', ['name' => $submittedName]));
 
                         return;
                     }
+
+                    $canonicalNames[] = $snapshot->characterName;
                 }
 
-                $lowercaseNames = array_map('strtolower', $names);
+                $lowercaseNames = array_map('strtolower', $canonicalNames);
 
                 if (count(array_unique($lowercaseNames)) !== count($lowercaseNames)) {
                     $validator->errors()->add('heroes', __('ui.admin.hall_of_fame_heroes_duplicate'));
+
+                    return;
                 }
+
+                $this->canonicalHeroNames = $canonicalNames;
             },
         ];
     }
@@ -90,23 +98,12 @@ final class SaveHallOfFamePeriodRequest extends FormRequest
     }
 
     /**
-     * Splits the submitted text into trimmed hero names, one per line, in placement order.
+     * Returns the verified character names, spelled as stored in the game, in placement order.
      *
      * @return list<string>
      */
     public function heroNames(): array
     {
-        $lines = preg_split('/\R/', (string) $this->input('heroes', '')) ?: [];
-        $names = [];
-
-        foreach ($lines as $line) {
-            $name = trim($line);
-
-            if ($name !== '') {
-                $names[] = $name;
-            }
-        }
-
-        return $names;
+        return $this->canonicalHeroNames;
     }
 }

@@ -31,12 +31,13 @@ final readonly class CharacterEditSnapshot
     /**
      * Serializes the editable values for the audit trail and the editor form.
      *
-     * @return array{level: int, level_up_points: int, stats: array<string, int>, pk_level: int, pk_count: int, pk_time: int, zen: int, resets: int, grand_resets: int}
+     * @return array{class_code: int, level: int, level_up_points: int, stats: array<string, int>, pk_level: int, pk_count: int, pk_time: int, zen: int, resets: int, grand_resets: int}
      */
     public function editableValues(): array
     {
         return [
             'level' => $this->level,
+            'class_code' => $this->classCode,
             'level_up_points' => $this->levelUpPoints,
             'stats' => $this->stats,
             'pk_level' => $this->pkLevel,
