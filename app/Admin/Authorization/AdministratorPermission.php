@@ -11,6 +11,7 @@ enum AdministratorPermission: string
     case ViewAuditLog = 'view_audit_log';
     case ModerateAccounts = 'moderate_accounts';
     case ModerateCharacters = 'moderate_characters';
+    case EditCharacters = 'edit_characters';
     case GrantItems = 'grant_items';
     case ManageContent = 'manage_content';
     case ManageEconomy = 'manage_economy';

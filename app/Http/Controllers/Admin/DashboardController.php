@@ -36,6 +36,10 @@ final class DashboardController extends Controller
                 return redirect()->route('admin.moderation');
             }
 
+            if ($administrator->hasPermission(AdministratorPermission::EditCharacters)) {
+                return redirect()->route('admin.character-edit');
+            }
+
             if ($administrator->hasPermission(AdministratorPermission::ManageContent)) {
                 return redirect()->route('admin.news-posts.index');
             }

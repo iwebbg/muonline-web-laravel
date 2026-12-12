@@ -202,6 +202,118 @@ export function registrationRecaptcha(siteKey, enabled, errorMessage) {
     };
 }
 /**
+ * Creates the ordered Hall of Fame hero picker with live character-name suggestions.
+ *
+ * @param {Array<string>} initialNames Hero names already stored for the period, first place first.
+ * @param {string} searchUrl The administrator endpoint that suggests real character names.
+ * @returns {object}
+ */
+export function hallOfFamePicker(initialNames, searchUrl) {
+    const makeRow = (name = '') => ({ key: Math.random().toString(36).slice(2), query: name, suggestions: [], open: false });
+
+    return {
+        rows: initialNames.length > 0 ? initialNames.map((name) => makeRow(name)) : [makeRow()],
+        searchTimer: null,
+
+        /**
+         * Appends an empty placement below the last one.
+         *
+         * @returns {void}
+         */
+        addRow() {
+            this.rows.push(makeRow());
+        },
+
+        /**
+         * Removes one placement, always keeping at least one empty row.
+         *
+         * @param {number} index The zero-based row index.
+         * @returns {void}
+         */
+        removeRow(index) {
+            this.rows.splice(index, 1);
+
+            if (this.rows.length === 0) {
+                this.rows.push(makeRow());
+            }
+        },
+
+        /**
+         * Swaps a placement with its neighbour to change the ranking order.
+         *
+         * @param {number} index The zero-based row index.
+         * @param {number} direction -1 to move up, 1 to move down.
+         * @returns {void}
+         */
+        moveRow(index, direction) {
+            const target = index + direction;
+
+            if (target < 0 || target >= this.rows.length) {
+                return;
+            }
+
+            [this.rows[index], this.rows[target]] = [this.rows[target], this.rows[index]];
+        },
+
+        /**
+         * Debounces a name lookup while the administrator types.
+         *
+         * @param {object} row The row being edited.
+         * @returns {void}
+         */
+        search(row) {
+            window.clearTimeout(this.searchTimer);
+            this.searchTimer = window.setTimeout(() => this.fetchSuggestions(row), 250);
+        },
+
+        /**
+         * Loads real character names that start with the typed text.
+         *
+         * @param {object} row The row being edited.
+         * @returns {Promise<void>}
+         */
+        async fetchSuggestions(row) {
+            const query = row.query.trim();
+
+            if (query.length < 2) {
+                row.suggestions = [];
+                row.open = false;
+
+                return;
+            }
+
+            try {
+                const response = await window.fetch(`${searchUrl}?q=${encodeURIComponent(query)}`, {
+                    headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                });
+
+                if (!response.ok) {
+                    return;
+                }
+
+                row.suggestions = (await response.json()).names ?? [];
+                row.open = row.suggestions.length > 0;
+            } catch (error) {
+                row.suggestions = [];
+            }
+        },
+
+        /**
+         * Applies one suggested character name to a row.
+         *
+         * @param {object} row The row being edited.
+         * @param {string} name The chosen character name.
+         * @returns {void}
+         */
+        pick(row, name) {
+            row.query = name;
+            row.suggestions = [];
+            row.open = false;
+        },
+    };
+}
+
+/**
  * Creates the administrator moderation confirmation-dialog state.
  *
  * @returns {{modalOpen: boolean, targetType: string, targetIdentifier: string, action: string, reason: string, idempotencyKey: string, openModeration: Function, closeModeration: Function}}
@@ -2291,6 +2403,7 @@ export function rankingExplorer(initialPage, dataUrl) {
         onlineOnly: initialPage.online_only,
         eventFilter: initialPage.event ?? 'bc',
         levelFilter: initialPage.level ?? null,
+        periodFilter: initialPage.period ?? null,
         pageData: initialPage,
         loading: false,
         failed: false,
@@ -2342,6 +2455,23 @@ export function rankingExplorer(initialPage, dataUrl) {
                 this.levelFilter = null;
             }
 
+            if (selectedBoard === 'hall_of_fame') {
+                this.classFilter = '';
+                this.onlineOnly = false;
+                this.periodFilter = null;
+            }
+
+            await this.loadPage(1);
+        },
+
+        /**
+         * Selects one Hall of Fame period by id, or null for the latest period.
+         *
+         * @param {number|null} selectedPeriod The period id or null for the latest period.
+         * @returns {Promise<void>}
+         */
+        async selectPeriod(selectedPeriod) {
+            this.periodFilter = selectedPeriod;
             await this.loadPage(1);
         },
 
@@ -2479,6 +2609,10 @@ export function rankingExplorer(initialPage, dataUrl) {
                 }
             }
 
+            if (this.board === 'hall_of_fame' && this.periodFilter !== null) {
+                parameters.set('period', String(this.periodFilter));
+            }
+
             return parameters;
         },
 
@@ -2496,6 +2630,7 @@ export function rankingExplorer(initialPage, dataUrl) {
             this.onlineOnly = parameters.get('online') === '1';
             this.eventFilter = parameters.get('event') ?? 'bc';
             this.levelFilter = parameters.get('level') === null ? null : Number(parameters.get('level'));
+            this.periodFilter = parameters.get('period') === null ? null : Number(parameters.get('period'));
 
             await this.loadPage(Number(parameters.get('page') ?? 1), false);
         },

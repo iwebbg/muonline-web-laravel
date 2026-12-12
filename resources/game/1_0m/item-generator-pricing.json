@@ -2533,10 +2533,10 @@
         "base_price": 20,
         "allows_luck": false,
         "allows_skill": false,
-        "allows_level": false,
+        "allows_level": true,
         "allows_option": true,
         "max_option": 7,
-        "max_level": 0,
+        "max_level": 13,
         "max_excellent": 6
     },
     "13:9": {

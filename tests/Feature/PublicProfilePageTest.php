@@ -7,6 +7,7 @@ use App\Game\Contracts\MasterProgressionRepository;
 use App\Game\Data\GensFamily;
 use App\Game\Data\GensMembership;
 use App\Game\Data\MasterProgression;
+use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
 /**
@@ -14,6 +15,8 @@ use Tests\TestCase;
  */
 final class PublicProfilePageTest extends TestCase
 {
+    use LazilyRefreshDatabase;
+
     /**
      * Confirms a guest can inspect a privacy-safe fixture character profile.
      */

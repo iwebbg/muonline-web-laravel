@@ -10,6 +10,7 @@ use App\Game\Contracts\AccountReadRepository;
 use App\Game\Contracts\AccountRegistrationRepository;
 use App\Game\Contracts\BattleCoreReadRepository;
 use App\Game\Contracts\CastleSiegeReadRepository;
+use App\Game\Contracts\CharacterEditRepository;
 use App\Game\Contracts\CharacterGrandResetRepository;
 use App\Game\Contracts\CharacterInventoryEscrowRepository;
 use App\Game\Contracts\CharacterMoveRepository;
@@ -46,6 +47,7 @@ use App\Game\Repositories\SqlServerMuDevsSeason21AccountRegistrationRepository;
 use App\Game\Repositories\SqlServerMuDevsSeason21AccountServiceRepository;
 use App\Game\Repositories\SqlServerMuDevsSeason21BattleCoreReadRepository;
 use App\Game\Repositories\SqlServerMuDevsSeason21CastleSiegeReadRepository;
+use App\Game\Repositories\SqlServerMuDevsSeason21CharacterEditRepository;
 use App\Game\Repositories\SqlServerMuDevsSeason21CharacterGrandResetRepository;
 use App\Game\Repositories\SqlServerMuDevsSeason21CharacterInventoryEscrowRepository;
 use App\Game\Repositories\SqlServerMuDevsSeason21CharacterMoveRepository;
@@ -156,9 +158,9 @@ final class MuDevsSeason21Profile implements GameDatabaseProfile, GameDatabaseSc
                 'account.character-pk-clear', 'account.move-to-town-preview', 'account.character-move',
                 'downloads.*', 'login', 'login.store', 'logout', 'account.dashboard', 'account.item-storage', 'locale.update',
                 'admin.login', 'admin.login.store', 'admin.logout', 'admin.dashboard', 'admin.audit-log', 'admin.support',
-                'admin.character-rules.*', 'admin.moderation*', 'admin.game-masters.*', 'admin.modules.*',
+                'admin.character-rules.*', 'admin.moderation*', 'admin.character-edit*', 'admin.game-masters.*', 'admin.modules.*',
                 'admin.s21-warehouse', 'admin.event-schedules.*', 'admin.item-grants.*',
-                'admin.news-posts.*', 'admin.downloads.*', 'admin.website-settings.*',
+                'admin.news-posts.*', 'admin.downloads.*', 'admin.hall-of-fame.*', 'admin.website-settings.*',
                 'admin.social-links.*',
                 'admin.game-servers.*', 'admin.wallet.*', 'admin.economy-settings.*',
                 'admin.credit-exchange-offers.*', 'admin.credit-packages.*', 'admin.credit-payments.*',
@@ -511,6 +513,7 @@ final class MuDevsSeason21Profile implements GameDatabaseProfile, GameDatabaseSc
             CharacterServiceRepository::class => SqlServerMuDevsSeason21CharacterServiceRepository::class,
             JournaledCharacterServiceRepository::class => SqlServerMuDevsSeason21CharacterServiceRepository::class,
             CharacterIdentityMuDevsSeason21::class => CharacterIdentityMuDevsSeason21::class,
+            CharacterEditRepository::class => SqlServerMuDevsSeason21CharacterEditRepository::class,
             CharacterGrandResetRepository::class => SqlServerMuDevsSeason21CharacterGrandResetRepository::class,
             CharacterStatAllocationRepository::class => SqlServerMuDevsSeason21CharacterStatAllocationRepository::class,
             CharacterStatResetRepository::class => SqlServerMuDevsSeason21CharacterStatResetRepository::class,
