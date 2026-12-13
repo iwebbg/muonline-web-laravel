@@ -1405,9 +1405,9 @@ return [
         'empty_help' => 'The first game guide is still being prepared.',
     ],
     'hall_of_fame' => [
-        'name' => 'Hell of Fame',
+        'name' => 'Hall of Fame',
         'eyebrow' => 'Legends of the realm',
-        'heading' => 'Hell of Fame',
+        'heading' => 'Hall of Fame',
         'period' => 'Period',
         'view_all' => 'Full standings',
         'position' => 'Place',
@@ -1485,7 +1485,7 @@ return [
         'no_castle_owner' => 'The castle does not have a recorded owner yet.',
         'no_gens_members' => 'No Gens member matches the current search.',
         'events' => 'Events',
-        'hall_of_fame' => 'Hell of Fame',
+        'hall_of_fame' => 'Hall of Fame',
         'events_standings' => 'Event standings',
         'events_names' => [
             'bc' => 'Blood Castle',
