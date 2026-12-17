@@ -150,6 +150,8 @@
         </div>
     </section>
 
+    <x-hosting-banner :enabled="$websiteSettings->hostingBannerEnabled" class="shell" />
+
     <section class="shell aether-telemetry-wrap" aria-label="{{ __('ui.home.live_realm') }}">
         <dl class="aether-telemetry">
             <div>

@@ -1395,6 +1395,10 @@ return [
         'empty' => 'No published news',
         'empty_help' => 'The first server update is still being prepared.',
     ],
+    'hosting_banner' => [
+        'hosted_by' => 'This server is hosted by',
+        'new_window' => 'opens in a new window',
+    ],
     'guides' => [
         'title' => 'Game guides · MuOnline Web',
         'eyebrow' => 'Knowledge archive',
@@ -1794,6 +1798,9 @@ return [
         'website_accounts_help' => 'Applies to every server profile. Email verification affects new accounts only. Existing activation links remain valid. The Registration module must also be enabled for the selected server.',
         'website_registration_enabled' => 'Allow registration',
         'website_require_email_verification' => 'Require account email verification',
+        'website_home_page' => 'Home page',
+        'website_hosting_banner_enabled' => 'Show the “Hosted by MuHosting.net” banner',
+        'website_hosting_banner_help' => 'A small banner on the home page that links to the hosting company of the server.',
         'website_theme' => 'Public theme',
         'website_theme_help' => 'Themes are discovered automatically from resources/views/themes. Custom themes may override only the Blade files they need.',
         'website_seo' => 'Search metadata',

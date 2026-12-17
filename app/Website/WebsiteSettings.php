@@ -29,6 +29,7 @@ final readonly class WebsiteSettings
         public int $revision,
         public bool $registrationEnabled = true,
         public bool $requireEmailVerification = false,
+        public bool $hostingBannerEnabled = true,
     ) {}
 
     /**
@@ -78,6 +79,7 @@ final readonly class WebsiteSettings
             revision: $setting->revision,
             registrationEnabled: $setting->registration_enabled ?? true,
             requireEmailVerification: $setting->require_email_verification ?? false,
+            hostingBannerEnabled: $setting->hosting_banner_enabled ?? true,
         );
     }
 
@@ -175,6 +177,7 @@ final readonly class WebsiteSettings
             'theme_slug' => $this->themeSlug,
             'registration_enabled' => $this->registrationEnabled,
             'require_email_verification' => $this->requireEmailVerification,
+            'hosting_banner_enabled' => $this->hostingBannerEnabled,
         ];
     }
 

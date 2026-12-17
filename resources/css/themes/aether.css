@@ -459,6 +459,22 @@
     color: white;
 }
 
+/* Hosting credit, a thin console strip between the hero and the telemetry */
+.theme-aether .hosting-banner {
+    width: 100%;
+    justify-content: center;
+    border-width: 1px 0;
+    border-color: var(--aether-line);
+    border-radius: 0;
+    background: linear-gradient(90deg, transparent, rgb(244 184 96 / 0.08), transparent);
+    font-family: var(--font-hud);
+    letter-spacing: 0.04em;
+}
+
+.theme-aether .hosting-banner:hover {
+    border-color: var(--aether-line-strong);
+}
+
 .theme-aether .icon-button {
     border-color: var(--aether-line);
     border-radius: 0.25rem;
@@ -1296,6 +1312,17 @@
     position: relative;
     z-index: 5;
     margin-top: -5rem;
+}
+
+/* With the hosting credit above it, the credit takes the overlap instead. */
+.theme-aether .hosting-banner-wrap {
+    position: relative;
+    z-index: 5;
+    margin-top: -5rem;
+}
+
+.theme-aether .hosting-banner-wrap + .aether-telemetry-wrap {
+    margin-top: 1rem;
 }
 
 .theme-aether .aether-telemetry {

@@ -52,6 +52,20 @@
                     </section>
 
                     <section class="panel-card p-5 sm:p-7">
+                        <p class="kicker">{{ __('ui.admin.website_home_page') }}</p>
+                        <div class="mt-5 grid gap-5">
+                            <label class="flex items-start gap-3 text-sm text-white">
+                                <input type="hidden" name="hosting_banner_enabled" value="0">
+                                <input type="checkbox" name="hosting_banner_enabled" value="1" class="mt-1" @checked(old('hosting_banner_enabled', $settings->hostingBannerEnabled))>
+                                <span>
+                                    {{ __('ui.admin.website_hosting_banner_enabled') }}
+                                    <small class="mt-1 block text-steel">{{ __('ui.admin.website_hosting_banner_help') }}</small>
+                                </span>
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="panel-card p-5 sm:p-7">
                         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                             <div>
                                 <p class="kicker">{{ __('ui.admin.website_branding') }}</p>

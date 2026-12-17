@@ -308,6 +308,52 @@
         background: rgb(255 255 255 / 0.08);
     }
 
+    /* Home page credit of the hosting company, kept quieter than the main buttons. */
+    .hosting-banner {
+        display: flex;
+        width: fit-content;
+        max-width: 100%;
+        align-items: center;
+        gap: 0.85rem;
+        border: 1px solid rgb(242 184 91 / 0.22);
+        border-radius: 1rem;
+        background: linear-gradient(100deg, rgb(242 184 91 / 0.1), rgb(255 255 255 / 0.03) 70%);
+        padding: 0.6rem 1.1rem 0.6rem 0.8rem;
+        color: var(--color-silver);
+        font-size: 0.9rem;
+        line-height: 1.35;
+        transition: border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .hosting-banner:hover {
+        border-color: rgb(242 184 91 / 0.5);
+        background-color: rgb(242 184 91 / 0.06);
+    }
+
+    .hosting-banner:focus-visible {
+        outline: 2px solid var(--color-gold);
+        outline-offset: 3px;
+    }
+
+    .hosting-banner-logo {
+        width: auto;
+        height: 2.6rem;
+        flex: none;
+    }
+
+    .hosting-banner-text strong {
+        color: var(--color-gold);
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .hosting-banner-arrow {
+        width: 1.05rem;
+        height: 1.05rem;
+        flex: none;
+        color: var(--color-gold);
+    }
+
     .icon-button {
         display: grid;
         width: 2.65rem;

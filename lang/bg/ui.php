@@ -1395,6 +1395,10 @@ return [
         'empty' => 'Няма публикувани новини',
         'empty_help' => 'Първата вест от света все още се подготвя.',
     ],
+    'hosting_banner' => [
+        'hosted_by' => 'Този сървър се хоства от',
+        'new_window' => 'отваря се в нов прозорец',
+    ],
     'guides' => [
         'title' => 'Ръководства за сървъра · MuOnline Web',
         'eyebrow' => 'Архив на знанието',
@@ -1794,6 +1798,9 @@ return [
         'website_accounts_help' => 'Важи за всички сървърни профили. Имейл потвърждението засяга само нови акаунти. Съществуващите линкове за активация остават валидни. Модулът за регистрация също трябва да е включен за избрания сървър.',
         'website_registration_enabled' => 'Позволи регистрация',
         'website_require_email_verification' => 'Изисквай имейл потвърждение на акаунта',
+        'website_home_page' => 'Начална страница',
+        'website_hosting_banner_enabled' => 'Показвай банера „Този сървър се хоства от MuHosting.net“',
+        'website_hosting_banner_help' => 'Малък банер на началната страница с връзка към хостинга на сървъра.',
         'website_theme' => 'Публична тема',
         'website_theme_help' => 'Темите се откриват автоматично от resources/views/themes. Custom темите могат да override-ват само нужните Blade файлове.',
         'website_seo' => 'Search metadata',

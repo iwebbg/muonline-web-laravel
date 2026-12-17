@@ -38,6 +38,7 @@ final class UpdateWebsiteSettingRequest extends FormRequest
             'revision' => ['required', 'integer', 'min:0'],
             'registration_enabled' => ['sometimes', 'boolean'],
             'require_email_verification' => ['sometimes', 'boolean'],
+            'hosting_banner_enabled' => ['sometimes', 'boolean'],
             'brand_title' => ['nullable', 'string', 'max:80'],
             'brand_subtitle' => ['nullable', 'string', 'max:120'],
             'home_title_en' => ['nullable', 'string', 'max:160'],
@@ -81,6 +82,7 @@ final class UpdateWebsiteSettingRequest extends FormRequest
             revision: $this->integer('revision'),
             registrationEnabled: (bool) $this->validated('registration_enabled', $currentSettings->registrationEnabled),
             requireEmailVerification: (bool) $this->validated('require_email_verification', $currentSettings->requireEmailVerification),
+            hostingBannerEnabled: (bool) $this->validated('hosting_banner_enabled', $currentSettings->hostingBannerEnabled),
         );
     }
 
