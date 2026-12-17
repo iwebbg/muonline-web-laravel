@@ -812,7 +812,8 @@ $interwebSchedule = [
         [
             'key' => 'blood-castle',
             'name' => 'Blood Castle',
-            'location' => 'Devias',
+            'location' => 'Lorencia or Devias',
+            'location_bg' => 'Lorencia или Devias',
             'accent' => 'crimson',
             'enabled' => true,
             'duration_minutes' => 15,
