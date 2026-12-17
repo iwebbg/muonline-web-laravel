@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Content\EventGuideLinks;
 use App\Content\NewsPostStatus;
 use App\Content\NewsPostType;
 use App\EventSchedules\RealmEventSchedule;
@@ -36,6 +37,7 @@ class PreviewController extends Controller
         private readonly GameServerStatus $gameServerStatus,
         private readonly GameServerDirectory $gameServerDirectory,
         private readonly HallOfFameBoard $hallOfFameBoard,
+        private readonly EventGuideLinks $eventGuideLinks,
     ) {}
 
     /**
@@ -120,14 +122,20 @@ class PreviewController extends Controller
     public function events(): View
     {
         $eventData = $this->eventScheduleData();
+        $eventActivities = $this->eventProfileReader->activities(
+            new DateTimeImmutable($eventData['eventServerNow']),
+        );
+        $eventKeys = [
+            ...array_column($eventData['allEvents'], 'key'),
+            ...array_column($eventActivities, 'key'),
+        ];
 
         return view('events', [
             'events' => $eventData['allEvents'],
             'eventServerNow' => $eventData['eventServerNow'],
             'eventTimezone' => $eventData['eventTimezone'],
-            'eventActivities' => $this->eventProfileReader->activities(
-                new DateTimeImmutable($eventData['eventServerNow']),
-            ),
+            'eventActivities' => $eventActivities,
+            'eventGuideLinks' => $this->eventGuideLinks->forEvents($eventKeys),
         ]);
     }
 

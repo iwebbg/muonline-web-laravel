@@ -58,6 +58,7 @@ return [
         'donate_notice' => 'These links support the software project. They do not purchase game Credits, items or VIP.',
     ],
     'events' => [
+        'guide_link' => 'How to play',
         'title' => 'Events and activities',
         'heading' => 'Events and activities',
         'intro' => 'Explore the full event schedule, live countdowns and game activities for this server.',

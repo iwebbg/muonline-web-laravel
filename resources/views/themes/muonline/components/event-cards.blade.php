@@ -1,4 +1,4 @@
-@props(['events', 'showSchedule' => false])
+@props(['events', 'showSchedule' => false, 'guideLinks' => []])
 
 <div class="mt-8 grid gap-4 lg:grid-cols-3">
     @foreach ($events as $eventIndex => $event)
@@ -57,6 +57,11 @@
                     :style="`width: ${progressPercent(events[{{ $eventIndex }}])}%`"
                 ></div>
             </div>
+            @isset($guideLinks[$event['key']])
+                <a href="{{ $guideLinks[$event['key']] }}" class="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-gold hover:text-amber-200">
+                    {{ __('ui.events.guide_link') }} <span class="sr-only">{{ $event['name'] }}</span> <span aria-hidden="true">→</span>
+                </a>
+            @endisset
         </article>
     @endforeach
 </div>
