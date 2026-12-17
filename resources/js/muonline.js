@@ -2478,7 +2478,7 @@ export function rankingExplorer(initialPage, dataUrl) {
         /**
          * Selects one event of the event standings and resets its castle or square level.
          *
-         * @param {string} selectedEvent The lowercase event key such as bc, ds, sky, find or race.
+         * @param {string} selectedEvent The lowercase event key such as bc, sky or king.
          * @returns {Promise<void>}
          */
         async selectEvent(selectedEvent) {

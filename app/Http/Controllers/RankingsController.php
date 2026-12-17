@@ -351,9 +351,9 @@ final class RankingsController extends Controller
     }
 
     /**
-     * Lists the selectable events with their castle or square levels for the explorer filters.
+     * Lists the selectable events with their scoring rules and castle or square levels for the explorer filters.
      *
-     * @return list<array{value: string, label: string, levels: list<int>}>
+     * @return list<array{value: string, label: string, rules: string, levels: list<int>}>
      */
     private function eventOptions(): array
     {
@@ -363,6 +363,7 @@ final class RankingsController extends Controller
             $options[] = [
                 'value' => $event->key(),
                 'label' => __('ui.rankings.events_names.'.$event->key()),
+                'rules' => __('ui.rankings.events_rules.'.$event->key()),
                 'levels' => $event->levels(),
             ];
         }

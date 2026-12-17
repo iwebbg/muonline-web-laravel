@@ -70,7 +70,8 @@
                     @foreach ($eventRankingEvents as $eventOption)
                         <button
                             type="button"
-                            class="rounded-xl border px-4 py-2 text-xs font-bold transition"
+                            class="rounded-xl border px-3 py-2 text-xs font-bold transition sm:px-4"
+                            x-bind:aria-pressed="eventFilter === '{{ $eventOption['value'] }}'"
                             x-bind:class="eventFilter === '{{ $eventOption['value'] }}' ? 'border-gold/50 bg-gold/10 text-gold' : 'border-white/10 text-steel hover:border-white/25 hover:text-white'"
                             x-on:click="selectEvent('{{ $eventOption['value'] }}')"
                         >
@@ -79,6 +80,7 @@
                     @endforeach
                 </div>
                 @foreach ($eventRankingEvents as $eventOption)
+                    <p class="mt-3 text-sm text-silver" x-cloak x-show="eventFilter === '{{ $eventOption['value'] }}'">{{ $eventOption['rules'] }}</p>
                     @if ($eventOption['levels'] !== [])
                         <div class="mt-3 flex flex-wrap gap-2" role="group" aria-label="{{ __('ui.rankings.filter_by_level') }}" x-cloak x-show="eventFilter === '{{ $eventOption['value'] }}'">
                             <button
