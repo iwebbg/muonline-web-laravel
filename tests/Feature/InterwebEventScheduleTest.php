@@ -123,6 +123,7 @@ final class InterwebEventScheduleTest extends TestCase
         $this->withSession(['locale' => 'bg'])->get('/events')
             ->assertOk()
             ->assertSee('Целият сървър')
+            ->assertDontSee('Realm-wide')
             ->assertSee('Отваря веднъж на час');
     }
 

@@ -875,6 +875,32 @@ $interwebSchedule = [
             'source' => 'config/events/EventManager.json event 0 on Sunday and Monday',
         ],
     ],
+    'party-bonus' => [
+        [
+            'key' => 'party-bonus',
+            'name' => 'Party Bonus',
+            'location' => 'Realm-wide',
+            'location_bg' => 'Целият сървър',
+            'accent' => 'violet',
+            'enabled' => true,
+            'duration_minutes' => 30,
+            'times' => ['12:00'],
+            'source' => 'config/events/EventManager.json event 1 and MU_PARTY_BONUS_DURATION=30',
+        ],
+    ],
+    'lucky-jewels' => [
+        [
+            'key' => 'lucky-jewels',
+            'name' => 'Lucky Jewels',
+            'location' => 'Realm-wide',
+            'location_bg' => 'Целият сървър',
+            'accent' => 'amber',
+            'enabled' => true,
+            'duration_minutes' => 5,
+            'times' => ['15:00'],
+            'source' => 'config/events/EventManager.json event 3 and MU_LUCKY_JEWELS_DURATION=5',
+        ],
+    ],
     'lucky-mixes' => [
         [
             'key' => 'lucky-mixes',
