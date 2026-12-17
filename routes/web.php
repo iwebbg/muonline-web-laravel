@@ -261,11 +261,11 @@ Route::middleware(['auth', 'demo:account'])->group(function (): void {
         ->middleware('module.enabled:'.ServerModule::MysteryBoxes->value)
         ->name('shop.mystery-boxes.index');
     Route::get('/account/shop/item-generator', ItemGeneratorController::class)
-        ->middleware('module.enabled:'.ServerModule::WebShop->value)
+        ->middleware('module.enabled:'.ServerModule::ItemGenerator->value)
         ->name('account.item-generator.index');
     Route::post('/account/shop/item-generator', GeneratedItemPurchaseController::class)
         ->middleware([
-            'module.enabled:'.ServerModule::WebShop->value,
+            'module.enabled:'.ServerModule::ItemGenerator->value,
             'module.enabled:'.ServerModule::Rewards->value,
             'throttle:shop-purchase',
         ])

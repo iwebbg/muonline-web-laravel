@@ -136,6 +136,7 @@ final class MuDevsSeason21Profile implements GameDatabaseProfile, GameDatabaseSc
                 ServerModule::Market,
                 ServerModule::Auction,
                 ServerModule::WebShop,
+                ServerModule::ItemGenerator,
                 ServerModule::MysteryBoxes,
                 ServerModule::Rewards,
             ],
