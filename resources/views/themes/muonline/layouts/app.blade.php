@@ -62,7 +62,13 @@
                     @endif
                 </a>
 
-                <nav class="hidden items-center gap-1 lg:flex" aria-label="{{ __('ui.navigation.primary') }}">
+                <nav
+                    @class([
+                        'hidden items-center xl:flex 2xl:gap-1',
+                        'compact-navigation' => $websiteSettings->webClientUrl !== null,
+                    ])
+                    aria-label="{{ __('ui.navigation.primary') }}"
+                >
                     <a href="{{ route('home') }}" class="nav-link {{ request()->routeIs('home') ? 'nav-link-active' : '' }}">{{ __('ui.navigation.realm') }}</a>
                     <a href="{{ route('rankings') }}" class="nav-link">{{ __('ui.navigation.rankings') }}</a>
                     <a href="{{ route('news.index') }}" class="nav-link {{ request()->routeIs('news.*') ? 'nav-link-active' : '' }}">{{ __('ui.navigation.news') }}</a>
@@ -75,8 +81,9 @@
                     <a href="{{ route('account.dashboard') }}" class="nav-link {{ request()->routeIs('account.*', 'shop.*') ? 'nav-link-active' : '' }}">{{ __('ui.navigation.account') }}</a>
                 </nav>
 
-                <div class="hidden items-center gap-3 sm:flex">
+                <div class="hidden min-w-0 items-center gap-3 sm:flex">
                     <x-language-selector />
+                    <x-play-online-button :url="$websiteSettings->webClientUrl" class="button-play-header" />
                     @if (auth('admin')->check())
                         <a href="{{ route('admin.dashboard') }}" class="button button-ghost max-w-40 truncate">
                             {{ auth('admin')->user()->name }}
@@ -95,7 +102,13 @@
                         </form>
                     @else
                         @if ($moduleManager->enabled(\App\Modules\ServerModule::Registration))
-                            <a href="{{ route('register') }}" class="button button-ghost">{{ __('ui.navigation.register') }}</a>
+                            <a
+                                href="{{ route('register') }}"
+                                @class([
+                                    'button button-ghost',
+                                    'max-lg:hidden xl:max-2xl:hidden' => $websiteSettings->webClientUrl !== null,
+                                ])
+                            >{{ __('ui.navigation.register') }}</a>
                         @endif
                         <a href="{{ route('login') }}" class="button button-primary">{{ __('ui.navigation.enter_account') }}</a>
                     @endif
@@ -103,7 +116,7 @@
 
                 <button
                     type="button"
-                    class="icon-button lg:hidden"
+                    class="icon-button shrink-0 xl:hidden"
                     aria-label="{{ __('ui.navigation.toggle') }}"
                     :aria-expanded="mobileMenuOpen"
                     @click="toggleMobileMenu"
@@ -116,13 +129,14 @@
             </div>
 
             <nav
-                class="shell border-t border-white/8 py-4 lg:hidden"
+                class="shell border-t border-white/8 py-4 xl:hidden"
                 aria-label="{{ __('ui.navigation.mobile') }}"
                 x-show="mobileMenuOpen"
                 x-transition.opacity
                 x-cloak
             >
                 <div class="grid gap-1">
+                    <x-play-online-button :url="$websiteSettings->webClientUrl" class="mb-2" />
                     <a href="{{ route('home') }}" class="mobile-nav-link" @click="closeMobileMenu">{{ __('ui.navigation.realm') }}</a>
                     <a href="{{ route('rankings') }}" class="mobile-nav-link" @click="closeMobileMenu">{{ __('ui.navigation.rankings') }}</a>
                     <a href="{{ route('news.index') }}" class="mobile-nav-link" @click="closeMobileMenu">{{ __('ui.navigation.news') }}</a>

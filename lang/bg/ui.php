@@ -197,6 +197,7 @@ return [
         'view_website' => 'Към сайта',
         'register' => 'Регистрация',
         'enter_account' => 'Влез в акаунта',
+        'play_online' => 'Играй онлайн',
         'logout' => 'Изход',
     ],
     'market' => [
@@ -1801,6 +1802,8 @@ return [
         'website_home_page' => 'Начална страница',
         'website_hosting_banner_enabled' => 'Показвай банера „Този сървър се хоства от MuHosting.net“',
         'website_hosting_banner_help' => 'Малък банер на началната страница с връзка към хостинга на сървъра.',
+        'website_web_client_url' => 'Адрес на играта в браузъра (бутон „Играй онлайн“)',
+        'website_web_client_url_help' => 'Трябва да започва с https://. Остави празно, за да няма бутон никъде.',
         'website_theme' => 'Публична тема',
         'website_theme_help' => 'Темите се откриват автоматично от resources/views/themes. Custom темите могат да override-ват само нужните Blade файлове.',
         'website_seo' => 'Search metadata',

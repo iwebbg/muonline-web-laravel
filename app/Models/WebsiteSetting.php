@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Model;
     'registration_enabled',
     'require_email_verification',
     'hosting_banner_enabled',
+    'web_client_url',
     'revision',
     'updated_by_administrator_id',
 ])]

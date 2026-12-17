@@ -178,8 +178,33 @@
     }
 
     .theme-aether .aether-burger,
-    .theme-aether .aether-drawer {
+    .theme-aether .aether-drawer,
+    .theme-aether .aether-header-play-compact {
         display: none !important;
+    }
+}
+
+/* Below the desktop menu the play button stays in the bar, next to the menu button. */
+.theme-aether .aether-header-play-compact {
+    margin-left: auto;
+}
+
+@media (max-width: 39.99rem) {
+    .theme-aether .aether-header-play-compact {
+        display: none;
+    }
+}
+
+/* Two long buttons fit only on wide screens; below that the start button stays in the hero and the menu. */
+@media (max-width: 103.99rem) {
+    .theme-aether .aether-header-start {
+        display: none;
+    }
+}
+
+@media (min-width: 104rem) {
+    .theme-aether .aether-header-with-play .aether-header-bar {
+        width: min(100% - 2.5rem, 102rem);
     }
 }
 
@@ -192,6 +217,19 @@
     letter-spacing: 0.06em;
     text-transform: uppercase;
     transition: color 160ms ease;
+}
+
+/* The menu tightens on smaller laptops and wherever the play button needs the room. */
+.theme-aether .aether-header-with-play .aether-nav-link {
+    padding-inline: 0.5rem;
+    font-size: 0.78rem;
+}
+
+@media (max-width: 89.99rem) {
+    .theme-aether .aether-nav-link {
+        padding-inline: 0.5rem;
+        font-size: 0.78rem;
+    }
 }
 
 .theme-aether .aether-nav-link::after {
@@ -457,6 +495,23 @@
     border-color: var(--aether-line-strong);
     background: rgb(244 184 96 / 0.09);
     color: white;
+}
+
+.theme-aether .button-play {
+    border-color: var(--aether-line-strong);
+    background: rgb(7 10 18 / 0.72);
+    color: var(--aether-accent);
+}
+
+.theme-aether .button-play:hover {
+    border-color: var(--aether-accent);
+    background: rgb(244 184 96 / 0.16);
+    color: white;
+}
+
+/* The chamfer would cut an outer outline away. */
+.theme-aether .button-play:focus-visible {
+    outline-offset: -5px;
 }
 
 /* Hosting credit, a thin console strip between the hero and the telemetry */

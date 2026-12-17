@@ -1,0 +1,28 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Adds the optional address where players open the game in the browser.
+     */
+    public function up(): void
+    {
+        Schema::table('website_settings', function (Blueprint $table): void {
+            $table->string('web_client_url', 255)->nullable();
+        });
+    }
+
+    /**
+     * Removes the web client address from website settings.
+     */
+    public function down(): void
+    {
+        Schema::table('website_settings', function (Blueprint $table): void {
+            $table->dropColumn('web_client_url');
+        });
+    }
+};

@@ -28,6 +28,7 @@ final class WebsiteSettingRevisionPresenter
         'registration_enabled' => 'website_registration_enabled',
         'require_email_verification' => 'website_require_email_verification',
         'hosting_banner_enabled' => 'website_hosting_banner_enabled',
+        'web_client_url' => 'website_web_client_url',
     ];
 
     /** @var list<string> */

@@ -23,6 +23,7 @@
 
             <div class="mt-9 flex flex-wrap gap-3">
                 <a href="{{ route('account.dashboard') }}" class="button button-primary button-large">{{ __('ui.home.start') }}</a>
+                <x-play-online-button :url="$websiteSettings->webClientUrl" class="button-large" />
                 <a href="{{ route('rankings') }}" class="button button-ghost button-large">{{ __('ui.home.explore_rankings') }}</a>
             </div>
 

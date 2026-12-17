@@ -197,6 +197,7 @@ return [
         'view_website' => 'View website',
         'register' => 'Register',
         'enter_account' => 'Enter account',
+        'play_online' => 'Play online',
         'logout' => 'Log out',
     ],
     'market' => [
@@ -1801,6 +1802,8 @@ return [
         'website_home_page' => 'Home page',
         'website_hosting_banner_enabled' => 'Show the “Hosted by MuHosting.net” banner',
         'website_hosting_banner_help' => 'A small banner on the home page that links to the hosting company of the server.',
+        'website_web_client_url' => 'Address of the game in the browser (“Play online” button)',
+        'website_web_client_url_help' => 'Must start with https://. Leave it empty to hide the button everywhere.',
         'website_theme' => 'Public theme',
         'website_theme_help' => 'Themes are discovered automatically from resources/views/themes. Custom themes may override only the Blade files they need.',
         'website_seo' => 'Search metadata',

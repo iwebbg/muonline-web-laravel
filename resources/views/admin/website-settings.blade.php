@@ -62,6 +62,11 @@
                                     <small class="mt-1 block text-steel">{{ __('ui.admin.website_hosting_banner_help') }}</small>
                                 </span>
                             </label>
+                            <label class="field-group">
+                                <span>{{ __('ui.admin.website_web_client_url') }}</span>
+                                <input type="url" name="web_client_url" value="{{ old('web_client_url', $settings->webClientUrl) }}" maxlength="255" pattern="https://.+" placeholder="https://play.example.com">
+                                <small>{{ __('ui.admin.website_web_client_url_help') }}</small>
+                            </label>
                         </div>
                     </section>
 

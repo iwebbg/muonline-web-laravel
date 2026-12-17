@@ -30,6 +30,7 @@ final readonly class WebsiteSettings
         public bool $registrationEnabled = true,
         public bool $requireEmailVerification = false,
         public bool $hostingBannerEnabled = true,
+        public ?string $webClientUrl = null,
     ) {}
 
     /**
@@ -80,6 +81,7 @@ final readonly class WebsiteSettings
             registrationEnabled: $setting->registration_enabled ?? true,
             requireEmailVerification: $setting->require_email_verification ?? false,
             hostingBannerEnabled: $setting->hosting_banner_enabled ?? true,
+            webClientUrl: self::nullable($setting->web_client_url),
         );
     }
 
@@ -178,6 +180,7 @@ final readonly class WebsiteSettings
             'registration_enabled' => $this->registrationEnabled,
             'require_email_verification' => $this->requireEmailVerification,
             'hosting_banner_enabled' => $this->hostingBannerEnabled,
+            'web_client_url' => $this->webClientUrl,
         ];
     }
 

@@ -114,7 +114,7 @@
         @endphp
 
         <header
-            class="aether-header"
+            @class(['aether-header', 'aether-header-with-play' => $websiteSettings->webClientUrl !== null])
             x-data="{ scrolled: false }"
             x-on:scroll.window.passive="scrolled = window.scrollY > 24"
             x-bind:class="{ 'aether-header-solid': scrolled || mobileMenuOpen }"
@@ -147,6 +147,7 @@
 
                 <div class="aether-header-actions">
                     <x-language-selector />
+                    <x-play-online-button :url="$websiteSettings->webClientUrl" />
                     @if (auth('admin')->check())
                         <a href="{{ route('admin.dashboard') }}" class="aether-header-link">{{ auth('admin')->user()->name }}</a>
                         <form method="POST" action="{{ route('admin.logout') }}">
@@ -161,9 +162,17 @@
                         </form>
                     @else
                         <a href="{{ route('login') }}" class="aether-header-link">{{ __('ui.navigation.enter_account') }}</a>
-                        <a href="{{ $playRoute }}" class="button button-primary">{{ __('ui.home.start') }}</a>
+                        <a
+                            href="{{ $playRoute }}"
+                            @class([
+                                'button button-primary',
+                                'aether-header-start' => $websiteSettings->webClientUrl !== null,
+                            ])
+                        >{{ __('ui.home.start') }}</a>
                     @endif
                 </div>
+
+                <x-play-online-button :url="$websiteSettings->webClientUrl" class="aether-header-play-compact" />
 
                 <button
                     type="button"
@@ -203,6 +212,7 @@
                     @endforeach
 
                     <div class="mt-3 grid gap-2 border-t border-white/10 pt-4">
+                        <x-play-online-button :url="$websiteSettings->webClientUrl" />
                         @if (auth('admin')->check())
                             <a href="{{ route('admin.dashboard') }}" class="button button-ghost">{{ auth('admin')->user()->name }}</a>
                             <form method="POST" action="{{ route('admin.logout') }}">
