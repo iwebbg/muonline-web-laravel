@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\StoreGameServerRequest;
 use App\Http\Requests\Admin\UpdateGameServerRequest;
 use App\Models\Administrator;
 use App\Models\GameServer;
+use App\Servers\CurrentGameServer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,8 +21,11 @@ final class GameServerController extends Controller
 {
     /**
      * Displays every server destination in public display order.
+     *
+     * Without a saved current server the public site describes itself from the
+     * game profile, so the same automatic entry is offered here for editing.
      */
-    public function index(): View
+    public function index(CurrentGameServer $currentGameServer): View
     {
         $servers = GameServer::query()
             ->orderByDesc('is_current')
@@ -34,7 +38,12 @@ final class GameServerController extends Controller
             $serializedServers[] = $this->serializeForManager($server);
         }
 
+        $automaticServer = $servers->contains('is_current', true)
+            ? null
+            : $this->serializeAutomaticServer($currentGameServer);
+
         return view('admin.game-servers', [
+            'automaticServer' => $automaticServer,
             'servers' => $serializedServers,
         ]);
     }
@@ -136,6 +145,20 @@ final class GameServerController extends Controller
             'sort_order' => $server->sort_order,
             'update_url' => route('admin.game-servers.update', $server),
             'delete_url' => route('admin.game-servers.destroy', $server),
+        ];
+    }
+
+    /**
+     * Produces the unsaved current server that the public site shows by default.
+     *
+     * @return array<string, mixed>
+     */
+    private function serializeAutomaticServer(CurrentGameServer $currentGameServer): array
+    {
+        return [
+            ...$currentGameServer->profileDefaults(),
+            'is_current' => true,
+            'website_url' => '',
         ];
     }
 

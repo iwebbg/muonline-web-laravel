@@ -4,6 +4,7 @@
 ])
 
 @inject('moduleManager', 'App\Modules\ModuleManager')
+@inject('shopNavigation', 'App\Shop\ShopNavigation')
 @inject('versionProfile', 'App\Game\Versions\Contracts\GameVersionProfile')
 
 @php
@@ -14,15 +15,7 @@
         || (request()->routeIs('account.dashboard') && $activeTab === 'vaults');
     $vipActive = request()->routeIs('account.dashboard') && request()->query('panel') === 'vip';
     $webShopActive = request()->routeIs('shop.*', 'account.item-generator.*', 'account.rewards.*');
-    $webShopRoute = null;
-
-    if ($moduleManager->enabled(\App\Modules\ServerModule::WebShop)) {
-        $webShopRoute = route('shop.items.index');
-    } elseif ($moduleManager->enabled(\App\Modules\ServerModule::MysteryBoxes)) {
-        $webShopRoute = route('shop.mystery-boxes.index');
-    } elseif ($moduleManager->enabled(\App\Modules\ServerModule::Rewards)) {
-        $webShopRoute = route('account.rewards.index');
-    }
+    $webShopRoute = $shopNavigation->entryUrl();
 @endphp
 
 <nav
@@ -110,7 +103,7 @@
                 <span class="aether-tab-icon" aria-hidden="true">◇</span>
                 <span>
                     <strong class="block text-sm">{{ __('ui.account.navigation.web_shop') }}</strong>
-                    <span class="aether-tab-help">{{ __('ui.account.navigation.web_shop_help') }}</span>
+                    <span class="aether-tab-help">{{ $shopNavigation->summary() }}</span>
                 </span>
             </a>
         @endif

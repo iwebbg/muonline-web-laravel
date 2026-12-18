@@ -18,11 +18,11 @@
             </div>
         </div>
         @if ($events !== [])
-            <x-event-cards :events="$events" :show-schedule="true" />
+            <x-event-cards :events="$events" :show-schedule="true" :guide-links="$eventGuideLinks" />
         @else
             <p class="panel-card mt-8 p-6 text-silver">{{ __('ui.events.empty') }}</p>
         @endif
     </section>
 
-    <x-event-activities :activities="$eventActivities" />
+    <x-event-activities :activities="$eventActivities" :guide-links="$eventGuideLinks" />
 @endsection

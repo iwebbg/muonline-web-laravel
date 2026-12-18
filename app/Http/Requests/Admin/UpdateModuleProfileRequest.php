@@ -78,10 +78,17 @@ final class UpdateModuleProfileRequest extends FormRequest
                     $this->input('modules.'.ServerModule::WebShop->value, false),
                     FILTER_VALIDATE_BOOL,
                 );
+                $itemGeneratorEnabled = filter_var(
+                    $this->input('modules.'.ServerModule::ItemGenerator->value, false),
+                    FILTER_VALIDATE_BOOL,
+                );
                 $mysteryBoxesEnabled = filter_var(
                     $this->input('modules.'.ServerModule::MysteryBoxes->value, false),
                     FILTER_VALIDATE_BOOL,
                 );
+                $anyShopModuleEnabled = $webShopEnabled
+                    || $itemGeneratorEnabled
+                    || $mysteryBoxesEnabled;
 
                 if ($marketEnabled && ! $webStorageEnabled) {
                     $validator->errors()->add(
@@ -101,14 +108,14 @@ final class UpdateModuleProfileRequest extends FormRequest
                     $validator->errors()->add('modules.'.ServerModule::Credits->value, __('ui.native_services.errors.module_disabled'));
                 }
 
-                if (($webShopEnabled || $mysteryBoxesEnabled) && ! $creditsEnabled) {
+                if ($anyShopModuleEnabled && ! $creditsEnabled) {
                     $validator->errors()->add(
                         'modules.'.ServerModule::Credits->value,
                         __('ui.admin.modules_shop_requires_credits'),
                     );
                 }
 
-                if (($webShopEnabled || $mysteryBoxesEnabled) && ! $rewardsEnabled) {
+                if ($anyShopModuleEnabled && ! $rewardsEnabled) {
                     $validator->errors()->add(
                         'modules.'.ServerModule::Rewards->value,
                         __('ui.admin.modules_shop_requires_rewards'),

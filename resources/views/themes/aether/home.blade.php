@@ -34,8 +34,11 @@
                 {{ __('ui.home.intro') }}
             </p>
 
+            <x-launch-countdown :launch-at="$websiteSettings->launchAt" class="mt-8" />
+
             <div class="mt-10 flex flex-wrap gap-3">
                 <a href="{{ route('account.dashboard') }}" class="button button-primary button-large">{{ __('ui.home.start') }}</a>
+                <x-play-online-button :url="$websiteSettings->webClientUrl" class="button-large" />
                 <a href="{{ route('rankings') }}" class="button button-ghost button-large">{{ __('ui.home.explore_rankings') }}</a>
             </div>
         </div>
@@ -149,6 +152,8 @@
         </div>
         </div>
     </section>
+
+    <x-hosting-banner :enabled="$websiteSettings->hostingBannerEnabled" class="shell" />
 
     <section class="shell aether-telemetry-wrap" aria-label="{{ __('ui.home.live_realm') }}">
         <dl class="aether-telemetry">

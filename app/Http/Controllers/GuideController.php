@@ -23,6 +23,7 @@ final class GuideController extends Controller
             ->whereNotNull('published_at')
             ->where('published_at', '<=', now())
             ->latest('published_at')
+            ->latest('id')
             ->paginate(12);
 
         return view('guides.index', [

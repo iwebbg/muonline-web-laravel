@@ -11,6 +11,8 @@ use App\Game\Versions\Interweb97d99i\Interweb97d99iProfile;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\Lang;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -97,6 +99,60 @@ final class EventRankingTest extends TestCase
     }
 
     /**
+     * Confirms every newer server event is read by its own code and exposed on the public board.
+     */
+    #[DataProvider('newServerEvents')]
+    public function test_reads_each_new_server_event(string $serverCode, EventRankingEvent $event): void
+    {
+        $this->app->singleton(GameVersionProfile::class, Interweb97d99iProfile::class);
+        $this->app->bind(EventRankingRepository::class, Interweb97d99iEventRankingRepository::class);
+        $this->gameConnection()->table('EventRanking')->insert([
+            ['CharacterName' => 'Bravo', 'AccountID' => 'acc2', 'Event' => $serverCode, 'Level' => 0, 'Points' => 42, 'Wins' => 1, 'Plays' => 3],
+        ]);
+
+        $this->assertSame($event, EventRankingEvent::from($serverCode));
+        $this->assertSame([], $event->levels());
+
+        $this->getJson(route('rankings.data', ['board' => 'events', 'event' => $event->key()]))
+            ->assertOk()
+            ->assertJsonPath('event', $event->key())
+            ->assertJsonPath('meta.total', 1)
+            ->assertJsonPath('items.0.name', 'Bravo')
+            ->assertJsonPath('items.0.points', 42);
+    }
+
+    /**
+     * Lists the codes the server writes with level 0 for its newer events.
+     *
+     * @return array<string, array{string, EventRankingEvent}>
+     */
+    public static function newServerEvents(): array
+    {
+        return [
+            'World Boss' => ['BOSS', EventRankingEvent::WorldBoss],
+            'Quiz' => ['QUIZ', EventRankingEvent::Quiz],
+            'Last Survivor' => ['SURV', EventRankingEvent::LastSurvivor],
+            'Bounty' => ['BNTY', EventRankingEvent::Bounty],
+            'Infection' => ['INFC', EventRankingEvent::Infection],
+            'Town Defence' => ['TOWN', EventRankingEvent::TownDefence],
+            'King of the Hill' => ['KING', EventRankingEvent::KingOfTheHill],
+        ];
+    }
+
+    /**
+     * Confirms no event falls back to a raw translation key in either language.
+     */
+    public function test_every_event_has_a_name_and_scoring_rules_in_both_languages(): void
+    {
+        foreach (['en', 'bg'] as $locale) {
+            foreach (EventRankingEvent::cases() as $event) {
+                $this->assertTrue(Lang::hasForLocale('ui.rankings.events_names.'.$event->key(), $locale));
+                $this->assertTrue(Lang::hasForLocale('ui.rankings.events_rules.'.$event->key(), $locale));
+            }
+        }
+    }
+
+    /**
      * Confirms the Interweb profile exposes the Events board with its event and level state.
      */
     public function test_public_events_board_returns_standings_for_interweb(): void
@@ -127,7 +183,10 @@ final class EventRankingTest extends TestCase
             ->assertOk()
             ->assertSee('Blood Castle')
             ->assertSee('Castle 6')
-            ->assertSee('Race Event');
+            ->assertSee('Race Event')
+            ->assertSee('World Boss')
+            ->assertSee('King of the Hill')
+            ->assertSee('Points: seconds on the hill.');
     }
 
     /**

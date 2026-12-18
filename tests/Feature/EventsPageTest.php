@@ -82,6 +82,7 @@ final class EventsPageTest extends TestCase
     {
         return [
             '97d+99i' => ['darksteam_97d99i'],
+            'Interweb 97d+99i' => ['interweb_97d99i'],
             '1.0M' => ['darksteam_1_0m'],
             'Season 6' => ['muemu_season_6'],
             'Season 21' => ['mudevs_season_21'],

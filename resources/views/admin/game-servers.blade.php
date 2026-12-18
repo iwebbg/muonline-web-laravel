@@ -26,7 +26,24 @@
                     <div class="rounded-2xl border border-red-300/25 bg-red-300/8 p-4 text-sm text-red-100" role="alert">{{ $errors->first() }}</div>
                 @endif
 
-                @forelse ($servers as $server)
+                @if ($automaticServer !== null)
+                    <article class="panel-card border-gold/30 bg-gold/[0.025] p-5 sm:p-6">
+                        <div class="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-widest text-gold">{{ __('ui.admin.server_current') }}</span>
+                                    <span class="rounded-full border border-white/10 px-2.5 py-1 text-[0.65rem] font-bold uppercase tracking-widest text-steel">{{ __('ui.admin.server_automatic') }}</span>
+                                </div>
+                                <h2 class="mt-3 truncate text-xl font-semibold text-white">{{ $automaticServer['name'] }}</h2>
+                                <p class="mt-1 text-sm text-steel">{{ $automaticServer['version'] }} · {{ $automaticServer['experience'] }} · {{ $automaticServer['drop'] }}</p>
+                                <p class="mt-2 max-w-2xl text-xs text-steel">{{ __('ui.admin.server_automatic_help') }}</p>
+                            </div>
+                            <button type="button" class="button button-ghost shrink-0" x-on:click="openAutomatic(@js($automaticServer))">{{ __('ui.admin.news_edit') }}</button>
+                        </div>
+                    </article>
+                @endif
+
+                @foreach ($servers as $server)
                     <article @class([
                         'panel-card p-5 sm:p-6',
                         'border-gold/30 bg-gold/[0.025]' => $server['is_current'],
@@ -56,12 +73,7 @@
                             </div>
                         </div>
                     </article>
-                @empty
-                    <article class="panel-card py-14 text-center">
-                        <p class="kicker">{{ __('ui.admin.server_empty') }}</p>
-                        <p class="mx-auto mt-3 max-w-xl text-silver">{{ __('ui.admin.server_empty_help') }}</p>
-                    </article>
-                @endforelse
+                @endforeach
             </main>
         </div>
 

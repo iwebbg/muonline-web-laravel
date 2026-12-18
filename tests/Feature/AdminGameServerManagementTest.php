@@ -37,6 +37,55 @@ final class AdminGameServerManagementTest extends TestCase
     }
 
     /**
+     * Confirms the server shown publicly before setup is also visible and editable.
+     */
+    public function test_unsaved_current_server_is_listed_until_it_is_saved(): void
+    {
+        config()->set('game.profile.name', 'Configured server');
+        $administrator = Administrator::factory()->create();
+        $csrfToken = 'server-automatic-token';
+
+        $this->actingAs($administrator, 'admin')
+            ->get(route('admin.game-servers.index'))
+            ->assertOk()
+            ->assertSee('Configured server')
+            ->assertSee(__('ui.admin.server_automatic_help'))
+            ->assertSee('openAutomatic(', false);
+        $this->assertDatabaseCount('game_servers', 0);
+
+        $this->withSession(['_token' => $csrfToken])
+            ->post(route('admin.game-servers.store'), $this->serverPayload([
+                '_token' => $csrfToken,
+                'slug' => 'current-server',
+                'name' => 'My own server',
+                'is_current' => '1',
+                'website_url' => '',
+            ]))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->get(route('admin.game-servers.index'))
+            ->assertOk()
+            ->assertSee('My own server')
+            ->assertDontSee('openAutomatic(', false);
+    }
+
+    /**
+     * Confirms an external-only directory still offers the missing current server.
+     */
+    public function test_external_servers_do_not_hide_the_unsaved_current_server(): void
+    {
+        $administrator = Administrator::factory()->create();
+        $external = GameServer::factory()->create();
+
+        $this->actingAs($administrator, 'admin')
+            ->get(route('admin.game-servers.index'))
+            ->assertOk()
+            ->assertSee($external->name)
+            ->assertSee('openAutomatic(', false);
+    }
+
+    /**
      * Confirms selecting a new current destination atomically clears the old flag.
      */
     public function test_administrator_creates_new_current_server_with_single_current_flag(): void

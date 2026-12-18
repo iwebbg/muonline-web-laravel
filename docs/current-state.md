@@ -253,7 +253,7 @@ navigation and configuration pattern.
 
 Current switches cover registration, password recovery, account security,
 Credits, vote rewards, VIP, Web Storage, Jewel Bank, Zen Bank, Market, Auction,
-Web Shop, Mystery Boxes and Rewards.
+Items Shop, Item Generator, Mystery Boxes and Rewards.
 
 ### Exact-item custody
 

@@ -84,10 +84,7 @@ return [
         env('GAME_EVENT_TIMEZONE', 'Europe/Sofia'),
     ),
 
-    'event_profile' => env(
-        'GAME_EVENT_PROFILE',
-        $serverProfileKey === 'interweb_97d99i' ? 'darksteam_97d99i' : $serverProfileKey,
-    ),
+    'event_profile' => env('GAME_EVENT_PROFILE', $serverProfileKey),
 
     'event_home_limit' => (int) env('GAME_EVENT_HOME_LIMIT', 3),
 

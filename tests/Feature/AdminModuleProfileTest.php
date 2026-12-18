@@ -193,6 +193,42 @@ final class AdminModuleProfileTest extends TestCase
     }
 
     /**
+     * Confirms the Item Generator alone still requires the wallet and the rewards inventory.
+     */
+    public function test_item_generator_requires_credits_and_rewards(): void
+    {
+        $this->actingAs(Administrator::factory()->create(), 'admin')
+            ->put(route('admin.modules.update'), [
+                'revision' => 0,
+                'modules' => [ServerModule::ItemGenerator->value => true],
+            ])
+            ->assertSessionHasErrors(['modules.credits', 'modules.rewards']);
+
+        $this->assertSame(0, ModuleProfile::query()->count());
+    }
+
+    /**
+     * Confirms the administrator can leave only the mystery boxes of the shop enabled.
+     */
+    public function test_administrator_can_enable_only_mystery_boxes(): void
+    {
+        $modules = $this->modulePayload();
+        unset($modules[ServerModule::WebShop->value], $modules[ServerModule::ItemGenerator->value]);
+
+        $this->actingAs(Administrator::factory()->create(), 'admin')
+            ->put(route('admin.modules.update'), [
+                'revision' => 0,
+                'modules' => $modules,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $savedModules = ModuleProfile::query()->sole()->modules;
+        $this->assertFalse($savedModules[ServerModule::WebShop->value]);
+        $this->assertFalse($savedModules[ServerModule::ItemGenerator->value]);
+        $this->assertTrue($savedModules[ServerModule::MysteryBoxes->value]);
+    }
+
+    /**
      * Builds a complete enabled module payload for administrator requests.
      *
      * @return array<string, bool>

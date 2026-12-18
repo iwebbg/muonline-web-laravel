@@ -15,6 +15,7 @@ return [
         'market' => true,
         'auction' => true,
         'web_shop' => true,
+        'item_generator' => true,
         'mystery_boxes' => true,
         'rewards' => true,
     ],

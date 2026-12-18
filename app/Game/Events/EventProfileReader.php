@@ -37,6 +37,7 @@ final readonly class EventProfileReader
             $key = (string) ($entry['key'] ?? '');
 
             if ($key !== '') {
+                $entry['location'] = $this->localizedLocation($entry);
                 $entries[$key] = [
                     'configuration' => $entry,
                     'sort_order' => $position,
@@ -75,6 +76,7 @@ final readonly class EventProfileReader
         $activities = [];
 
         foreach ((array) config("game_events.profiles.{$profileKey}.activities", []) as $configuration) {
+            $configuration['location'] = $this->localizedLocation($configuration);
             $activities[] = EventActivity::fromConfiguration($configuration, $now, app()->getLocale());
         }
 
@@ -87,6 +89,18 @@ final readonly class EventProfileReader
     public function homeLimit(): int
     {
         return max(1, min((int) config('game.event_home_limit'), 12));
+    }
+
+    /**
+     * Returns the location for the active locale; map names without a translation stay as the game shows them.
+     *
+     * @param  array<string, mixed>  $configuration
+     */
+    private function localizedLocation(array $configuration): string
+    {
+        $localizedKey = 'location_'.app()->getLocale();
+
+        return (string) ($configuration[$localizedKey] ?? $configuration['location'] ?? '');
     }
 
     /**

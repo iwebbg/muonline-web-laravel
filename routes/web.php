@@ -61,6 +61,7 @@ use App\Http\Controllers\Admin\HallOfFameController;
 use App\Http\Controllers\Admin\ItemGrantAccountController;
 use App\Http\Controllers\Admin\ItemGrantController;
 use App\Http\Controllers\Admin\MarketController as AdminMarketController;
+use App\Http\Controllers\Admin\MarketingCampaignController;
 use App\Http\Controllers\Admin\ModerationController;
 use App\Http\Controllers\Admin\ModuleProfileController;
 use App\Http\Controllers\Admin\MuDevsSeason21WarehouseController;
@@ -86,6 +87,7 @@ use App\Http\Controllers\GuideController;
 use App\Http\Controllers\GuildProfileController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MarketController;
+use App\Http\Controllers\MarketingUnsubscribeController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PaymentWebhookController;
@@ -123,6 +125,14 @@ Route::get('/server/status', ServerStatusController::class)
     ])
     ->middleware('throttle:server-status')
     ->name('server.status');
+
+Route::get('/marketing/unsubscribe/{marketingCampaignRecipient}', [MarketingUnsubscribeController::class, 'show'])
+    ->middleware('signed')
+    ->name('marketing.unsubscribe');
+Route::post('/marketing/unsubscribe/{marketingCampaignRecipient}', [MarketingUnsubscribeController::class, 'store'])
+    ->withoutMiddleware(PreventRequestForgery::class)
+    ->middleware(['signed', 'throttle:20,1'])
+    ->name('marketing.unsubscribe.store');
 
 Route::post('/payments/webhooks/{provider}', PaymentWebhookController::class)
     ->withoutMiddleware(PreventRequestForgery::class)
@@ -261,11 +271,11 @@ Route::middleware(['auth', 'demo:account'])->group(function (): void {
         ->middleware('module.enabled:'.ServerModule::MysteryBoxes->value)
         ->name('shop.mystery-boxes.index');
     Route::get('/account/shop/item-generator', ItemGeneratorController::class)
-        ->middleware('module.enabled:'.ServerModule::WebShop->value)
+        ->middleware('module.enabled:'.ServerModule::ItemGenerator->value)
         ->name('account.item-generator.index');
     Route::post('/account/shop/item-generator', GeneratedItemPurchaseController::class)
         ->middleware([
-            'module.enabled:'.ServerModule::WebShop->value,
+            'module.enabled:'.ServerModule::ItemGenerator->value,
             'module.enabled:'.ServerModule::Rewards->value,
             'throttle:shop-purchase',
         ])
@@ -631,6 +641,29 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                     ->name('hall-of-fame.update');
                 Route::delete('/content/hall-of-fame/{hallOfFamePeriod}', [HallOfFameController::class, 'destroy'])
                     ->name('hall-of-fame.destroy');
+                Route::get('/content/marketing', [MarketingCampaignController::class, 'index'])
+                    ->name('marketing-campaigns.index');
+                Route::post('/content/marketing', [MarketingCampaignController::class, 'store'])
+                    ->name('marketing-campaigns.store');
+                Route::get('/content/marketing/{marketingCampaign}', [MarketingCampaignController::class, 'edit'])
+                    ->name('marketing-campaigns.edit');
+                Route::put('/content/marketing/{marketingCampaign}', [MarketingCampaignController::class, 'update'])
+                    ->name('marketing-campaigns.update');
+                Route::delete('/content/marketing/{marketingCampaign}', [MarketingCampaignController::class, 'destroy'])
+                    ->name('marketing-campaigns.destroy');
+                Route::get('/content/marketing/{marketingCampaign}/preview', [MarketingCampaignController::class, 'preview'])
+                    ->name('marketing-campaigns.preview');
+                Route::post('/content/marketing/{marketingCampaign}/test', [MarketingCampaignController::class, 'sendTest'])
+                    ->middleware('throttle:10,1')
+                    ->name('marketing-campaigns.test');
+                Route::post('/content/marketing/{marketingCampaign}/queue', [MarketingCampaignController::class, 'queue'])
+                    ->middleware('throttle:10,1')
+                    ->name('marketing-campaigns.queue');
+                Route::post('/content/marketing/{marketingCampaign}/cancel', [MarketingCampaignController::class, 'cancel'])
+                    ->name('marketing-campaigns.cancel');
+                Route::post('/content/marketing/{marketingCampaign}/retry', [MarketingCampaignController::class, 'retry'])
+                    ->middleware('throttle:10,1')
+                    ->name('marketing-campaigns.retry');
             });
         Route::middleware('admin.full')->group(function (): void {
             Route::get('/game-masters', [GameMasterController::class, 'index'])
