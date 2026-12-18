@@ -6,6 +6,7 @@ use App\Auth\GameAccountUserProvider;
 use App\Game\Clocks\PostgresRealmClock;
 use App\Game\Clocks\SqlServerRealmClock;
 use App\Game\Clocks\SystemRealmClock;
+use App\Game\Contracts\AccountEmailDirectory;
 use App\Game\Contracts\CastleSiegeReadRepository;
 use App\Game\Contracts\EventRankingRepository;
 use App\Game\Contracts\GameAccountLookupRepository;
@@ -17,8 +18,10 @@ use App\Game\Contracts\MasterProgressionRepository;
 use App\Game\Contracts\NativeCreditsRepository;
 use App\Game\Contracts\RealmClock;
 use App\Game\Contracts\RealmReadRepository;
+use App\Game\Repositories\EmptyAccountEmailDirectory;
 use App\Game\Repositories\FixtureRealmReadRepository;
 use App\Game\Repositories\LegacyGameAccountLookupRepository;
+use App\Game\Repositories\SqlServerAccountEmailDirectory;
 use App\Game\Repositories\UnavailableCastleSiegeReadRepository;
 use App\Game\Repositories\UnavailableEventRankingRepository;
 use App\Game\Repositories\UnavailableGensMembershipRepository;
@@ -150,6 +153,12 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(RealmClock::class, $clockClass);
         $this->app->singleton(GameServerStatus::class, $serverStatusClass);
         $this->app->bind(GameAccountLookupRepository::class, LegacyGameAccountLookupRepository::class);
+        $this->app->bind(
+            AccountEmailDirectory::class,
+            config('game.data_source') === 'database'
+                ? SqlServerAccountEmailDirectory::class
+                : EmptyAccountEmailDirectory::class,
+        );
         $this->app->singleton(ModuleManager::class);
         $this->app->singleton(CurrentGameServer::class);
         $this->app->singleton(WebsiteSettingsManager::class);
