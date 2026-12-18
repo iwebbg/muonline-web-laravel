@@ -666,6 +666,14 @@ return [
         'failed' => 'The supplied administrator credentials are invalid or the identity is inactive.',
     ],
     'home' => [
+        'launch_countdown' => [
+            'label' => 'Official opening',
+            'days' => 'Days',
+            'hours' => 'Hours',
+            'minutes' => 'Minutes',
+            'seconds' => 'Seconds',
+            'live' => 'The server is open. Jump into the game!',
+        ],
         'title_online' => ':server · Server online',
         'title_offline' => ':server · Server offline',
         'hero_line_one' => 'Your adventure',
@@ -1809,6 +1817,8 @@ return [
         'website_hosting_banner_help' => 'A small banner on the home page that links to the hosting company of the server.',
         'website_web_client_url' => 'Address of the game in the browser (“Play online” button)',
         'website_web_client_url_help' => 'Must start with https://. Leave it empty to hide the button everywhere.',
+        'website_launch_at' => 'Date and time of the official opening',
+        'website_launch_at_help' => 'The home page counts down to this moment. The time is in :timezone. Leave it empty for no countdown.',
         'website_theme' => 'Public theme',
         'website_theme_help' => 'Themes are discovered automatically from resources/views/themes. Custom themes may override only the Blade files they need.',
         'website_seo' => 'Search metadata',

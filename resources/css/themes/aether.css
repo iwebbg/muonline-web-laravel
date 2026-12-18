@@ -514,6 +514,23 @@
     outline-offset: -5px;
 }
 
+/* Launch countdown, chamfered console cells like the hero buttons */
+.theme-aether .launch-countdown-label {
+    color: var(--aether-accent);
+    font-family: var(--font-hud);
+}
+
+.theme-aether .launch-countdown-unit {
+    border-color: var(--aether-line-strong);
+    border-radius: 0;
+    background: linear-gradient(180deg, rgb(244 184 96 / 0.12), var(--aether-surface));
+    clip-path: polygon(var(--aether-chamfer) 0, 100% 0, 100% calc(100% - var(--aether-chamfer)), calc(100% - var(--aether-chamfer)) 100%, 0 100%, 0 var(--aether-chamfer));
+}
+
+.theme-aether .launch-countdown-unit-label {
+    font-family: var(--font-hud);
+}
+
 /* Hosting credit, a thin console strip between the hero and the telemetry */
 .theme-aether .hosting-banner {
     width: 100%;

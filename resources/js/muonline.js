@@ -2825,6 +2825,75 @@ export function eventSchedule(initialEvents, serverNow) {
  * @param {string} endingNow Localized label shown once the deadline is reached.
  * @returns {object} Alpine state for the relative auction deadline.
  */
+/**
+ * Counts down to the official server opening using the server clock.
+ *
+ * @param {string} launchAt ISO 8601 opening time.
+ * @param {string} serverNow ISO 8601 server time when the page was rendered.
+ * @returns {object} Alpine component state.
+ */
+export function launchCountdown(launchAt, serverNow) {
+    return {
+        launchTimestamp: Date.parse(launchAt),
+        clockOffsetMilliseconds: Date.parse(serverNow) - Date.now(),
+        days: '0',
+        hours: '00',
+        minutes: '00',
+        seconds: '00',
+        launched: false,
+        timerId: null,
+
+        /**
+         * Shows the current remaining time and refreshes it every second.
+         */
+        init() {
+            this.tick();
+
+            if (! this.launched) {
+                this.timerId = window.setInterval(this.tick.bind(this), 1000);
+            }
+        },
+
+        /**
+         * Stops the timer when Alpine removes the countdown.
+         */
+        destroy() {
+            this.stop();
+        },
+
+        /**
+         * Splits the remaining time into days, hours, minutes and seconds.
+         */
+        tick() {
+            const nowTimestamp = Date.now() + this.clockOffsetMilliseconds;
+            const remainingSeconds = Math.max(
+                0,
+                Math.floor((this.launchTimestamp - nowTimestamp) / 1000),
+            );
+
+            this.days = String(Math.floor(remainingSeconds / 86400));
+            this.hours = String(Math.floor((remainingSeconds % 86400) / 3600)).padStart(2, '0');
+            this.minutes = String(Math.floor((remainingSeconds % 3600) / 60)).padStart(2, '0');
+            this.seconds = String(remainingSeconds % 60).padStart(2, '0');
+
+            if (remainingSeconds === 0) {
+                this.launched = true;
+                this.stop();
+            }
+        },
+
+        /**
+         * Clears the running interval once.
+         */
+        stop() {
+            if (this.timerId !== null) {
+                window.clearInterval(this.timerId);
+                this.timerId = null;
+            }
+        },
+    };
+}
+
 export function marketExpiry(expiresAt, serverNow, locale, endingNow) {
     return {
         expiryTimestamp: Date.parse(expiresAt),

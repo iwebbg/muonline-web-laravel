@@ -399,6 +399,68 @@
         color: var(--color-gold);
     }
 
+    .launch-countdown {
+        width: fit-content;
+        max-width: 100%;
+    }
+
+    .launch-countdown-label {
+        color: var(--color-gold);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+    }
+
+    .launch-countdown-label time {
+        display: block;
+        margin-top: 0.3rem;
+        color: var(--color-silver);
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-transform: none;
+    }
+
+    .launch-countdown-units {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.6rem;
+        margin-top: 0.9rem;
+    }
+
+    .launch-countdown-unit {
+        display: grid;
+        min-width: 4.6rem;
+        justify-items: center;
+        border: 1px solid rgb(242 184 91 / 0.22);
+        border-radius: 0.9rem;
+        background: linear-gradient(180deg, rgb(242 184 91 / 0.1), rgb(0 0 0 / 0.25));
+        padding: 0.7rem 0.5rem 0.6rem;
+    }
+
+    .launch-countdown-value {
+        color: white;
+        font-family: var(--font-display);
+        font-size: clamp(1.6rem, 5vw, 2.25rem);
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+    }
+
+    .launch-countdown-unit-label {
+        margin-top: 0.45rem;
+        color: var(--color-steel);
+        font-size: 0.68rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+
+    .launch-countdown-live {
+        margin-top: 0.8rem;
+        color: white;
+        font-size: 1.05rem;
+        font-weight: 600;
+    }
+
     .icon-button {
         display: grid;
         width: 2.65rem;

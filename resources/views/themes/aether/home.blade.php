@@ -34,6 +34,8 @@
                 {{ __('ui.home.intro') }}
             </p>
 
+            <x-launch-countdown :launch-at="$websiteSettings->launchAt" class="mt-8" />
+
             <div class="mt-10 flex flex-wrap gap-3">
                 <a href="{{ route('account.dashboard') }}" class="button button-primary button-large">{{ __('ui.home.start') }}</a>
                 <x-play-online-button :url="$websiteSettings->webClientUrl" class="button-large" />

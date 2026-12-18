@@ -2,6 +2,8 @@
 
 @section('title', __('ui.admin.website_title'))
 
+@inject('publicationTime', 'App\Content\PublicationTime')
+
 @section('content')
     <div class="admin-shell py-10 lg:py-14">
         <div>
@@ -66,6 +68,11 @@
                                 <span>{{ __('ui.admin.website_web_client_url') }}</span>
                                 <input type="url" name="web_client_url" value="{{ old('web_client_url', $settings->webClientUrl) }}" maxlength="255" pattern="https://.+" placeholder="https://play.example.com">
                                 <small>{{ __('ui.admin.website_web_client_url_help') }}</small>
+                            </label>
+                            <label class="field-group">
+                                <span>{{ __('ui.admin.website_launch_at') }}</span>
+                                <input type="datetime-local" name="launch_at" value="{{ old('launch_at', $settings->launchAt !== null ? $publicationTime->forAdministratorInput($settings->launchAt) : '') }}">
+                                <small>{{ __('ui.admin.website_launch_at_help', ['timezone' => config('game.content_timezone')]) }}</small>
                             </label>
                         </div>
                     </section>

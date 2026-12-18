@@ -3,6 +3,7 @@
 namespace App\Website;
 
 use App\Models\WebsiteSettingRevision;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
@@ -29,6 +30,7 @@ final class WebsiteSettingRevisionPresenter
         'require_email_verification' => 'website_require_email_verification',
         'hosting_banner_enabled' => 'website_hosting_banner_enabled',
         'web_client_url' => 'website_web_client_url',
+        'launch_at' => 'website_launch_at',
     ];
 
     /** @var list<string> */
@@ -113,6 +115,12 @@ final class WebsiteSettingRevisionPresenter
 
         if ($value === null || $value === '') {
             return __('ui.admin.revision_value_not_set');
+        }
+
+        if ($field === 'launch_at' && is_string($value)) {
+            return CarbonImmutable::parse($value, 'UTC')
+                ->setTimezone((string) config('game.content_timezone'))
+                ->format('Y-m-d H:i');
         }
 
         if (in_array($field, self::ASSET_FIELDS, true) && is_string($value)) {

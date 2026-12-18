@@ -666,6 +666,14 @@ return [
         'failed' => 'Въведените администраторски данни са невалидни или идентичността е неактивна.',
     ],
     'home' => [
+        'launch_countdown' => [
+            'label' => 'Официално откриване',
+            'days' => 'Дни',
+            'hours' => 'Часа',
+            'minutes' => 'Минути',
+            'seconds' => 'Секунди',
+            'live' => 'Сървърът е отворен. Влизай в играта!',
+        ],
         'title_online' => ':server · Сървърът е онлайн',
         'title_offline' => ':server · Сървърът е офлайн',
         'hero_line_one' => 'Светът',
@@ -1809,6 +1817,8 @@ return [
         'website_hosting_banner_help' => 'Малък банер на началната страница с връзка към хостинга на сървъра.',
         'website_web_client_url' => 'Адрес на играта в браузъра (бутон „Играй онлайн“)',
         'website_web_client_url_help' => 'Трябва да започва с https://. Остави празно, за да няма бутон никъде.',
+        'website_launch_at' => 'Дата и час на официалното откриване',
+        'website_launch_at_help' => 'Началната страница показва обратно броене до този момент. Часът е по :timezone. Остави празно, за да няма отброяване.',
         'website_theme' => 'Публична тема',
         'website_theme_help' => 'Темите се откриват автоматично от resources/views/themes. Custom темите могат да override-ват само нужните Blade файлове.',
         'website_seo' => 'Search metadata',
