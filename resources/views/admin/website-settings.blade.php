@@ -2,6 +2,8 @@
 
 @section('title', __('ui.admin.website_title'))
 
+@inject('publicationTime', 'App\Content\PublicationTime')
+
 @section('content')
     <div class="admin-shell py-10 lg:py-14">
         <div>
@@ -47,6 +49,30 @@
                                 <input type="hidden" name="require_email_verification" value="0">
                                 <input type="checkbox" name="require_email_verification" value="1" @checked(old('require_email_verification', $settings->requireEmailVerification))>
                                 <span>{{ __('ui.admin.website_require_email_verification') }}</span>
+                            </label>
+                        </div>
+                    </section>
+
+                    <section class="panel-card p-5 sm:p-7">
+                        <p class="kicker">{{ __('ui.admin.website_home_page') }}</p>
+                        <div class="mt-5 grid gap-5">
+                            <label class="flex items-start gap-3 text-sm text-white">
+                                <input type="hidden" name="hosting_banner_enabled" value="0">
+                                <input type="checkbox" name="hosting_banner_enabled" value="1" class="mt-1" @checked(old('hosting_banner_enabled', $settings->hostingBannerEnabled))>
+                                <span>
+                                    {{ __('ui.admin.website_hosting_banner_enabled') }}
+                                    <small class="mt-1 block text-steel">{{ __('ui.admin.website_hosting_banner_help') }}</small>
+                                </span>
+                            </label>
+                            <label class="field-group">
+                                <span>{{ __('ui.admin.website_web_client_url') }}</span>
+                                <input type="url" name="web_client_url" value="{{ old('web_client_url', $settings->webClientUrl) }}" maxlength="255" pattern="https://.+" placeholder="https://play.example.com">
+                                <small>{{ __('ui.admin.website_web_client_url_help') }}</small>
+                            </label>
+                            <label class="field-group">
+                                <span>{{ __('ui.admin.website_launch_at') }}</span>
+                                <input type="datetime-local" name="launch_at" value="{{ old('launch_at', $settings->launchAt !== null ? $publicationTime->forAdministratorInput($settings->launchAt) : '') }}">
+                                <small>{{ __('ui.admin.website_launch_at_help', ['timezone' => config('game.content_timezone')]) }}</small>
                             </label>
                         </div>
                     </section>

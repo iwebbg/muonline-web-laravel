@@ -32,6 +32,7 @@
         request()->routeIs('admin.news-posts.*') => 'content',
         request()->routeIs('admin.downloads.*') => 'downloads',
         request()->routeIs('admin.hall-of-fame.*') => 'hall-of-fame',
+        request()->routeIs('admin.marketing-campaigns.*') => 'marketing',
         request()->routeIs('admin.audit-log') => 'audit-log',
         request()->routeIs('admin.support') => 'support',
         default => 'overview',
@@ -211,6 +212,11 @@
                         <a href="{{ route('admin.hall-of-fame.index') }}" class="admin-nav-link {{ $active === 'hall-of-fame' ? 'admin-nav-link-active' : '' }}">
                             <span>♛</span>{{ __('ui.admin.hall_of_fame_nav') }}
                         </a>
+                        @if ($gameCapabilities->allowsRoute('admin.marketing-campaigns.index'))
+                        <a href="{{ route('admin.marketing-campaigns.index') }}" class="admin-nav-link {{ $active === 'marketing' ? 'admin-nav-link-active' : '' }}">
+                            <span>✉</span>{{ __('ui.admin.marketing_nav') }}
+                        </a>
+                        @endif
                     @endif
                     @if (auth('admin')->user()?->hasPermission(\App\Admin\Authorization\AdministratorPermission::ViewAuditLog))
                         <a href="{{ route('admin.audit-log') }}" class="admin-nav-link {{ $active === 'audit-log' ? 'admin-nav-link-active' : '' }}">

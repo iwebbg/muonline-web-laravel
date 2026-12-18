@@ -39,6 +39,10 @@ final class ModuleManager
             return false;
         }
 
+        if ($module === ServerModule::ItemGenerator && ! $capabilities->itemGenerator) {
+            return false;
+        }
+
         if ($capabilities->availableModules === null) {
             return ! $capabilities->readOnly;
         }
@@ -132,6 +136,9 @@ final class ModuleManager
         $states = $settings->toArray();
         if (! $this->versionProfile->capabilities()->gameCurrencyExchange) {
             $states[ServerModule::GameCurrencyExchange->value] = false;
+        }
+        if (! $this->versionProfile->capabilities()->itemGenerator) {
+            $states[ServerModule::ItemGenerator->value] = false;
         }
         if ($availableModules === null) {
             return new ModuleSettings($states);

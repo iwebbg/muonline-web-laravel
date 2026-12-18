@@ -7,9 +7,12 @@ use App\Game\Contracts\AccountReadRepository;
 use App\Models\ModuleProfile;
 use App\Models\ShopOffer;
 use App\Models\ShopOfferItem;
+use App\Models\WebsiteSetting;
+use App\Modules\ModuleSettings;
 use App\Modules\ServerModule;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 /**
@@ -78,6 +81,61 @@ final class ModuleAccessTest extends TestCase
             ->assertSee(route('account.item-generator.index'), false)
             ->assertDontSee(route('shop.mystery-boxes.index'), false)
             ->assertDontSee(route('account.rewards.index'), false);
+    }
+
+    /**
+     * Confirms an operator can offer mystery boxes without the item shop and generator.
+     */
+    #[TestWith(['muonline'])]
+    #[TestWith(['aether'])]
+    public function test_mystery_boxes_work_without_item_shop_and_generator(string $themeSlug): void
+    {
+        WebsiteSetting::query()->create(['theme_slug' => $themeSlug]);
+        $this->persistModules([
+            ServerModule::WebShop->value => false,
+            ServerModule::ItemGenerator->value => false,
+        ]);
+        $this->actingAs($this->account('module08'));
+
+        $this->get(route('shop.mystery-boxes.index'))
+            ->assertOk()
+            ->assertSee('Boxes · Rewards')
+            ->assertSee('href="'.route('shop.mystery-boxes.index').'"', false)
+            ->assertDontSee(route('shop.items.index'), false)
+            ->assertDontSee(route('account.item-generator.index'), false);
+        $this->get(route('shop.items.index'))->assertNotFound();
+        $this->get(route('account.item-generator.index'))->assertNotFound();
+        $this->post(route('account.item-generator.purchase'))->assertNotFound();
+    }
+
+    /**
+     * Confirms the generator stays reachable from the account menu without the item shop.
+     */
+    public function test_item_generator_works_without_item_shop_and_boxes(): void
+    {
+        $this->persistModules([
+            ServerModule::WebShop->value => false,
+            ServerModule::MysteryBoxes->value => false,
+        ]);
+
+        $this->actingAs($this->account('module09'))
+            ->get(route('account.item-generator.index'))
+            ->assertOk()
+            ->assertSee('Generator · Rewards')
+            ->assertDontSee(route('shop.items.index'), false)
+            ->assertDontSee(route('shop.mystery-boxes.index'), false);
+    }
+
+    /**
+     * Confirms snapshots saved before the generator switch keep the item shop state for it.
+     */
+    #[TestWith([true])]
+    #[TestWith([false])]
+    public function test_item_generator_follows_item_shop_in_older_snapshots(bool $webShopEnabled): void
+    {
+        $settings = ModuleSettings::fromArray([ServerModule::WebShop->value => $webShopEnabled]);
+
+        $this->assertSame($webShopEnabled, $settings->enabled(ServerModule::ItemGenerator));
     }
 
     /**
@@ -234,6 +292,9 @@ final class ModuleAccessTest extends TestCase
     public static function authenticatedModuleRoutes(): array
     {
         return [
+            'item shop' => [ServerModule::WebShop, 'shop.items.index'],
+            'item generator' => [ServerModule::ItemGenerator, 'account.item-generator.index'],
+            'mystery boxes' => [ServerModule::MysteryBoxes, 'shop.mystery-boxes.index'],
             'vote rewards' => [ServerModule::VoteRewards, 'account.votes.index'],
             'credits' => [ServerModule::Credits, 'account.credits.index'],
             'account security' => [ServerModule::AccountSecurity, 'account.security.index'],

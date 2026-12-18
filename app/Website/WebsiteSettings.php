@@ -3,6 +3,7 @@
 namespace App\Website;
 
 use App\Models\WebsiteSetting;
+use Carbon\CarbonImmutable;
 
 /**
  * Carries the resolved website branding and search metadata configuration.
@@ -29,6 +30,9 @@ final readonly class WebsiteSettings
         public int $revision,
         public bool $registrationEnabled = true,
         public bool $requireEmailVerification = false,
+        public bool $hostingBannerEnabled = true,
+        public ?string $webClientUrl = null,
+        public ?CarbonImmutable $launchAt = null,
     ) {}
 
     /**
@@ -78,6 +82,9 @@ final readonly class WebsiteSettings
             revision: $setting->revision,
             registrationEnabled: $setting->registration_enabled ?? true,
             requireEmailVerification: $setting->require_email_verification ?? false,
+            hostingBannerEnabled: $setting->hosting_banner_enabled ?? true,
+            webClientUrl: self::nullable($setting->web_client_url),
+            launchAt: $setting->launch_at,
         );
     }
 
@@ -175,6 +182,9 @@ final readonly class WebsiteSettings
             'theme_slug' => $this->themeSlug,
             'registration_enabled' => $this->registrationEnabled,
             'require_email_verification' => $this->requireEmailVerification,
+            'hosting_banner_enabled' => $this->hostingBannerEnabled,
+            'web_client_url' => $this->webClientUrl,
+            'launch_at' => $this->launchAt?->utc()->format('Y-m-d H:i:s'),
         ];
     }
 

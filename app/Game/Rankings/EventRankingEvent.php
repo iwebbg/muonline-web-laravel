@@ -12,6 +12,13 @@ enum EventRankingEvent: string
     case Sky = 'SKY';
     case Find = 'FIND';
     case Race = 'RACE';
+    case WorldBoss = 'BOSS';
+    case Quiz = 'QUIZ';
+    case LastSurvivor = 'SURV';
+    case Bounty = 'BNTY';
+    case Infection = 'INFC';
+    case TownDefence = 'TOWN';
+    case KingOfTheHill = 'KING';
 
     /**
      * Returns the stable lowercase key used in URLs and translations.

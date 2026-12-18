@@ -21,12 +21,17 @@
                 {{ __('ui.home.intro') }}
             </p>
 
+            <x-launch-countdown :launch-at="$websiteSettings->launchAt" class="mt-8" />
+
             <div class="mt-9 flex flex-wrap gap-3">
                 <a href="{{ route('account.dashboard') }}" class="button button-primary button-large">{{ __('ui.home.start') }}</a>
+                <x-play-online-button :url="$websiteSettings->webClientUrl" class="button-large" />
                 <a href="{{ route('rankings') }}" class="button button-ghost button-large">{{ __('ui.home.explore_rankings') }}</a>
             </div>
 
-            <dl class="mt-12 grid max-w-3xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-5">
+            <x-hosting-banner :enabled="$websiteSettings->hostingBannerEnabled" class="mt-9" />
+
+            <dl class="mt-9 grid max-w-3xl grid-cols-2 gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-5">
                 <div class="metric-cell">
                     <dt>{{ __('ui.home.experience') }}</dt>
                     <dd>{{ $server['experience'] }}</dd>

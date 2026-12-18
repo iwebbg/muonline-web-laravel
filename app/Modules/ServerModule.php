@@ -20,6 +20,7 @@ enum ServerModule: string
     case Market = 'market';
     case Auction = 'auction';
     case WebShop = 'web_shop';
+    case ItemGenerator = 'item_generator';
     case MysteryBoxes = 'mystery_boxes';
     case Rewards = 'rewards';
 }

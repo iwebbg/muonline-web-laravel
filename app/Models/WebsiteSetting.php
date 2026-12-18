@@ -24,6 +24,9 @@ use Illuminate\Database\Eloquent\Model;
     'theme_slug',
     'registration_enabled',
     'require_email_verification',
+    'hosting_banner_enabled',
+    'web_client_url',
+    'launch_at',
     'revision',
     'updated_by_administrator_id',
 ])]
@@ -40,6 +43,8 @@ final class WebsiteSetting extends Model
             'revision' => 'integer',
             'registration_enabled' => 'boolean',
             'require_email_verification' => 'boolean',
+            'hosting_banner_enabled' => 'boolean',
+            'launch_at' => 'immutable_datetime',
         ];
     }
 }

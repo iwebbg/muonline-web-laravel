@@ -3,10 +3,12 @@
 namespace App\Http\Requests\Admin;
 
 use App\Admin\Authorization\AdministratorPermission;
+use App\Content\PublicationTime;
 use App\Models\Administrator;
 use App\Themes\ThemeManager;
 use App\Website\WebsiteSettings;
 use App\Website\WebsiteSettingsManager;
+use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -38,6 +40,9 @@ final class UpdateWebsiteSettingRequest extends FormRequest
             'revision' => ['required', 'integer', 'min:0'],
             'registration_enabled' => ['sometimes', 'boolean'],
             'require_email_verification' => ['sometimes', 'boolean'],
+            'hosting_banner_enabled' => ['sometimes', 'boolean'],
+            'web_client_url' => ['sometimes', 'nullable', 'string', 'max:255', 'url:https'],
+            'launch_at' => ['sometimes', 'nullable', 'date_format:Y-m-d\TH:i'],
             'brand_title' => ['nullable', 'string', 'max:80'],
             'brand_subtitle' => ['nullable', 'string', 'max:120'],
             'home_title_en' => ['nullable', 'string', 'max:160'],
@@ -81,6 +86,13 @@ final class UpdateWebsiteSettingRequest extends FormRequest
             revision: $this->integer('revision'),
             registrationEnabled: (bool) $this->validated('registration_enabled', $currentSettings->registrationEnabled),
             requireEmailVerification: (bool) $this->validated('require_email_verification', $currentSettings->requireEmailVerification),
+            hostingBannerEnabled: (bool) $this->validated('hosting_banner_enabled', $currentSettings->hostingBannerEnabled),
+            webClientUrl: $this->has('web_client_url')
+                ? $this->normalized('web_client_url')
+                : $currentSettings->webClientUrl,
+            launchAt: $this->has('launch_at')
+                ? $this->launchAt()
+                : $currentSettings->launchAt,
         );
     }
 
@@ -90,6 +102,20 @@ final class UpdateWebsiteSettingRequest extends FormRequest
     public function expectedRevision(): int
     {
         return $this->integer('revision');
+    }
+
+    /**
+     * Converts the opening time typed in the server timezone to a UTC instant.
+     */
+    private function launchAt(): ?CarbonImmutable
+    {
+        $localLaunchAt = $this->normalized('launch_at');
+
+        if ($localLaunchAt === null) {
+            return null;
+        }
+
+        return app(PublicationTime::class)->fromAdministratorInput($localLaunchAt);
     }
 
     /**

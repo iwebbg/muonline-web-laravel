@@ -30,6 +30,28 @@ final class CurrentGameServer
     }
 
     /**
+     * Returns the profile values that describe the current server before setup.
+     *
+     * @return array<string, bool|int|string|null>
+     */
+    public function profileDefaults(): array
+    {
+        return [
+            'slug' => 'current-server',
+            'name' => (string) config('game.profile.name'),
+            'version' => (string) config('game.profile.version'),
+            'experience' => (string) config('game.profile.experience'),
+            'drop' => (string) config('game.profile.drop'),
+            'capacity' => (int) config('game.profile.capacity'),
+            'show_online_status' => true,
+            'show_online_users' => true,
+            'is_visible' => true,
+            'website_url' => null,
+            'sort_order' => 0,
+        ];
+    }
+
+    /**
      * Resolves one editable current-server field without assuming migrations ran.
      */
     private function value(string $column, string $fallback): string

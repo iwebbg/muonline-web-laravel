@@ -308,6 +308,159 @@
         background: rgb(255 255 255 / 0.08);
     }
 
+    /* Opens the game in the browser. */
+    .button-play {
+        border-color: rgb(242 184 91 / 0.55);
+        background: linear-gradient(135deg, rgb(242 184 91 / 0.2), rgb(242 184 91 / 0.07));
+        color: #ffe2ae;
+        white-space: nowrap;
+    }
+
+    .button-play:hover {
+        border-color: var(--color-gold);
+        background-color: rgb(242 184 91 / 0.14);
+        color: white;
+    }
+
+    .button-play-icon {
+        position: relative;
+        display: grid;
+        width: 1.45rem;
+        height: 1.45rem;
+        flex: none;
+        place-items: center;
+        border-radius: 999px;
+        background: var(--color-gold);
+        color: #1d1004;
+        transition: transform 160ms ease;
+    }
+
+    .button-play-icon svg {
+        width: 0.85rem;
+        height: 0.85rem;
+    }
+
+    .button-play-icon::after {
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--color-gold);
+        border-radius: inherit;
+        animation: play-pulse 2.6s ease-out infinite;
+        content: '';
+    }
+
+    .button-play:hover .button-play-icon {
+        transform: scale(1.12);
+    }
+
+    /* Home page credit of the hosting company, kept quieter than the main buttons. */
+    .hosting-banner {
+        display: flex;
+        width: fit-content;
+        max-width: 100%;
+        align-items: center;
+        gap: 0.85rem;
+        border: 1px solid rgb(242 184 91 / 0.22);
+        border-radius: 1rem;
+        background: linear-gradient(100deg, rgb(242 184 91 / 0.1), rgb(255 255 255 / 0.03) 70%);
+        padding: 0.6rem 1.1rem 0.6rem 0.8rem;
+        color: var(--color-silver);
+        font-size: 0.9rem;
+        line-height: 1.35;
+        transition: border-color 160ms ease, background-color 160ms ease;
+    }
+
+    .hosting-banner:hover {
+        border-color: rgb(242 184 91 / 0.5);
+        background-color: rgb(242 184 91 / 0.06);
+    }
+
+    .hosting-banner:focus-visible {
+        outline: 2px solid var(--color-gold);
+        outline-offset: 3px;
+    }
+
+    .hosting-banner-logo {
+        width: auto;
+        height: 2.6rem;
+        flex: none;
+    }
+
+    .hosting-banner-text strong {
+        color: var(--color-gold);
+        font-weight: 750;
+        white-space: nowrap;
+    }
+
+    .hosting-banner-arrow {
+        width: 1.05rem;
+        height: 1.05rem;
+        flex: none;
+        color: var(--color-gold);
+    }
+
+    .launch-countdown {
+        width: fit-content;
+        max-width: 100%;
+    }
+
+    .launch-countdown-label {
+        color: var(--color-gold);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+    }
+
+    .launch-countdown-label time {
+        display: block;
+        margin-top: 0.3rem;
+        color: var(--color-silver);
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-transform: none;
+    }
+
+    .launch-countdown-units {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.6rem;
+        margin-top: 0.9rem;
+    }
+
+    .launch-countdown-unit {
+        display: grid;
+        min-width: 4.6rem;
+        justify-items: center;
+        border: 1px solid rgb(242 184 91 / 0.22);
+        border-radius: 0.9rem;
+        background: linear-gradient(180deg, rgb(242 184 91 / 0.1), rgb(0 0 0 / 0.25));
+        padding: 0.7rem 0.5rem 0.6rem;
+    }
+
+    .launch-countdown-value {
+        color: white;
+        font-family: var(--font-display);
+        font-size: clamp(1.6rem, 5vw, 2.25rem);
+        font-variant-numeric: tabular-nums;
+        line-height: 1;
+    }
+
+    .launch-countdown-unit-label {
+        margin-top: 0.45rem;
+        color: var(--color-steel);
+        font-size: 0.68rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+    }
+
+    .launch-countdown-live {
+        margin-top: 0.8rem;
+        color: white;
+        font-size: 1.05rem;
+        font-weight: 600;
+    }
+
     .icon-button {
         display: grid;
         width: 2.65rem;
@@ -1529,6 +1682,53 @@
 
     .equipment-layout {
         --equipment-cell-size: 2.2rem;
+    }
+}
+
+@keyframes play-pulse {
+    from {
+        opacity: 0.8;
+        transform: scale(1);
+    }
+
+    70%,
+    to {
+        opacity: 0;
+        transform: scale(1.7);
+    }
+}
+
+/* The desktop menu tightens on smaller laptops and wherever the play button needs the room. */
+.compact-navigation .nav-link {
+    padding-inline: 0.55rem;
+}
+
+@media (max-width: 95.99rem) {
+    .nav-link {
+        padding-inline: 0.55rem;
+    }
+}
+
+/* Small tablets keep only the icon next to the menu button; the label stays readable for screen readers. */
+@media (max-width: 47.99rem) {
+    .button-play-header .button-play-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .button-play:hover,
+    .button-play:hover .button-play-icon {
+        transform: none;
+    }
+
+    .button-play-icon::after {
+        animation: none;
+        opacity: 0;
     }
 }
 
