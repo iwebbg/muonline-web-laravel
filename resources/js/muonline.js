@@ -1301,6 +1301,19 @@ export function gameServerManager(servers, createUrl, defaultVersion) {
         },
 
         /**
+         * Opens the automatic current server so saving it creates its first record.
+         *
+         * @param {object} server The unsaved values taken from the game profile.
+         */
+        openAutomatic(server) {
+            this.editing = false;
+            this.formAction = createUrl;
+            this.form = { ...server };
+            this.editorOpen = true;
+            this.$nextTick(() => this.$refs.serverName?.focus());
+        },
+
+        /**
          * Opens an existing destination in the shared editor.
          *
          * @param {object} server The selected server-directory record.
