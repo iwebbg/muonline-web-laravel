@@ -19,12 +19,14 @@ final class SocialLinkTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
-    /** Keeps the section hidden until two links exist, even on the same network. */
-    public function test_home_requires_two_links_and_preserves_channel_order_and_escaped_labels(): void
+    /** Hides the section without links, shows it from the first one and keeps the channel order. */
+    public function test_home_shows_the_section_from_one_link_and_preserves_channel_order_and_escaped_labels(): void
     {
         $this->get(route('home'))->assertOk()->assertDontSee('id="community-heading"', false);
         SocialLink::factory()->create(['label' => 'Later', 'sort_order' => 20]);
-        $this->get(route('home'))->assertOk()->assertDontSee('id="community-heading"', false);
+        $this->get(route('home'))->assertOk()
+            ->assertSee('id="community-heading"', false)
+            ->assertSee('Later');
         SocialLink::factory()->create(['label' => '<script>channel</script>', 'sort_order' => 10]);
 
         $this->get(route('home'))->assertOk()
