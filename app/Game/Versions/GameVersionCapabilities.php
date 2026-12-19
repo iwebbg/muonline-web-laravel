@@ -16,6 +16,8 @@ final readonly class GameVersionCapabilities
      *
      * @param  list<InventoryPolicy>|null  $resetInventoryPolicies  Reviewed inventory preservation modes; null retains all existing modes.
      * @param  list<ServerModule>|null  $availableModules  Supported modules for a staged adapter; null retains the complete legacy bundle.
+     * @param  bool  $classChangeReplacesSkills  The game database itself gives another class its own starting skills, so the player must accept losing the old ones.
+     * @param  bool  $vipResetRules  The schema stores VIP time, so resets can have their own VIP level and price.
      * @param  list<string>|null  $availableRoutes  Reviewed route names for a staged adapter; null permits the complete website.
      */
     public function __construct(
@@ -37,6 +39,8 @@ final readonly class GameVersionCapabilities
         public bool $journaledIdentityServices = false,
         public bool $nativeCredits = false,
         public bool $eventRanking = false,
+        public bool $classChangeReplacesSkills = false,
+        public bool $vipResetRules = false,
     ) {}
 
     /**

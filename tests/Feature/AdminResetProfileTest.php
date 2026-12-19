@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Game\Versions\Contracts\GameVersionProfile;
+use App\Game\Versions\Version1_0M\Version1_0MProfile;
 use App\Models\Administrator;
 use App\Models\ResetProfile;
 use App\Models\ResetProfileRevision;
 use App\Models\ShopOffer;
+use App\Reset\ResetProfileReader;
 use App\Reset\ResetProfileSettings;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -264,6 +267,86 @@ final class AdminResetProfileTest extends TestCase
         }
 
         return $cases;
+    }
+
+    /**
+     * Confirms the owner's planned values can be saved, with more required resets than the current maximum.
+     */
+    public function test_bonus_and_vip_values_are_saved_with_a_low_reset_maximum(): void
+    {
+        $this->actingAs(Administrator::factory()->create(), 'admin');
+
+        $this->putJsonWithCsrf('/admin/character-rules/grand-reset', [
+            ...$this->grandResetPayload(),
+            'grandResetRequiredResets' => 100,
+            'grandResetVipRequiredLevel' => 320,
+            'grandResetVipBaseZenCost' => 4_000_000,
+        ])->assertOk();
+        $this->putJsonWithCsrf('/admin/character-rules/reset', [
+            ...$this->resetPayload(),
+            'maximumResets' => 20,
+            'resetPointsPerGrandReset' => 10_000,
+            'vipRequiredLevel' => 300,
+            'vipBaseZenCost' => 4_000_000,
+        ])->assertOk();
+
+        $settings = $this->app->make(ResetProfileReader::class)->current();
+        $this->assertSame(
+            [20, 100, 10_000, 300, 4_000_000, 320, 4_000_000],
+            [
+                $settings->maximumResets,
+                $settings->grandResetRequiredResets,
+                $settings->resetPointsPerGrandReset,
+                $settings->vipRequiredLevel,
+                $settings->vipBaseZenCost,
+                $settings->grandResetVipRequiredLevel,
+                $settings->grandResetVipBaseZenCost,
+            ],
+        );
+        $this->assertSame(300, ResetProfileRevision::query()->latest('revision')->firstOrFail()->after_snapshot['vipRequiredLevel']);
+
+        $this->putJsonWithCsrf('/admin/character-rules/reset', [...$this->resetPayload(), 'vipRequiredLevel' => ''])->assertOk();
+        $settings = $this->app->make(ResetProfileReader::class)->current();
+        $this->assertNull($settings->vipRequiredLevel);
+        $this->assertSame([4_000_000, 10_000], [$settings->vipBaseZenCost, $settings->resetPointsPerGrandReset]);
+    }
+
+    /**
+     * Confirms out-of-range bonus and VIP values are refused.
+     */
+    public function test_out_of_range_bonus_and_vip_values_are_rejected(): void
+    {
+        $this->actingAs(Administrator::factory()->create(), 'admin');
+
+        $this->putJsonWithCsrf('/admin/character-rules/reset', [
+            ...$this->resetPayload(),
+            'resetPointsPerGrandReset' => 1_000_001,
+            'vipRequiredLevel' => 401,
+            'vipBaseZenCost' => -1,
+        ])->assertUnprocessable()->assertJsonValidationErrors([
+            'resetPointsPerGrandReset', 'vipRequiredLevel', 'vipBaseZenCost',
+        ]);
+
+        $this->assertDatabaseCount('reset_profiles', 0);
+    }
+
+    /**
+     * Confirms the VIP fields appear only for a game version that stores VIP time.
+     */
+    public function test_vip_fields_follow_the_game_version(): void
+    {
+        $this->actingAs(Administrator::factory()->create(), 'admin');
+
+        $this->get('/admin/character-rules/reset')
+            ->assertOk()
+            ->assertSee('name="resetPointsPerGrandReset"', false)
+            ->assertSee('name="vipRequiredLevel"', false);
+        $this->get('/admin/character-rules/grand-reset')->assertSee('name="grandResetVipBaseZenCost"', false);
+
+        $this->app->instance(GameVersionProfile::class, new Version1_0MProfile);
+        $this->get('/admin/character-rules/reset')
+            ->assertSee('name="resetPointsPerGrandReset"', false)
+            ->assertDontSee('name="vipRequiredLevel"', false);
     }
 
     /**

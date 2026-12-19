@@ -9,6 +9,7 @@ use App\CharacterEdit\CharacterEditResult;
 use App\CharacterEdit\CharacterEditSnapshot;
 use App\CharacterEdit\Exceptions\CharacterEditRejected;
 use App\Game\Contracts\CharacterEditRepository;
+use App\Game\GameAccountConnectionState;
 use App\Game\GameAccountWriteStatus;
 use App\Game\Versions\Contracts\GameVersionProfile;
 use Illuminate\Database\ConnectionInterface;
@@ -164,11 +165,7 @@ abstract readonly class AbstractSqlCharacterEditRepository implements CharacterE
         string $accountId,
         string $characterName,
     ): CharacterEditSnapshot {
-        $connectStatus = $connection
-            ->table('MEMB_STAT')
-            ->where('memb___id', $accountId)
-            ->lockForUpdate()
-            ->value('ConnectStat');
+        $connectStatus = GameAccountConnectionState::lockedConnectStatus($connection, $accountId);
         $row = $connection
             ->table('Character')
             ->where('AccountID', $accountId)

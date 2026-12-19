@@ -20,7 +20,9 @@ final class PreviewCharacterReset
         ResetProfileSettings $settings,
     ): ResetPreview {
         $resultingResets = $character->resets + 1;
-        $zenCost = $settings->zenCostFor($resultingResets);
+        $requiredLevel = $settings->requiredLevelFor($character->vipActive);
+        $zenCost = $settings->zenCostFor($resultingResets, $character->vipActive);
+        $resultingPoints = $settings->pointsFor($resultingResets, $character->grandResets);
         $blockReasons = [];
 
         if (! $settings->enabled) {
@@ -31,7 +33,7 @@ final class PreviewCharacterReset
             $blockReasons[] = ResetBlockReason::CharacterOnline;
         }
 
-        if ($character->level < $settings->requiredLevel) {
+        if ($character->level < $requiredLevel) {
             $blockReasons[] = ResetBlockReason::LevelTooLow;
         }
 
@@ -43,11 +45,18 @@ final class PreviewCharacterReset
             $blockReasons[] = ResetBlockReason::InsufficientZen;
         }
 
+        if ($resultingPoints > 2_000_000_000) {
+            $blockReasons[] = ResetBlockReason::PointLimitExceeded;
+        }
+
         return new ResetPreview(
             characterName: $character->name,
             eligible: $blockReasons === [],
             blockReasons: $blockReasons,
-            requiredLevel: $settings->requiredLevel,
+            requiredLevel: $requiredLevel,
+            normalRequiredLevel: $settings->requiredLevel,
+            vipRequiredLevel: $settings->vipRequiredLevel,
+            vipActive: $character->vipActive,
             maximumResets: $settings->maximumResets,
             currentLevel: $character->level,
             resultingLevel: 1,
@@ -56,7 +65,8 @@ final class PreviewCharacterReset
             currentZen: $character->zen,
             zenCost: $zenCost,
             resultingZen: $character->zen - $zenCost,
-            resultingPoints: $settings->pointsFor($resultingResets),
+            resultingPoints: $resultingPoints,
+            grandResetBonusPoints: $settings->grandResetBonusPointsFor($character->grandResets),
             clearStats: $settings->clearStats,
             inventoryPolicy: $settings->inventoryPolicy,
         );

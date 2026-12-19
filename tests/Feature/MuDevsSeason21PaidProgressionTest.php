@@ -256,6 +256,23 @@ final class MuDevsSeason21PaidProgressionTest extends TestCase
     }
 
     /**
+     * Confirms paid resets add the lasting bonus for the hero's two master resets.
+     */
+    public function test_paid_resets_include_the_master_reset_bonus(): void
+    {
+        $this->seedPurchase();
+        $before = $this->game()->table('Character')->first();
+        $policy = new PurchasedResetPolicy(999, true, PointsMode::Cumulative, 1_000, InventoryPolicy::KeepAll, 10_000);
+
+        $this->app->make(SqlServerMuDevsSeason21CharacterServiceRepository::class)
+            ->applyPurchaseForOperation('owner', 'Hero', CharacterServiceType::ResetPurchase, 5, $policy, self::KEY);
+
+        $after = $this->game()->table('Character')->first();
+        self::assertGreaterThan(0, $before->MasterResetCount);
+        self::assertSame(1_000 * ($before->ResetCount + 5) + 10_000 * $before->MasterResetCount, $after->LevelUpPoint);
+    }
+
+    /**
      * Refuses changed native payloads even when callers reuse a completed operation identity.
      */
     public function test_native_receipt_rejects_conflicting_amount_or_owner(): void

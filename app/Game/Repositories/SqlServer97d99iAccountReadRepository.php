@@ -2,6 +2,7 @@
 
 namespace App\Game\Repositories;
 
+use App\Game\CharacterVipStatus;
 use App\Game\Contracts\AccountReadRepository;
 use App\Game\Data\AccountCharacter;
 use App\Game\GameAccountWriteStatus;
@@ -88,6 +89,8 @@ final readonly class SqlServer97d99iAccountReadRepository implements AccountRead
             'characters.MapNumber as map_number',
             'characters.Resets as resets',
             'characters.GrandResets as grand_resets',
+            'characters.IsVip as is_vip',
+            'characters.VipExpirationTime as vip_expiration_time',
             'account_status.ConnectStat as connect_stat',
         ];
 
@@ -138,6 +141,7 @@ final readonly class SqlServer97d99iAccountReadRepository implements AccountRead
             map: $this->mapNameMapper->nameFor((int) $row->map_number),
             online: GameAccountWriteStatus::blocksWrites($row->connect_stat ?? null),
             additionalStats: $additionalStats,
+            vipActive: CharacterVipStatus::isActive($row->is_vip ?? null, $row->vip_expiration_time ?? null),
         );
     }
 }

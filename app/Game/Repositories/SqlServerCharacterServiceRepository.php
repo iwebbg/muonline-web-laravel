@@ -7,26 +7,36 @@ use App\CharacterServices\CharacterServiceResult;
 use App\CharacterServices\Exceptions\CharacterServiceRejected;
 use App\CharacterServices\PurchasedResetPolicy;
 use App\Game\Contracts\CharacterServiceRepository;
+use App\Game\Contracts\ClassChangePreflightRepository;
 use App\Game\GameAccountWriteStatus;
 use App\Game\Versions\Contracts\GameVersionProfile;
+use App\Game\Versions\Version97d99i\ItemCodec97d99i;
 use App\Reset\InventoryPolicy;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\Query\Builder;
 use InvalidArgumentException;
 use stdClass;
+use UnexpectedValueException;
 
 /**
  * Mutates identity fields shared by the verified DarksTeam schemas.
  */
-abstract readonly class SqlServerCharacterServiceRepository implements CharacterServiceRepository
+abstract readonly class SqlServerCharacterServiceRepository implements CharacterServiceRepository, ClassChangePreflightRepository
 {
     private const MAXIMUM_LEVEL_UP_POINTS = 2_147_483_647;
+
+    private const EQUIPMENT_SLOTS = 12;
+
+    private const EMPTY_ITEM_INDEX = 0xFF;
+
+    private const EMPTY_ITEM_FLAG = 0x80;
 
     /**
      * Creates the repository with the isolated game database manager.
      */
     public function __construct(
-        private DatabaseManager $database,
+        protected DatabaseManager $database,
         private GameVersionProfile $versionProfile,
     ) {}
 
@@ -55,8 +65,9 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
                 throw new CharacterServiceRejected(CharacterServiceBlockReason::SameName);
             }
 
-            $nameTaken = $connection->table('Character')
-                ->where('Name', $newName)
+            $nameQuery = $connection->table('Character');
+            $this->whereRequestedName($connection, $nameQuery, $newName);
+            $nameTaken = $nameQuery
                 ->lockForUpdate()
                 ->exists();
 
@@ -98,7 +109,7 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
 
         return $connection->transaction(function () use ($connection, $accountId, $characterName, $targetClassCode): CharacterServiceResult {
             $this->ensureAccountIsOffline($connection, $accountId);
-            $character = $this->lockedCharacter($connection, $accountId, $characterName);
+            $character = $this->lockedCharacter($connection, $accountId, $characterName, ['Inventory']);
 
             if (! $character instanceof stdClass) {
                 throw new CharacterServiceRejected(CharacterServiceBlockReason::CharacterNotFound, 404);
@@ -107,6 +118,7 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
             $currentClassCode = (int) $character->Class;
 
             if ($currentClassCode !== $targetClassCode) {
+                $this->ensureNothingIsEquipped($character->Inventory);
                 $updatedRows = $connection->table('Character')
                     ->where('AccountID', $accountId)
                     ->where('Name', $characterName)
@@ -123,6 +135,23 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
                 after: ['name' => $characterName, 'class_code' => $targetClassCode],
             );
         }, 3);
+    }
+
+    /**
+     * Confirms an owned character wears nothing before the class change is charged.
+     *
+     * @throws CharacterServiceRejected When an item is equipped.
+     */
+    public function ensureClassCanChange(string $accountId, string $characterName): void
+    {
+        $inventory = $this->database
+            ->connection('game')
+            ->table('Character')
+            ->where('AccountID', $accountId)
+            ->where('Name', $characterName)
+            ->value('Inventory');
+
+        $this->ensureNothingIsEquipped($inventory);
     }
 
     /**
@@ -165,7 +194,10 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
                 throw new CharacterServiceRejected(CharacterServiceBlockReason::MaximumResetsReached);
             }
 
-            $resultingPoints = $policy->pointsFor($resultingResets);
+            $resultingPoints = $policy->pointsFor(
+                resultingResets: $resultingResets,
+                grandResets: (int) $character->{$this->grandResetColumn()},
+            );
 
             if ($resultingPoints > self::MAXIMUM_LEVEL_UP_POINTS) {
                 throw new CharacterServiceRejected(CharacterServiceBlockReason::PointLimitExceeded);
@@ -270,18 +302,21 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
     }
 
     /**
-     * Locks and returns one ownership-scoped character identity.
+     * Locks and returns one ownership-scoped character identity with any further columns the caller checks.
+     *
+     * @param  list<string>  $additionalColumns
      */
     private function lockedCharacter(
         ConnectionInterface $connection,
         string $accountId,
         string $characterName,
+        array $additionalColumns = [],
     ): ?stdClass {
         $character = $connection->table('Character')
             ->where('AccountID', $accountId)
             ->where('Name', $characterName)
             ->lockForUpdate()
-            ->first(['Name', 'Class']);
+            ->first(['Name', 'Class', ...$additionalColumns]);
 
         return $character instanceof stdClass ? $character : null;
     }
@@ -301,6 +336,7 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
             'LevelUpPoint',
             'Money',
             $this->resetColumn(),
+            $this->grandResetColumn(),
         ];
 
         foreach ($this->versionProfile->stats() as $statDefinition) {
@@ -360,10 +396,14 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
      */
     private function ensureAccountIsOffline(ConnectionInterface $connection, string $accountId): void
     {
-        $connectStatus = $connection->table('MEMB_STAT')
-            ->where('memb___id', $accountId)
-            ->lockForUpdate()
-            ->value('ConnectStat');
+        $connectionQuery = $connection->table('MEMB_STAT')
+            ->where('memb___id', $accountId);
+
+        if ($this->canLockConnectionState($connection)) {
+            $connectionQuery->lockForUpdate();
+        }
+
+        $connectStatus = $connectionQuery->value('ConnectStat');
 
         if (GameAccountWriteStatus::blocksWrites($connectStatus)) {
             throw new CharacterServiceRejected(CharacterServiceBlockReason::CharacterOnline);
@@ -379,6 +419,86 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
             before: ['name' => $currentName, 'class_code' => $classCode],
             after: ['name' => $newName, 'class_code' => $classCode],
         );
+    }
+
+    /**
+     * Reports whether the game role may lock the account's connection row during a character write.
+     */
+    protected function canLockConnectionState(ConnectionInterface $connection): bool
+    {
+        return true;
+    }
+
+    /**
+     * Matches characters that already use the requested name under the active schema's uniqueness rule.
+     */
+    protected function whereRequestedName(
+        ConnectionInterface $connection,
+        Builder $query,
+        string $newName,
+    ): void {
+        $query->where('Name', $newName);
+    }
+
+    /**
+     * Rejects an inventory with an item in the equipment places 0 to 11.
+     *
+     * A missing or shorter inventory has no equipment section and therefore passes.
+     *
+     * @throws CharacterServiceRejected When an item is equipped.
+     */
+    private function ensureNothingIsEquipped(mixed $storedInventory): void
+    {
+        $inventory = $this->inventoryBytes($storedInventory);
+        $slotBytes = $this->itemSlotBytes();
+
+        if (strlen($inventory) < self::EQUIPMENT_SLOTS * $slotBytes) {
+            return;
+        }
+
+        for ($slot = 0; $slot < self::EQUIPMENT_SLOTS; $slot++) {
+            $slotBinary = substr($inventory, $slot * $slotBytes, $slotBytes);
+
+            if (! $this->itemSlotIsEmpty($slotBinary)) {
+                throw new CharacterServiceRejected(CharacterServiceBlockReason::EquippedItems);
+            }
+        }
+    }
+
+    /**
+     * Reads inventory bytes from a string or from the stream some database drivers return.
+     */
+    private function inventoryBytes(mixed $storedInventory): string
+    {
+        $inventory = is_resource($storedInventory)
+            ? stream_get_contents($storedInventory)
+            : ($storedInventory ?? '');
+
+        if (! is_string($inventory)) {
+            throw new UnexpectedValueException('The game database returned an unsupported inventory value.');
+        }
+
+        return $inventory;
+    }
+
+    /**
+     * Returns the size of one stored item; 97d+99i and 1.0M share the ten-byte format.
+     */
+    protected function itemSlotBytes(): int
+    {
+        return ItemCodec97d99i::SLOT_BYTES;
+    }
+
+    /**
+     * Recognizes an empty place as the game does: item index 255 together with the high bit of byte 7.
+     */
+    protected function itemSlotIsEmpty(string $slotBinary): bool
+    {
+        $itemIndex = ord($slotBinary[0]);
+        $itemFlags = ord($slotBinary[7]);
+
+        return $itemIndex === self::EMPTY_ITEM_INDEX
+            && ($itemFlags & self::EMPTY_ITEM_FLAG) !== 0;
     }
 
     /**
@@ -406,5 +526,13 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
     protected function resetColumn(): string
     {
         return 'Resets';
+    }
+
+    /**
+     * Returns the legacy column holding the character's grand-reset counter.
+     */
+    protected function grandResetColumn(): string
+    {
+        return 'GrandResets';
     }
 }

@@ -5,13 +5,25 @@
 <div class="mt-7 grid gap-6 md:grid-cols-2">
     @foreach ([
         'grandResetRequiredLevel' => ['grand_reset_required_level', 'grand_reset_required_level_help', 1, 400, 1],
-        'grandResetRequiredResets' => ['grand_reset_required_resets', 'grand_reset_required_resets_help', 1, $settings['maximumResets'], 1],
+        'grandResetRequiredResets' => ['grand_reset_required_resets', 'grand_reset_required_resets_help', 1, 10000, 1],
         'maximumGrandResets' => ['maximum_grand_resets', 'maximum_grand_resets_help', 1, 10000, 1],
         'grandResetBaseZenCost' => ['grand_reset_zen_cost', 'grand_reset_zen_cost_help', 0, 2000000000, 1000000],
         'grandResetPoints' => ['grand_reset_points', 'grand_reset_points_help', 0, 2000000000, 1],
     ] as $field => [$label, $help, $minimum, $maximum, $step])
         <label class="field-group"><span>{{ __('ui.admin.'.$label) }}</span><input type="number" name="{{ $field }}" value="{{ old($field, $settings[$field]) }}" min="{{ $minimum }}" max="{{ $maximum }}" step="{{ $step }}" required><small>{{ __('ui.admin.'.$help) }}</small></label>
     @endforeach
+    @if ($vipRulesAvailable)
+        @foreach ([
+            'grandResetVipRequiredLevel' => ['grand_reset_vip_required_level', 'vip_required_level_help', 1, 400, 1],
+            'grandResetVipBaseZenCost' => ['grand_reset_vip_zen_cost', 'vip_base_zen_cost_help', 0, 2000000000, 1],
+        ] as $field => [$label, $help, $minimum, $maximum, $step])
+            <label class="field-group">
+                <span>{{ __('ui.admin.'.$label) }}</span>
+                <input type="number" name="{{ $field }}" value="{{ old($field, $settings[$field]) }}" min="{{ $minimum }}" max="{{ $maximum }}" step="{{ $step }}" placeholder="{{ __('ui.admin.vip_value_placeholder') }}">
+                <small>{{ __('ui.admin.'.$help) }}</small>
+            </label>
+        @endforeach
+    @endif
     <label class="field-group"><span>{{ __('ui.admin.grand_reset_points_mode') }}</span><select name="grandResetPointsMode">
         @foreach (['add_fixed' => 'grand_points_add_fixed', 'add_cumulative' => 'grand_points_add_cumulative', 'fixed_cumulative' => 'grand_points_fixed_cumulative', 'fixed' => 'grand_points_fixed'] as $value => $label)
             <option value="{{ $value }}" @selected(old('grandResetPointsMode', $settings['grandResetPointsMode']) === $value)>{{ __('ui.admin.'.$label) }}</option>

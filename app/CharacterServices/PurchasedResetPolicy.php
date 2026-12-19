@@ -13,6 +13,8 @@ final readonly class PurchasedResetPolicy
 {
     /**
      * Creates the minimal reset policy required inside the game write boundary.
+     *
+     * @param  int  $resetPointsPerGrandReset  Extra points for each grand reset the character has.
      */
     public function __construct(
         public int $maximumResets,
@@ -20,6 +22,7 @@ final readonly class PurchasedResetPolicy
         public PointsMode $pointsMode,
         public int $pointsPerReset,
         public InventoryPolicy $inventoryPolicy,
+        public int $resetPointsPerGrandReset = 0,
     ) {}
 
     /**
@@ -33,11 +36,14 @@ final readonly class PurchasedResetPolicy
             pointsMode: $settings->pointsMode,
             pointsPerReset: $settings->pointsPerReset,
             inventoryPolicy: $settings->inventoryPolicy,
+            resetPointsPerGrandReset: $settings->resetPointsPerGrandReset,
         );
     }
 
     /**
      * Restores the immutable rules recorded with a pending operation.
+     *
+     * Operations recorded before the grand-reset bonus existed carry no bonus.
      *
      * @param  array<string, bool|int|string>  $snapshot
      */
@@ -49,34 +55,43 @@ final readonly class PurchasedResetPolicy
             pointsMode: PointsMode::from((string) $snapshot['points_mode']),
             pointsPerReset: (int) $snapshot['points_per_reset'],
             inventoryPolicy: InventoryPolicy::from((string) $snapshot['inventory_policy']),
+            resetPointsPerGrandReset: (int) ($snapshot['reset_points_per_grand_reset'] ?? 0),
         );
     }
 
     /**
      * Calculates the unallocated points produced by the final purchased reset.
+     *
+     * Uses the same formula and lasting grand-reset bonus as an ordinary reset.
      */
-    public function pointsFor(int $resultingResets): int
+    public function pointsFor(int $resultingResets, int $grandResets): int
     {
-        if ($this->pointsMode === PointsMode::Fixed) {
-            return $this->pointsPerReset;
-        }
-
-        return $this->pointsPerReset * max(1, $resultingResets);
+        return $this->pointsMode->pointsFor($resultingResets, $this->pointsPerReset)
+            + ($this->resetPointsPerGrandReset * max(0, $grandResets));
     }
 
     /**
      * Converts the policy to the operation's durable settings snapshot.
      *
+     * The bonus is written only when it is used. Season 21 hashes this snapshot into its native
+     * receipt, so an operation recorded before the bonus existed must keep the same content.
+     *
      * @return array<string, bool|int|string>
      */
     public function toSnapshot(): array
     {
-        return [
+        $snapshot = [
             'maximum_resets' => $this->maximumResets,
             'clear_stats' => $this->clearStats,
             'points_mode' => $this->pointsMode->value,
             'points_per_reset' => $this->pointsPerReset,
             'inventory_policy' => $this->inventoryPolicy->value,
         ];
+
+        if ($this->resetPointsPerGrandReset > 0) {
+            $snapshot['reset_points_per_grand_reset'] = $this->resetPointsPerGrandReset;
+        }
+
+        return $snapshot;
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Game\Repositories;
 
+use App\Game\AccountVipStatus;
 use App\Game\Contracts\CharacterResetRepository;
 use App\Game\Data\AccountCharacter;
 use App\Game\GameAccountWriteStatus;
@@ -69,6 +70,7 @@ final readonly class SqlServerMuDevsSeason21CharacterResetRepository implements 
             $character = $this->mapCharacter(
                 row: $characterRow,
                 online: GameAccountWriteStatus::blocksWrites($connectStatus),
+                vipActive: AccountVipStatus::isActive($connection, $accountId, lockAccount: true),
             );
             $preview = $this->previewCharacterReset->handle(
                 character: $character,
@@ -162,7 +164,7 @@ final readonly class SqlServerMuDevsSeason21CharacterResetRepository implements 
     /**
      * Maps the locked legacy row to the reset preview boundary.
      */
-    private function mapCharacter(stdClass $row, bool $online): AccountCharacter
+    private function mapCharacter(stdClass $row, bool $online, bool $vipActive): AccountCharacter
     {
         $classCode = (int) $row->Class;
         $stats = [];
@@ -192,6 +194,7 @@ final readonly class SqlServerMuDevsSeason21CharacterResetRepository implements 
             energy: $stats['energy'] ?? 0,
             map: '',
             online: $online,
+            vipActive: $vipActive,
             additionalStats: $additionalStats,
         );
     }

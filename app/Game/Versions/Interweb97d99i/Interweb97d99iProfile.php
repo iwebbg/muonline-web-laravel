@@ -2,8 +2,10 @@
 
 namespace App\Game\Versions\Interweb97d99i;
 
+use App\Game\Contracts\CharacterServiceRepository;
 use App\Game\Contracts\EventRankingRepository;
 use App\Game\Contracts\ItemSerialRepository;
+use App\Game\Repositories\Interweb97d99iCharacterServiceRepository;
 use App\Game\Repositories\Interweb97d99iEventRankingRepository;
 use App\Game\Repositories\Postgres97d99iItemSerialRepository;
 use App\Game\Versions\GameVersionCapabilities;
@@ -27,21 +29,23 @@ final class Interweb97d99iProfile extends Version97d99iProfile
     }
 
     /**
-     * Returns the 97d+99i capabilities plus the server's own event ranking.
+     * Returns the 97d+99i capabilities plus the server's own event ranking and class-change rules.
      */
     public function capabilities(): GameVersionCapabilities
     {
         return new GameVersionCapabilities(
             grandResets: true,
             characterVip: true,
+            vipResetRules: true,
             billingRecord: true,
             nativeCredits: true,
             eventRanking: true,
+            classChangeReplacesSkills: true,
         );
     }
 
     /**
-     * Returns the SQL adapters, replacing the stored-procedure serial source with the PostgreSQL function.
+     * Returns the SQL adapters, replacing the pieces that depend on PostgreSQL or on the server's own triggers.
      *
      * @return array<class-string, class-string>
      */
@@ -49,6 +53,7 @@ final class Interweb97d99iProfile extends Version97d99iProfile
     {
         $bindings = parent::repositoryBindings();
         $bindings[ItemSerialRepository::class] = Postgres97d99iItemSerialRepository::class;
+        $bindings[CharacterServiceRepository::class] = Interweb97d99iCharacterServiceRepository::class;
         $bindings[EventRankingRepository::class] = Interweb97d99iEventRankingRepository::class;
 
         return $bindings;

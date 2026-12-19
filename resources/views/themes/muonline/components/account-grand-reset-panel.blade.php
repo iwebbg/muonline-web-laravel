@@ -64,7 +64,12 @@
                     </div>
                     <div class="outcome-card">
                         <span>{{ __('ui.account.grand_reset_required_level') }}</span>
-                        <strong x-text="grandResetPreview.requiredLevel.toLocaleString()"></strong>
+                        <strong x-text="requiredLevelLabel(grandResetPreview)"></strong>
+                        <small
+                            class="mt-1 block text-xs text-steel"
+                            x-show="grandResetPreview.vipRequiredLevel !== null"
+                            x-text="appliedLevelNote(grandResetPreview)"
+                        ></small>
                     </div>
                     <div class="outcome-card">
                         <span>{{ __('ui.account.grand_reset_required_resets') }}</span>
@@ -81,6 +86,12 @@
                             : @js(__('ui.account.preserved'))"></strong>
                     </div>
                 </div>
+
+                <p
+                    class="mt-6 rounded-2xl border border-gold/20 bg-gold/5 p-4 text-sm leading-6 text-silver"
+                    x-show="grandResetPreview.lastingBonusPoints > 0"
+                    x-text="grandResetLastingBonusNote"
+                ></p>
 
                 <div
                     class="mt-6 rounded-2xl border p-4 text-sm leading-6"

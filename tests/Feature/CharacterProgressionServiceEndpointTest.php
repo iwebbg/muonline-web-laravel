@@ -40,7 +40,7 @@ final class CharacterProgressionServiceEndpointTest extends TestCase
         $database->purge('game');
         $connection = $database->connection('game');
         $connection->statement('CREATE TABLE MEMB_STAT (memb___id TEXT PRIMARY KEY, ConnectStat INTEGER NULL)');
-        $connection->statement('CREATE TABLE Character (AccountID TEXT NOT NULL, Name TEXT PRIMARY KEY, Class INTEGER NOT NULL, cLevel INTEGER NULL, LevelUpPoint INTEGER NULL, Experience INTEGER NULL, Strength INTEGER NULL, Dexterity INTEGER NULL, Vitality INTEGER NULL, Energy INTEGER NULL, Money INTEGER NULL, MapNumber INTEGER NULL, Resets INTEGER NULL, GrandResets INTEGER NULL)');
+        $connection->statement('CREATE TABLE Character (AccountID TEXT NOT NULL, Name TEXT PRIMARY KEY, Class INTEGER NOT NULL, cLevel INTEGER NULL, LevelUpPoint INTEGER NULL, Experience INTEGER NULL, Strength INTEGER NULL, Dexterity INTEGER NULL, Vitality INTEGER NULL, Energy INTEGER NULL, Money INTEGER NULL, MapNumber INTEGER NULL, Resets INTEGER NULL, GrandResets INTEGER NULL, IsVip INTEGER NOT NULL DEFAULT 0, VipExpirationTime INTEGER NOT NULL DEFAULT 0)');
 
         $this->mock(GameAccountLookupRepository::class, function (MockInterface $mock): void {
             $mock->shouldReceive('exists')->andReturnTrue();

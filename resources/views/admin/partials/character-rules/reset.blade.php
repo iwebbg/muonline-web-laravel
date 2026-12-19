@@ -17,6 +17,7 @@
         'maximumStat' => ['maximum_stat', 'maximum_stat_help', 1, $maximumStatLimit, 1],
         'baseZenCost' => ['base_zen_cost', 'base_zen_cost_help', 0, 2000000000, 1000000],
         'pointsPerReset' => ['points_per_reset', 'points_per_reset_help', 0, $maximumStatLimit, 1],
+        'resetPointsPerGrandReset' => ['reset_points_per_grand_reset', 'reset_points_per_grand_reset_help', 0, 1000000, 1],
     ] as $field => [$label, $help, $minimum, $maximum, $step])
         <label class="field-group">
             <span>{{ __('ui.admin.'.$label) }}</span>
@@ -24,6 +25,18 @@
             <small>{{ __('ui.admin.'.$help, $help === 'maximum_stat_help' ? ['version' => $currentGameServerVersion] : []) }}</small>
         </label>
     @endforeach
+    @if ($vipRulesAvailable)
+        @foreach ([
+            'vipRequiredLevel' => ['vip_required_level', 'vip_required_level_help', 1, 400, 1],
+            'vipBaseZenCost' => ['vip_base_zen_cost', 'vip_base_zen_cost_help', 0, 2000000000, 1],
+        ] as $field => [$label, $help, $minimum, $maximum, $step])
+            <label class="field-group">
+                <span>{{ __('ui.admin.'.$label) }}</span>
+                <input type="number" name="{{ $field }}" value="{{ old($field, $settings[$field]) }}" min="{{ $minimum }}" max="{{ $maximum }}" step="{{ $step }}" placeholder="{{ __('ui.admin.vip_value_placeholder') }}">
+                <small>{{ __('ui.admin.'.$help) }}</small>
+            </label>
+        @endforeach
+    @endif
     <label class="field-group">
         <span>{{ __('ui.admin.points_calculation') }}</span>
         <select name="pointsMode">

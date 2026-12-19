@@ -45,7 +45,7 @@ final class HallOfFameTest extends TestCase
             .'LevelUpPoint INTEGER NOT NULL, Strength INTEGER NOT NULL, Dexterity INTEGER NOT NULL, '
             .'Vitality INTEGER NOT NULL, Energy INTEGER NOT NULL, PkLevel INTEGER NOT NULL, '
             .'PkCount INTEGER NOT NULL, PkTime INTEGER NOT NULL, Money INTEGER NOT NULL, '
-            .'Resets INTEGER NOT NULL, GrandResets INTEGER NOT NULL)',
+            .'Resets INTEGER NOT NULL, GrandResets INTEGER NOT NULL, IsVip INTEGER NOT NULL DEFAULT 0, VipExpirationTime INTEGER NOT NULL DEFAULT 0)',
         );
 
         foreach (['Alpha', 'Bravo', 'Charlie', 'Delta', 'Echo'] as $name) {

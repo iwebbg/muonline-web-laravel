@@ -17,7 +17,8 @@ final class CharacterEditLimits
 
     public const int MAXIMUM_LEVEL = 400;
 
-    public const int MAXIMUM_LEVEL_UP_POINTS = 32_767;
+    /** LevelUpPoint is a signed 32-bit column in every supported schema, unlike the 16-bit attributes. */
+    public const int MAXIMUM_LEVEL_UP_POINTS = 2_147_483_647;
 
     public const int MAXIMUM_PK_LEVEL = 6;
 

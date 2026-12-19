@@ -58,9 +58,19 @@
                         <span>{{ __('ui.account.reset_points') }}</span>
                         <strong x-text="resetPreview.resultingPoints.toLocaleString()"></strong>
                     </div>
+                    <div class="outcome-card" x-show="resetPreview.grandResetBonusPoints > 0">
+                        <span>{{ __('ui.account.reset_grand_bonus_points') }}</span>
+                        <strong x-text="`+${resetPreview.grandResetBonusPoints.toLocaleString()}`"></strong>
+                        <small class="mt-1 block text-xs text-steel">{{ __('ui.account.reset_grand_bonus_points_help') }}</small>
+                    </div>
                     <div class="outcome-card">
                         <span>{{ __('ui.account.required_level') }}</span>
-                        <strong x-text="resetPreview.requiredLevel.toLocaleString()"></strong>
+                        <strong x-text="requiredLevelLabel(resetPreview)"></strong>
+                        <small
+                            class="mt-1 block text-xs text-steel"
+                            x-show="resetPreview.vipRequiredLevel !== null"
+                            x-text="appliedLevelNote(resetPreview)"
+                        ></small>
                     </div>
                     <div class="outcome-card">
                         <span>{{ __('ui.account.maximum_resets') }}</span>

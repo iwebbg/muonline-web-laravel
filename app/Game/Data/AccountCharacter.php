@@ -13,6 +13,7 @@ final readonly class AccountCharacter
      * Creates an immutable character record for the account dashboard.
      *
      * @param  array<string, int>  $additionalStats
+     * @param  bool  $vipActive  Whether paid VIP time applies to this character right now.
      */
     public function __construct(
         public string $name,
@@ -33,6 +34,7 @@ final readonly class AccountCharacter
         public array $additionalStats = [],
         public string $imagePosition = 'center top',
         public ?int $masterLevel = null,
+        public bool $vipActive = false,
     ) {}
 
     /**
