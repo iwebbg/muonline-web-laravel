@@ -220,7 +220,7 @@ final readonly class ExecuteCharacterService
     }
 
     /**
-     * Purchases a supported reset package without Zen cost or reset rewards.
+     * Purchases a supported reset package without Zen cost or reset rewards, once per key.
      */
     public function purchaseResets(
         string $accountId,
@@ -230,6 +230,27 @@ final readonly class ExecuteCharacterService
     ): CharacterServiceOperation {
         $this->ensureWritesAreEnabled();
         $this->ensurePackageCountIsSupported($resetCount);
+
+        return $this->oneRequestAtATime(
+            $idempotencyKey,
+            fn (): CharacterServiceOperation => $this->performResetPurchase(
+                $accountId,
+                $characterName,
+                $resetCount,
+                $idempotencyKey,
+            ),
+        );
+    }
+
+    /**
+     * Resolves or creates the reset-package operation behind one key and performs it.
+     */
+    private function performResetPurchase(
+        string $accountId,
+        string $characterName,
+        int $resetCount,
+        string $idempotencyKey,
+    ): CharacterServiceOperation {
         $existing = CharacterServiceOperation::query()->where('idempotency_key', $idempotencyKey)->first();
         $requestHash = $this->requestHash(
             $accountId,
@@ -293,7 +314,7 @@ final readonly class ExecuteCharacterService
     }
 
     /**
-     * Purchases one supported package of unallocated LevelUpPoints.
+     * Purchases one supported package of unallocated LevelUpPoints, once per key.
      */
     public function purchaseLevelUpPoints(
         string $accountId,
@@ -303,6 +324,27 @@ final readonly class ExecuteCharacterService
     ): CharacterServiceOperation {
         $this->ensureWritesAreEnabled();
         $this->ensurePackageCountIsSupported($packageCount);
+
+        return $this->oneRequestAtATime(
+            $idempotencyKey,
+            fn (): CharacterServiceOperation => $this->performLevelUpPointsPurchase(
+                $accountId,
+                $characterName,
+                $packageCount,
+                $idempotencyKey,
+            ),
+        );
+    }
+
+    /**
+     * Resolves or creates the points-package operation behind one key and performs it.
+     */
+    private function performLevelUpPointsPurchase(
+        string $accountId,
+        string $characterName,
+        int $packageCount,
+        string $idempotencyKey,
+    ): CharacterServiceOperation {
         $existing = CharacterServiceOperation::query()->where('idempotency_key', $idempotencyKey)->first();
         $settings = $this->economySettingReader->current();
         $pointCount = $existing instanceof CharacterServiceOperation

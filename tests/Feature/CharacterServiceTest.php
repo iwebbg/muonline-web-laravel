@@ -15,7 +15,10 @@ use App\Models\WalletTransaction;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Sleep;
 use Mockery\MockInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -45,7 +48,7 @@ final class CharacterServiceTest extends TestCase
         $database->purge('game');
         $connection = $database->connection('game');
         $connection->statement('CREATE TABLE MEMB_STAT (memb___id TEXT PRIMARY KEY, ConnectStat INTEGER NULL)');
-        $connection->statement('CREATE TABLE Character (AccountID TEXT NOT NULL, Name TEXT PRIMARY KEY, Class INTEGER NOT NULL, MarryName TEXT NULL, cLevel INTEGER NULL, LevelUpPoint INTEGER NULL, Experience INTEGER NULL, Strength INTEGER NULL, Dexterity INTEGER NULL, Vitality INTEGER NULL, Energy INTEGER NULL, Money INTEGER NULL, Resets INTEGER NULL, GrandResets INTEGER NULL)');
+        $connection->statement('CREATE TABLE Character (AccountID TEXT NOT NULL, Name TEXT PRIMARY KEY, Class INTEGER NOT NULL, Inventory BLOB NULL, MarryName TEXT NULL, cLevel INTEGER NULL, LevelUpPoint INTEGER NULL, Experience INTEGER NULL, Strength INTEGER NULL, Dexterity INTEGER NULL, Vitality INTEGER NULL, Energy INTEGER NULL, Money INTEGER NULL, Resets INTEGER NULL, GrandResets INTEGER NULL)');
         $connection->statement('CREATE TABLE AccountCharacter (Id TEXT PRIMARY KEY, GameID1 TEXT NULL, GameID2 TEXT NULL, GameID3 TEXT NULL, GameID4 TEXT NULL, GameID5 TEXT NULL, GameIDC TEXT NULL)');
         $connection->statement('CREATE TABLE Guild (G_Name TEXT PRIMARY KEY, G_Master TEXT NULL)');
         $connection->statement('CREATE TABLE GuildMember (Name TEXT PRIMARY KEY, G_Name TEXT NOT NULL)');
@@ -124,6 +127,74 @@ final class CharacterServiceTest extends TestCase
         $this->assertSame(600, AccountWallet::query()->sole()->balance);
         $this->assertSame(17, $operation->before_snapshot['class_code']);
         $this->assertSame(33, $operation->after_snapshot['class_code']);
+    }
+
+    /**
+     * Confirms an equipped item stops a class change before any Credit moves.
+     */
+    public function test_class_change_with_an_equipped_item_is_rejected_without_charge(): void
+    {
+        $this->enableServices(renamePrice: 250, classChangePrice: 400);
+        $this->wallet('owner', 1000);
+        $this->insertCharacter('owner', 'WornHero', 17);
+        $this->mockCharacter('owner', 'WornHero', 17);
+        $equippedSword = "\x00\x00\x14\x00\x00\x00\x01\x00\xFF\xFF";
+        $this->game()->table('Character')->update(['Inventory' => $equippedSword.str_repeat("\xFF", 750)]);
+
+        try {
+            $this->service()->changeClass(
+                accountId: 'owner',
+                characterName: 'WornHero',
+                targetFamily: 'elf',
+                idempotencyKey: '1d0a2a4c-9a6b-4d5b-8a7e-1a2b3c4d5e6f',
+            );
+            $this->fail('A character wearing an item must not change class.');
+        } catch (CharacterServiceRejected $exception) {
+            $this->assertSame('equipped_items', $exception->reason->value);
+        }
+
+        $this->assertSame(17, $this->game()->table('Character')->value('Class'));
+        $this->assertSame(1000, AccountWallet::query()->sole()->balance);
+        $this->assertDatabaseCount('wallet_transactions', 0);
+    }
+
+    /**
+     * Confirms a reset or points request whose key is still being processed neither charges nor applies.
+     */
+    #[DataProvider('progressionPackages')]
+    public function test_progression_package_for_a_key_in_progress_is_not_applied(string $method): void
+    {
+        $this->enableServices(renamePrice: 250, classChangePrice: 400);
+        $this->wallet('owner', 2_000);
+        $this->insertCharacter('owner', 'BusyHero', 17, resets: 2, points: 1_200);
+        $this->mockCharacter('owner', 'BusyHero', 17, resets: 2, points: 1_200);
+        $idempotencyKey = 'b3c1d7a2-5e0f-4c39-9f0b-7a6d5c4b3a21';
+        Sleep::fake(syncWithCarbon: true);
+        $this->assertTrue(Cache::lock('character-service:'.$idempotencyKey, 60)->get());
+
+        try {
+            $this->service()->{$method}('owner', 'BusyHero', 1, $idempotencyKey);
+            $this->fail('A second request must wait for the first one.');
+        } catch (CharacterServiceRejected $exception) {
+            $this->assertSame('operation_in_progress', $exception->reason->value);
+        }
+
+        $character = $this->game()->table('Character')->first();
+        $this->assertSame(2, $character->Resets);
+        $this->assertSame(1_200, $character->LevelUpPoint);
+        $this->assertSame(2_000, AccountWallet::query()->sole()->balance);
+        $this->assertDatabaseCount('character_service_operations', 0);
+    }
+
+    /**
+     * Lists the purchase methods whose effect would add up if it were applied twice.
+     *
+     * @return iterable<string, array{string}>
+     */
+    public static function progressionPackages(): iterable
+    {
+        yield 'resets' => ['purchaseResets'];
+        yield 'points' => ['purchaseLevelUpPoints'];
     }
 
     /**
