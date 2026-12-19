@@ -1,6 +1,7 @@
 @props([
     'economySettings',
     'walletBalance',
+    'classChangeReplacesSkills' => false,
     'characterRenameIdempotencyKey',
     'characterClassChangeIdempotencyKey',
     'characterResetPurchaseIdempotencyKey',
@@ -149,6 +150,24 @@
                         @enderror
                         <p class="mt-2 text-xs leading-5 text-silver">{{ __('ui.account.character_class_tier_notice') }}</p>
                     </div>
+
+                    @if ($classChangeReplacesSkills)
+                        <div class="rounded-2xl border border-amber-300/20 bg-amber-300/7 p-4 text-sm leading-6 text-amber-100">
+                            <strong class="block">{{ __('ui.account.character_class_change_consequences_title') }}</strong>
+                            <ul class="mt-2 list-disc space-y-1 pl-5">
+                                @foreach (__('ui.account.character_class_change_consequences') as $consequence)
+                                    <li>{{ $consequence }}</li>
+                                @endforeach
+                            </ul>
+                            <label class="mt-4 flex items-start gap-3">
+                                <input type="checkbox" name="consequences_accepted" value="1" class="mt-1 size-4 shrink-0 accent-amber-400" required>
+                                <span>{{ __('ui.account.character_class_change_consequences_accept') }}</span>
+                            </label>
+                            @error('consequences_accepted')
+                                <p class="mt-2 text-red-200" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+                    @endif
 
                     <div class="flex flex-col gap-3 border-t border-white/8 pt-5 sm:flex-row sm:items-center sm:justify-between">
                         <p class="text-sm text-steel">{{ __('ui.account.character_class_change_confirm_help') }}</p>

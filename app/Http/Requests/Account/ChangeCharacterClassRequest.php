@@ -29,15 +29,33 @@ final class ChangeCharacterClassRequest extends FormRequest
      */
     public function rules(): array
     {
+        $versionProfile = app(GameVersionProfile::class);
         $families = array_values(array_unique(array_map(
             static fn (CharacterClassDefinition $definition): string => $definition->family,
-            app(GameVersionProfile::class)->classes(),
+            $versionProfile->classes(),
         )));
-
-        return [
+        $rules = [
             'character_name' => ['required', 'string', 'between:1,10', 'regex:/\A[A-Za-z0-9_-]+\z/'],
             'target_family' => ['required', 'string', Rule::in($families)],
             'idempotency_key' => ['required', 'uuid'],
+        ];
+
+        if ($versionProfile->capabilities()->classChangeReplacesSkills) {
+            $rules['consequences_accepted'] = ['accepted'];
+        }
+
+        return $rules;
+    }
+
+    /**
+     * Explains in the player's language why the purchase did not start.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'consequences_accepted.accepted' => __('ui.account.character_class_change_consequences_required'),
         ];
     }
 }

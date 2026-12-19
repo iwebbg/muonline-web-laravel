@@ -27,4 +27,6 @@ enum CharacterServiceBlockReason: string
     case InsufficientCredits = 'insufficient_credits';
     case IdempotencyConflict = 'idempotency_conflict';
     case OperationInProgress = 'operation_in_progress';
+    case UnexpectedError = 'unexpected_error';
+    case RefundUnconfirmed = 'refund_unconfirmed';
 }

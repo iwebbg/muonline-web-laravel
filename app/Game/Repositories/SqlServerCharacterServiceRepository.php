@@ -12,6 +12,7 @@ use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Reset\InventoryPolicy;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\Query\Builder;
 use InvalidArgumentException;
 use stdClass;
 
@@ -26,7 +27,7 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
      * Creates the repository with the isolated game database manager.
      */
     public function __construct(
-        private DatabaseManager $database,
+        protected DatabaseManager $database,
         private GameVersionProfile $versionProfile,
     ) {}
 
@@ -55,8 +56,9 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
                 throw new CharacterServiceRejected(CharacterServiceBlockReason::SameName);
             }
 
-            $nameTaken = $connection->table('Character')
-                ->where('Name', $newName)
+            $nameQuery = $connection->table('Character');
+            $this->whereRequestedName($connection, $nameQuery, $newName);
+            $nameTaken = $nameQuery
                 ->lockForUpdate()
                 ->exists();
 
@@ -107,6 +109,7 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
             $currentClassCode = (int) $character->Class;
 
             if ($currentClassCode !== $targetClassCode) {
+                $this->ensureLockedCharacterCanChangeClass($connection, $accountId, $characterName);
                 $updatedRows = $connection->table('Character')
                     ->where('AccountID', $accountId)
                     ->where('Name', $characterName)
@@ -360,10 +363,14 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
      */
     private function ensureAccountIsOffline(ConnectionInterface $connection, string $accountId): void
     {
-        $connectStatus = $connection->table('MEMB_STAT')
-            ->where('memb___id', $accountId)
-            ->lockForUpdate()
-            ->value('ConnectStat');
+        $connectionQuery = $connection->table('MEMB_STAT')
+            ->where('memb___id', $accountId);
+
+        if ($this->canLockConnectionState($connection)) {
+            $connectionQuery->lockForUpdate();
+        }
+
+        $connectStatus = $connectionQuery->value('ConnectStat');
 
         if (GameAccountWriteStatus::blocksWrites($connectStatus)) {
             throw new CharacterServiceRejected(CharacterServiceBlockReason::CharacterOnline);
@@ -380,6 +387,36 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
             after: ['name' => $newName, 'class_code' => $classCode],
         );
     }
+
+    /**
+     * Reports whether the game role may lock the account's connection row during a character write.
+     */
+    protected function canLockConnectionState(ConnectionInterface $connection): bool
+    {
+        return true;
+    }
+
+    /**
+     * Matches characters that already use the requested name under the active schema's uniqueness rule.
+     */
+    protected function whereRequestedName(
+        ConnectionInterface $connection,
+        Builder $query,
+        string $newName,
+    ): void {
+        $query->where('Name', $newName);
+    }
+
+    /**
+     * Applies profile-specific class-change rules to the row already locked by the running transaction.
+     *
+     * @throws CharacterServiceRejected When the character may not change class now.
+     */
+    protected function ensureLockedCharacterCanChangeClass(
+        ConnectionInterface $connection,
+        string $accountId,
+        string $characterName,
+    ): void {}
 
     /**
      * Updates verified profile-specific name references before the character key changes.

@@ -15,6 +15,7 @@ use App\Economy\WalletCurrency;
 use App\Economy\WalletTransactionType;
 use App\Game\Contracts\AccountReadRepository;
 use App\Game\Contracts\CharacterServiceRepository;
+use App\Game\Contracts\ClassChangePreflightRepository;
 use App\Game\Contracts\JournaledCharacterServiceRepository;
 use App\Game\Operations\CharacterOperationStatus;
 use App\Game\Versions\Contracts\GameVersionProfile;
@@ -22,6 +23,10 @@ use App\Models\CharacterServiceOperation;
 use App\Reset\InventoryPolicy;
 use App\Reset\ResetProfileReader;
 use App\Shop\EconomySettingReader;
+use Closure;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Ramsey\Uuid\Uuid;
 use Throwable;
 
@@ -32,6 +37,10 @@ final readonly class ExecuteCharacterService
 {
     /** @var list<int> */
     private const PACKAGE_COUNTS = [1, 5, 10];
+
+    private const REQUEST_LOCK_SECONDS = 60;
+
+    private const REQUEST_LOCK_WAIT_SECONDS = 10;
 
     /**
      * Creates the action with pricing, ownership, wallet and game write boundaries.
@@ -47,7 +56,7 @@ final readonly class ExecuteCharacterService
     ) {}
 
     /**
-     * Purchases and applies one character rename.
+     * Purchases and applies one character rename, once for every request sharing the same key.
      */
     public function rename(
         string $accountId,
@@ -56,6 +65,49 @@ final readonly class ExecuteCharacterService
         string $idempotencyKey,
     ): CharacterServiceOperation {
         $this->ensureWritesAreEnabled();
+
+        return $this->oneRequestAtATime(
+            $idempotencyKey,
+            fn (): CharacterServiceOperation => $this->purchaseRename(
+                $accountId,
+                $characterName,
+                $newName,
+                $idempotencyKey,
+            ),
+        );
+    }
+
+    /**
+     * Purchases and applies one family-level class change, once for every request sharing the same key.
+     */
+    public function changeClass(
+        string $accountId,
+        string $characterName,
+        string $targetFamily,
+        string $idempotencyKey,
+    ): CharacterServiceOperation {
+        $this->ensureWritesAreEnabled();
+
+        return $this->oneRequestAtATime(
+            $idempotencyKey,
+            fn (): CharacterServiceOperation => $this->purchaseClassChange(
+                $accountId,
+                $characterName,
+                $targetFamily,
+                $idempotencyKey,
+            ),
+        );
+    }
+
+    /**
+     * Resolves or creates the rename operation behind one key and performs it.
+     */
+    private function purchaseRename(
+        string $accountId,
+        string $characterName,
+        string $newName,
+        string $idempotencyKey,
+    ): CharacterServiceOperation {
         $existing = CharacterServiceOperation::query()->where('idempotency_key', $idempotencyKey)->first();
 
         if ($existing instanceof CharacterServiceOperation) {
@@ -104,15 +156,14 @@ final readonly class ExecuteCharacterService
     }
 
     /**
-     * Purchases and applies one family-level class change.
+     * Resolves or creates the class-change operation behind one key and performs it.
      */
-    public function changeClass(
+    private function purchaseClassChange(
         string $accountId,
         string $characterName,
         string $targetFamily,
         string $idempotencyKey,
     ): CharacterServiceOperation {
-        $this->ensureWritesAreEnabled();
         $existing = CharacterServiceOperation::query()->where('idempotency_key', $idempotencyKey)->first();
 
         if ($existing instanceof CharacterServiceOperation) {
@@ -148,6 +199,11 @@ final readonly class ExecuteCharacterService
         }
 
         $targetClass = $this->classChangeResolver->resolve($character->classCode, $targetFamily);
+
+        if ($this->characterServiceRepository instanceof ClassChangePreflightRepository) {
+            $this->characterServiceRepository->ensureClassCanChange($accountId, $characterName);
+        }
+
         $operation = $this->operation(
             idempotencyKey: $idempotencyKey,
             accountId: $accountId,
@@ -384,6 +440,10 @@ final readonly class ExecuteCharacterService
         }
 
         if ($operation->status === CharacterOperationStatus::Failed) {
+            if ($operation->failure_code === CharacterServiceBlockReason::RefundUnconfirmed->value) {
+                $this->failWithRefund($operation, CharacterServiceBlockReason::UnexpectedError);
+            }
+
             throw new CharacterServiceRejected(
                 CharacterServiceBlockReason::tryFrom((string) $operation->failure_code)
                     ?? CharacterServiceBlockReason::OperationInProgress,
@@ -413,6 +473,10 @@ final readonly class ExecuteCharacterService
                 ]);
 
                 throw new CharacterServiceRejected($reason);
+            } catch (Throwable $exception) {
+                $this->logFailure($operation, $exception);
+
+                throw new CharacterServiceRejected(CharacterServiceBlockReason::RefundUnconfirmed, 503);
             }
         }
 
@@ -426,17 +490,16 @@ final readonly class ExecuteCharacterService
                 throw new CharacterServiceRejected(CharacterServiceBlockReason::OperationInProgress, 409);
             }
 
-            $this->refund($operation);
-            $reason = $exception instanceof CharacterServiceRejected
-                ? $exception->reason->value
-                : 'unexpected_error';
-            $operation->update([
-                'status' => CharacterOperationStatus::Failed,
-                'failure_code' => $reason,
-                'completed_at' => now(),
-            ]);
+            if ($exception instanceof CharacterServiceRejected) {
+                $this->failWithRefund($operation, $exception->reason);
 
-            throw $exception;
+                throw $exception;
+            }
+
+            $this->logFailure($operation, $exception);
+            $this->failWithRefund($operation, CharacterServiceBlockReason::UnexpectedError);
+
+            throw new CharacterServiceRejected(CharacterServiceBlockReason::UnexpectedError, 500);
         }
 
         $operation->update([
@@ -503,6 +566,61 @@ final readonly class ExecuteCharacterService
                 (int) $operation->requested_amount,
             ),
         };
+    }
+
+    /**
+     * Lets only one request work on an idempotency key, so a double click waits for the first result.
+     *
+     * @param  Closure(): CharacterServiceOperation  $purchase
+     *
+     * @throws CharacterServiceRejected When the first request is still running after the wait.
+     */
+    private function oneRequestAtATime(string $idempotencyKey, Closure $purchase): CharacterServiceOperation
+    {
+        $lock = Cache::lock('character-service:'.$idempotencyKey, self::REQUEST_LOCK_SECONDS);
+
+        try {
+            return $lock->block(self::REQUEST_LOCK_WAIT_SECONDS, $purchase);
+        } catch (LockTimeoutException) {
+            throw new CharacterServiceRejected(CharacterServiceBlockReason::OperationInProgress, 409);
+        }
+    }
+
+    /**
+     * Closes an operation the game did not apply and returns its Credits.
+     *
+     * The operation is marked as failed with an unconfirmed refund before the Credits move, so an interruption
+     * can never lead to a refunded service being applied. A replay of that state only retries the refund.
+     *
+     * @throws CharacterServiceRejected When the refund could not be confirmed.
+     */
+    private function failWithRefund(CharacterServiceOperation $operation, CharacterServiceBlockReason $reason): void
+    {
+        try {
+            $operation->update([
+                'status' => CharacterOperationStatus::Failed,
+                'failure_code' => CharacterServiceBlockReason::RefundUnconfirmed->value,
+                'completed_at' => now(),
+            ]);
+            $this->refund($operation);
+            $operation->update(['failure_code' => $reason->value]);
+        } catch (Throwable $exception) {
+            $this->logFailure($operation, $exception);
+
+            throw new CharacterServiceRejected(CharacterServiceBlockReason::RefundUnconfirmed, 503);
+        }
+    }
+
+    /**
+     * Logs an unexpected failure with the operation an administrator has to look up.
+     */
+    private function logFailure(CharacterServiceOperation $operation, Throwable $exception): void
+    {
+        Log::error('A paid character service failed unexpectedly.', [
+            'operation_id' => $operation->getKey(),
+            'service_type' => $operation->service_type->value,
+            'exception' => $exception,
+        ]);
     }
 
     /**

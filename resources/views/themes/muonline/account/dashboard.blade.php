@@ -203,6 +203,7 @@
                 <x-account-character-service-modals
                     :economy-settings="$economySettings"
                     :wallet-balance="$walletBalance"
+                    :class-change-replaces-skills="$classChangeReplacesSkills"
                     :character-rename-idempotency-key="$characterRenameIdempotencyKey"
                     :character-class-change-idempotency-key="$characterClassChangeIdempotencyKey"
                     :character-reset-purchase-idempotency-key="$characterResetPurchaseIdempotencyKey"
