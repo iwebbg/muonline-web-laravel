@@ -194,7 +194,10 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
                 throw new CharacterServiceRejected(CharacterServiceBlockReason::MaximumResetsReached);
             }
 
-            $resultingPoints = $policy->pointsFor($resultingResets);
+            $resultingPoints = $policy->pointsFor(
+                resultingResets: $resultingResets,
+                grandResets: (int) $character->{$this->grandResetColumn()},
+            );
 
             if ($resultingPoints > self::MAXIMUM_LEVEL_UP_POINTS) {
                 throw new CharacterServiceRejected(CharacterServiceBlockReason::PointLimitExceeded);
@@ -333,6 +336,7 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
             'LevelUpPoint',
             'Money',
             $this->resetColumn(),
+            $this->grandResetColumn(),
         ];
 
         foreach ($this->versionProfile->stats() as $statDefinition) {
@@ -522,5 +526,13 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
     protected function resetColumn(): string
     {
         return 'Resets';
+    }
+
+    /**
+     * Returns the legacy column holding the character's grand-reset counter.
+     */
+    protected function grandResetColumn(): string
+    {
+        return 'GrandResets';
     }
 }

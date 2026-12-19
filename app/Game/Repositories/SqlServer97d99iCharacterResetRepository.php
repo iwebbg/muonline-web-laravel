@@ -2,8 +2,10 @@
 
 namespace App\Game\Repositories;
 
+use App\Game\CharacterVipStatus;
 use App\Game\Contracts\CharacterResetRepository;
 use App\Game\Data\AccountCharacter;
+use App\Game\GameAccountConnectionState;
 use App\Game\GameAccountWriteStatus;
 use App\Game\Versions\Version97d99i\CharacterBaseStats;
 use App\Game\Versions\Version97d99i\CharacterBaseStatsMapper;
@@ -47,11 +49,7 @@ final readonly class SqlServer97d99iCharacterResetRepository implements Characte
             $characterName,
             $settings,
         ): CharacterResetResult {
-            $connectStatus = $connection
-                ->table('MEMB_STAT')
-                ->where('memb___id', $accountId)
-                ->lockForUpdate()
-                ->value('ConnectStat');
+            $connectStatus = GameAccountConnectionState::lockedConnectStatus($connection, $accountId);
             $characterRow = $connection
                 ->table('Character')
                 ->where('AccountID', $accountId)
@@ -155,6 +153,8 @@ final readonly class SqlServer97d99iCharacterResetRepository implements Characte
             'Money',
             'Resets',
             'GrandResets',
+            'IsVip',
+            'VipExpirationTime',
         ];
     }
 
@@ -179,6 +179,7 @@ final readonly class SqlServer97d99iCharacterResetRepository implements Characte
             energy: (int) $row->Energy,
             map: '',
             online: $online,
+            vipActive: CharacterVipStatus::isActive($row->IsVip ?? null, $row->VipExpirationTime ?? null),
         );
     }
 

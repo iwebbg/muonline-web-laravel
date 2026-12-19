@@ -4,6 +4,7 @@ namespace App\Game\Repositories;
 
 use App\Game\Contracts\CharacterStatResetRepository;
 use App\Game\Data\AccountCharacter;
+use App\Game\GameAccountConnectionState;
 use App\Game\GameAccountWriteStatus;
 use App\Reset\ResetProfileSettings;
 use App\StatReset\Actions\PreviewCharacterStatReset;
@@ -42,11 +43,7 @@ final readonly class SqlServer97d99iCharacterStatResetRepository implements Char
             $characterName,
             $settings,
         ): CharacterStatResetResult {
-            $connectStatus = $connection
-                ->table('MEMB_STAT')
-                ->where('memb___id', $accountId)
-                ->lockForUpdate()
-                ->value('ConnectStat');
+            $connectStatus = GameAccountConnectionState::lockedConnectStatus($connection, $accountId);
             $characterRow = $connection
                 ->table('Character')
                 ->where('AccountID', $accountId)

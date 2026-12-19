@@ -146,7 +146,7 @@ final readonly class SqlServerMuDevsSeason21CharacterServiceRepository implement
             throw new CharacterServiceRejected(CharacterServiceBlockReason::CharacterOnline);
         }
 
-        $columns = ['CharacterIndex', 'Name', 'Class', 'cLevel', 'ResetCount', 'LevelUpPoint', 'Money'];
+        $columns = ['CharacterIndex', 'Name', 'Class', 'cLevel', 'ResetCount', 'MasterResetCount', 'LevelUpPoint', 'Money'];
         foreach ($this->versionProfile->stats() as $definition) {
             $columns[] = $definition->databaseColumn;
         }
@@ -191,7 +191,7 @@ final readonly class SqlServerMuDevsSeason21CharacterServiceRepository implement
         if ($resets > min($policy->maximumResets, self::MAXIMUM_COUNTER)) {
             throw new CharacterServiceRejected(CharacterServiceBlockReason::MaximumResetsReached);
         }
-        $points = $policy->pointsFor($resets);
+        $points = $policy->pointsFor($resets, (int) $character->MasterResetCount);
         if ($points < 0 || $points > self::MAXIMUM_COUNTER) {
             throw new CharacterServiceRejected(CharacterServiceBlockReason::PointLimitExceeded);
         }

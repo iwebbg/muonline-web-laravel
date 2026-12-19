@@ -70,6 +70,11 @@ final readonly class UpdateResetProfile
                     moveToTownX: $profile->move_to_town_x,
                     moveToTownY: $profile->move_to_town_y,
                     moveToTownZenCost: $profile->move_to_town_zen_cost,
+                    resetPointsPerGrandReset: $profile->reset_points_per_grand_reset,
+                    vipRequiredLevel: $profile->vip_required_level,
+                    vipBaseZenCost: $profile->vip_base_zen_cost,
+                    grandResetVipRequiredLevel: $profile->grand_reset_vip_required_level,
+                    grandResetVipBaseZenCost: $profile->grand_reset_vip_base_zen_cost,
                 );
             $revision = ($profile?->revision ?? 0) + 1;
             $attributes = [

@@ -111,6 +111,7 @@ final class MuDevsSeason21Profile implements GameDatabaseProfile, GameDatabaseSc
             grandResets: true,
             characterVip: false,
             accountVip: true,
+            vipResetRules: true,
             journaledIdentityServices: true,
             gameCurrencyExchange: true,
             billingRecord: false,

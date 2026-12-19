@@ -11,12 +11,19 @@ final readonly class ResetPreview
      * Creates an immutable preview with eligibility and before/after values.
      *
      * @param  list<ResetBlockReason>  $blockReasons
+     * @param  int  $requiredLevel  Level that applies to this character now.
+     * @param  int  $normalRequiredLevel  Level without active VIP.
+     * @param  int|null  $vipRequiredLevel  Level with active VIP, or null when both are equal.
+     * @param  int  $grandResetBonusPoints  Part of the resulting points that comes from grand resets.
      */
     public function __construct(
         public string $characterName,
         public bool $eligible,
         public array $blockReasons,
         public int $requiredLevel,
+        public int $normalRequiredLevel,
+        public ?int $vipRequiredLevel,
+        public bool $vipActive,
         public int $maximumResets,
         public int $currentLevel,
         public int $resultingLevel,
@@ -26,6 +33,7 @@ final readonly class ResetPreview
         public int $zenCost,
         public int $resultingZen,
         public int $resultingPoints,
+        public int $grandResetBonusPoints,
         public bool $clearStats,
         public InventoryPolicy $inventoryPolicy,
     ) {}
@@ -33,7 +41,7 @@ final readonly class ResetPreview
     /**
      * Converts the preview to the stable shape consumed by the account interface.
      *
-     * @return array{characterName: string, eligible: bool, blockReasons: list<string>, requiredLevel: int, maximumResets: int, currentLevel: int, resultingLevel: int, currentResets: int, resultingResets: int, currentZen: int, zenCost: int, resultingZen: int, resultingPoints: int, clearStats: bool, inventoryPolicy: string}
+     * @return array{characterName: string, eligible: bool, blockReasons: list<string>, requiredLevel: int, normalRequiredLevel: int, vipRequiredLevel: int|null, vipActive: bool, maximumResets: int, currentLevel: int, resultingLevel: int, currentResets: int, resultingResets: int, currentZen: int, zenCost: int, resultingZen: int, resultingPoints: int, grandResetBonusPoints: int, clearStats: bool, inventoryPolicy: string}
      */
     public function toClientArray(): array
     {
@@ -48,6 +56,9 @@ final readonly class ResetPreview
             'eligible' => $this->eligible,
             'blockReasons' => $reasonCodes,
             'requiredLevel' => $this->requiredLevel,
+            'normalRequiredLevel' => $this->normalRequiredLevel,
+            'vipRequiredLevel' => $this->vipRequiredLevel,
+            'vipActive' => $this->vipActive,
             'maximumResets' => $this->maximumResets,
             'currentLevel' => $this->currentLevel,
             'resultingLevel' => $this->resultingLevel,
@@ -57,6 +68,7 @@ final readonly class ResetPreview
             'zenCost' => $this->zenCost,
             'resultingZen' => $this->resultingZen,
             'resultingPoints' => $this->resultingPoints,
+            'grandResetBonusPoints' => $this->grandResetBonusPoints,
             'clearStats' => $this->clearStats,
             'inventoryPolicy' => $this->inventoryPolicy->value,
         ];

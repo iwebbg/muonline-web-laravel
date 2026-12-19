@@ -80,6 +80,10 @@ final class AccountPanelConfiguration
             'previewFailed' => $this->translate('ui.account.reset_preview_failed'),
             'executionFailed' => $this->translate('ui.account.reset_operation_failed'),
             'completed' => $this->translate('ui.account.reset_completed'),
+            'levelWithVip' => $this->translate('ui.account.required_level_with_vip'),
+            'vipLevelApplies' => $this->translate('ui.account.vip_level_applies'),
+            'normalLevelApplies' => $this->translate('ui.account.normal_level_applies'),
+            'grandResetLastingBonus' => $this->translate('ui.account.grand_reset_lasting_bonus'),
             'grandResetPreviewFailed' => $this->translate('ui.account.grand_reset_preview_failed'),
             'grandResetExecutionFailed' => $this->translate('ui.account.grand_reset_operation_failed'),
             'grandResetCompleted' => $this->translate('ui.account.grand_reset_completed'),
@@ -178,6 +182,7 @@ final class AccountPanelConfiguration
             'level_too_low' => $this->translate('ui.account.reset_level_too_low'),
             'maximum_resets_reached' => $this->translate('ui.account.reset_maximum_reached'),
             'insufficient_zen' => $this->translate('ui.account.reset_insufficient_zen'),
+            'point_limit_exceeded' => $this->translate('ui.account.reset_point_limit'),
         ];
     }
 
@@ -198,6 +203,7 @@ final class AccountPanelConfiguration
             'level_too_low' => $this->translate('ui.account.reset_level_too_low'),
             'maximum_resets_reached' => $this->translate('ui.account.reset_maximum_reached'),
             'insufficient_zen' => $this->translate('ui.account.reset_insufficient_zen'),
+            'point_limit_exceeded' => $this->translate('ui.account.reset_point_limit'),
         ];
     }
 

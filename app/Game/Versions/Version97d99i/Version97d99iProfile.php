@@ -122,6 +122,7 @@ class Version97d99iProfile implements GameDatabaseProfile, GameVersionProfile
         return new GameVersionCapabilities(
             grandResets: true,
             characterVip: true,
+            vipResetRules: true,
             billingRecord: true,
             nativeCredits: true,
         );

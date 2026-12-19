@@ -5,6 +5,7 @@ namespace App\Game\Repositories;
 use App\CharacterServices\CharacterServiceBlockReason;
 use App\CharacterServices\CharacterServiceResult;
 use App\CharacterServices\Exceptions\CharacterServiceRejected;
+use App\Game\GameAccountConnectionState;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\QueryException;
@@ -97,18 +98,11 @@ final readonly class Interweb97d99iCharacterServiceRepository extends SqlServer9
     /**
      * Locks the connection row only when the role may: the server grants its website role no write on MEMB_STAT.
      *
-     * PostgreSQL needs UPDATE on at least one column for SELECT ... FOR UPDATE. Without it the state is still read
-     * inside the transaction, immediately before the character row is locked.
+     * @see GameAccountConnectionState::canLock()
      */
     protected function canLockConnectionState(ConnectionInterface $connection): bool
     {
-        if ($connection->getDriverName() !== 'pgsql') {
-            return true;
-        }
-
-        return (bool) $connection->scalar(
-            'select has_any_column_privilege(\'public."MEMB_STAT"\', \'UPDATE\')',
-        );
+        return GameAccountConnectionState::canLock($connection);
     }
 
     /**

@@ -146,6 +146,7 @@ final class MuEmuSeason6Profile implements GameDatabaseProfile, GameVersionProfi
         return new GameVersionCapabilities(
             grandResets: true,
             characterVip: false,
+            vipResetRules: true,
             billingRecord: false,
             itemGenerator: true,
             castleSiege: true,

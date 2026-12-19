@@ -36,6 +36,7 @@ final class Interweb97d99iProfile extends Version97d99iProfile
         return new GameVersionCapabilities(
             grandResets: true,
             characterVip: true,
+            vipResetRules: true,
             billingRecord: true,
             nativeCredits: true,
             eventRanking: true,

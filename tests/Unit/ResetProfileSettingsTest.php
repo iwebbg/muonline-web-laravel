@@ -20,8 +20,8 @@ final class ResetProfileSettingsTest extends TestCase
     {
         $settings = ResetProfileSettings::defaults();
 
-        $this->assertSame(120_000_000, $settings->zenCostFor(8));
-        $this->assertSame(4_000, $settings->pointsFor(8));
+        $this->assertSame(120_000_000, $settings->zenCostFor(8, vipActive: false));
+        $this->assertSame(4_000, $settings->pointsFor(8, grandResets: 0));
     }
 
     /**
@@ -43,8 +43,8 @@ final class ResetProfileSettingsTest extends TestCase
             inventoryPolicy: InventoryPolicy::ClearBag,
         );
 
-        $this->assertSame(25_000_000, $settings->zenCostFor(20));
-        $this->assertSame(650, $settings->pointsFor(20));
+        $this->assertSame(25_000_000, $settings->zenCostFor(20, vipActive: false));
+        $this->assertSame(650, $settings->pointsFor(20, grandResets: 0));
     }
 
     /**
@@ -54,8 +54,8 @@ final class ResetProfileSettingsTest extends TestCase
     {
         $settings = ResetProfileSettings::defaults();
 
-        $this->assertSame(15_000_000, $settings->zenCostFor(0));
-        $this->assertSame(500, $settings->pointsFor(-4));
+        $this->assertSame(15_000_000, $settings->zenCostFor(0, vipActive: false));
+        $this->assertSame(500, $settings->pointsFor(-4, grandResets: 0));
     }
 
     /**
@@ -65,7 +65,7 @@ final class ResetProfileSettingsTest extends TestCase
     {
         $settings = ResetProfileSettings::defaults();
 
-        $this->assertSame(5_000_000, $settings->grandResetZenCostFor(5));
+        $this->assertSame(5_000_000, $settings->grandResetZenCostFor(5, vipActive: false));
         $this->assertSame(1_700, $settings->grandResetPointsAfter(1_200, 5));
         $this->assertSame(20, $settings->resetsAfterGrandReset(120));
         $this->assertSame(0, $settings->resetsAfterGrandReset(0));

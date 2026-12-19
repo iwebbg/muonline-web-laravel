@@ -59,4 +59,12 @@ final readonly class SqlServerMuEmuSeason6CharacterServiceRepository extends Sql
     {
         return 'ResetCount';
     }
+
+    /**
+     * Returns the MuEMU master-reset counter used in place of grand resets.
+     */
+    protected function grandResetColumn(): string
+    {
+        return 'MasterResetCount';
+    }
 }

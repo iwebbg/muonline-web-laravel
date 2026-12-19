@@ -30,7 +30,8 @@ final readonly class PreviewCharacterGrandReset
         ResetProfileSettings $settings,
     ): GrandResetPreview {
         $resultingGrandResets = $character->grandResets + 1;
-        $zenCost = $settings->grandResetZenCostFor($resultingGrandResets);
+        $requiredLevel = $settings->grandResetRequiredLevelFor($character->vipActive);
+        $zenCost = $settings->grandResetZenCostFor($resultingGrandResets, $character->vipActive);
         $resultingPoints = $settings->grandResetPointsAfter(
             currentPoints: $character->points,
             grandResetNumber: $resultingGrandResets,
@@ -47,7 +48,7 @@ final readonly class PreviewCharacterGrandReset
             $blockReasons[] = GrandResetBlockReason::CharacterOnline;
         }
 
-        if ($character->level < $settings->grandResetRequiredLevel) {
+        if ($character->level < $requiredLevel) {
             $blockReasons[] = GrandResetBlockReason::LevelTooLow;
         }
 
@@ -85,7 +86,10 @@ final readonly class PreviewCharacterGrandReset
             characterName: $character->name,
             eligible: $blockReasons === [],
             blockReasons: $blockReasons,
-            requiredLevel: $settings->grandResetRequiredLevel,
+            requiredLevel: $requiredLevel,
+            normalRequiredLevel: $settings->grandResetRequiredLevel,
+            vipRequiredLevel: $settings->grandResetVipRequiredLevel,
+            vipActive: $character->vipActive,
             maximumGrandResets: $settings->maximumGrandResets,
             currentLevel: $character->level,
             resultingLevel: 1,
@@ -99,6 +103,7 @@ final readonly class PreviewCharacterGrandReset
             resultingZen: $character->zen - $zenCost,
             currentPoints: $character->points,
             resultingPoints: $resultingPoints,
+            lastingBonusPoints: $settings->grandResetBonusPointsFor($resultingGrandResets),
             currentStats: $currentStats,
             resultingStats: $resultingStats,
             clearStats: $settings->grandResetClearStats,

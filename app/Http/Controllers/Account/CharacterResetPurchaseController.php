@@ -7,6 +7,7 @@ use App\CharacterServices\Actions\ExecuteCharacterService;
 use App\CharacterServices\Exceptions\CharacterServiceRejected;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Account\PurchaseCharacterResetsRequest;
+use App\Reset\ResetProfileReader;
 use Illuminate\Http\RedirectResponse;
 
 /**
@@ -20,6 +21,7 @@ final class CharacterResetPurchaseController extends Controller
     public function __invoke(
         PurchaseCharacterResetsRequest $request,
         ExecuteCharacterService $executeCharacterService,
+        ResetProfileReader $resetProfileReader,
     ): RedirectResponse {
         $account = $request->user();
 
@@ -34,7 +36,9 @@ final class CharacterResetPurchaseController extends Controller
             );
         } catch (CharacterServiceRejected $exception) {
             return back()->withInput()->withErrors([
-                'character_service' => __('ui.account.character_service_errors.'.$exception->reason->value),
+                'character_service' => __('ui.account.character_service_errors.'.$exception->reason->value, [
+                    'maximum' => $resetProfileReader->current()->maximumResets,
+                ]),
             ]);
         }
 
