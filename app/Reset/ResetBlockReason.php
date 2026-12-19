@@ -12,6 +12,7 @@ enum ResetBlockReason: string
     case LevelTooLow = 'level_too_low';
     case MaximumResetsReached = 'maximum_resets_reached';
     case InsufficientZen = 'insufficient_zen';
+    case PointLimitExceeded = 'point_limit_exceeded';
     case WritesDisabled = 'writes_disabled';
     case InventoryPolicyUnsupported = 'inventory_policy_unsupported';
     case CharacterNotFound = 'character_not_found';

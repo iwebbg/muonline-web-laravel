@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\CharacterServices\Exceptions\CharacterServiceRejected;
 use App\CharacterServices\PurchasedResetPolicy;
 use App\Game\Repositories\SqlServerMuEmuSeason6CharacterServiceRepository;
 use App\Game\Versions\MuEmuSeason6\MuEmuSeason6Profile;
@@ -9,6 +10,7 @@ use App\Reset\InventoryPolicy;
 use App\Reset\PointsMode;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -42,6 +44,7 @@ final class MuEmuSeason6CharacterServiceRepositoryTest extends TestCase
                 AccountID TEXT NOT NULL,
                 Name TEXT PRIMARY KEY,
                 Class INTEGER NOT NULL,
+                Inventory BLOB NULL,
                 MarryName TEXT NULL,
                 cLevel INTEGER NULL,
                 LevelUpPoint INTEGER NULL,
@@ -90,6 +93,57 @@ final class MuEmuSeason6CharacterServiceRepositoryTest extends TestCase
         self::assertSame('NewFighter', $slots->GameIDC);
         self::assertSame('OldFighter', $result->before['name']);
         self::assertSame('NewFighter', $result->after['name']);
+    }
+
+    /**
+     * Confirms an item in any equipment place of the sixteen-byte format blocks both class-change checks.
+     */
+    #[DataProvider('equippedItems')]
+    public function test_class_change_is_rejected_while_an_item_is_equipped(int $slot, string $item): void
+    {
+        $this->insertOfflineCharacter('owner', 'WornFighter');
+        $this->writeInventory($slot, $item);
+        $checks = [
+            fn () => $this->repository()->ensureClassCanChange('owner', 'WornFighter'),
+            fn () => $this->repository()->changeClass('owner', 'WornFighter', 16),
+        ];
+
+        foreach ($checks as $check) {
+            try {
+                $check();
+                self::fail('A character wearing an item must not change class.');
+            } catch (CharacterServiceRejected $exception) {
+                self::assertSame('equipped_items', $exception->reason->value);
+            }
+        }
+
+        self::assertSame(96, $this->game()->table('Character')->value('Class'));
+    }
+
+    /**
+     * Lists the outer equipment places and an item that differs from an empty place only by its group.
+     *
+     * @return iterable<string, array{int, string}>
+     */
+    public static function equippedItems(): iterable
+    {
+        yield 'first place' => [0, "\x00\x00\x14\x00\x00\x00\x01\x00\x00\x00".str_repeat("\xFF", 6)];
+        yield 'last place' => [11, "\x00\x00\x14\x00\x00\x00\x01\x00\x00\x00".str_repeat("\xFF", 6)];
+        yield 'group stored in byte 9' => [5, "\xFF\x00\x14\x00\x00\x00\x01\x80\x00\x70".str_repeat("\xFF", 6)];
+    }
+
+    /**
+     * Confirms an item in the first bag place does not block a class change.
+     */
+    public function test_class_change_ignores_items_in_the_bag(): void
+    {
+        $this->insertOfflineCharacter('owner', 'BagFighter');
+        $this->writeInventory(12, str_repeat("\x00", 16));
+
+        $this->repository()->ensureClassCanChange('owner', 'BagFighter');
+        $this->repository()->changeClass('owner', 'BagFighter', 16);
+
+        self::assertSame(16, $this->game()->table('Character')->value('Class'));
     }
 
     /**
@@ -144,6 +198,15 @@ final class MuEmuSeason6CharacterServiceRepositoryTest extends TestCase
             'ResetCount' => $resetCount,
             'MasterResetCount' => 0,
         ]);
+    }
+
+    /**
+     * Stores an otherwise empty native inventory holding one item in the given place.
+     */
+    private function writeInventory(int $slot, string $item): void
+    {
+        $inventory = substr_replace(str_repeat("\xFF", 236 * 16), $item, $slot * 16, 16);
+        $this->game()->table('Character')->update(['Inventory' => $inventory]);
     }
 
     /**

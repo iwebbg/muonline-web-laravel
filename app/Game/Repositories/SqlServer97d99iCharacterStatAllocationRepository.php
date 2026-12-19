@@ -4,6 +4,7 @@ namespace App\Game\Repositories;
 
 use App\Game\Contracts\CharacterStatAllocationRepository;
 use App\Game\Data\AccountCharacter;
+use App\Game\GameAccountConnectionState;
 use App\Game\GameAccountWriteStatus;
 use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Reset\ResetProfileSettings;
@@ -47,11 +48,7 @@ final readonly class SqlServer97d99iCharacterStatAllocationRepository implements
             $allocation,
             $settings,
         ): CharacterStatAllocationResult {
-            $connectStatus = $connection
-                ->table('MEMB_STAT')
-                ->where('memb___id', $accountId)
-                ->lockForUpdate()
-                ->value('ConnectStat');
+            $connectStatus = GameAccountConnectionState::lockedConnectStatus($connection, $accountId);
             $characterRow = $connection
                 ->table('Character')
                 ->where('AccountID', $accountId)

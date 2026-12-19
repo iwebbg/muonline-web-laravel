@@ -2,6 +2,7 @@
 
 namespace App\Game\Repositories;
 
+use App\Game\AccountVipStatus;
 use App\Game\Contracts\AccountReadRepository;
 use App\Game\Data\AccountCharacter;
 use App\Game\GameAccountWriteStatus;
@@ -35,10 +36,11 @@ final readonly class SqlServerMuEmuSeason6AccountReadRepository implements Accou
         $rows = $this->characterQuery($accountId)
             ->orderBy('characters.Name')
             ->get();
+        $vipActive = $rows->isNotEmpty() && $this->accountVipIsActive($accountId);
         $characters = [];
 
         foreach ($rows as $row) {
-            $characters[] = $this->mapCharacter($row);
+            $characters[] = $this->mapCharacter($row, $vipActive);
         }
 
         return $characters;
@@ -57,7 +59,15 @@ final readonly class SqlServerMuEmuSeason6AccountReadRepository implements Accou
             return null;
         }
 
-        return $this->mapCharacter($row);
+        return $this->mapCharacter($row, $this->accountVipIsActive($accountId));
+    }
+
+    /**
+     * Reports whether the account's VIP, shared by all its characters, is active.
+     */
+    private function accountVipIsActive(string $accountId): bool
+    {
+        return AccountVipStatus::isActive($this->database->connection('game'), $accountId);
     }
 
     /**
@@ -106,7 +116,7 @@ final readonly class SqlServerMuEmuSeason6AccountReadRepository implements Accou
     /**
      * Normalizes one legacy database row to the version-independent character DTO.
      */
-    private function mapCharacter(stdClass $row): AccountCharacter
+    private function mapCharacter(stdClass $row, bool $vipActive): AccountCharacter
     {
         $classCode = (int) $row->class_code;
         $classDefinition = $this->versionProfile->classForCode($classCode);
@@ -139,6 +149,7 @@ final readonly class SqlServerMuEmuSeason6AccountReadRepository implements Accou
             map: $this->mapNameMapper->nameFor((int) $row->map_number),
             online: GameAccountWriteStatus::blocksWrites($row->connect_stat ?? null),
             additionalStats: $additionalStats,
+            vipActive: $vipActive,
         );
     }
 }

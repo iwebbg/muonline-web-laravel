@@ -2,8 +2,10 @@
 
 namespace App\Game\Repositories;
 
+use App\Game\CharacterVipStatus;
 use App\Game\Contracts\CharacterGrandResetRepository;
 use App\Game\Data\AccountCharacter;
+use App\Game\GameAccountConnectionState;
 use App\Game\GameAccountWriteStatus;
 use App\GrandReset\Actions\PreviewCharacterGrandReset;
 use App\GrandReset\CharacterGrandResetResult;
@@ -42,11 +44,7 @@ final readonly class SqlServer97d99iCharacterGrandResetRepository implements Cha
             $characterName,
             $settings,
         ): CharacterGrandResetResult {
-            $connectStatus = $connection
-                ->table('MEMB_STAT')
-                ->where('memb___id', $accountId)
-                ->lockForUpdate()
-                ->value('ConnectStat');
+            $connectStatus = GameAccountConnectionState::lockedConnectStatus($connection, $accountId);
             $characterRow = $connection
                 ->table('Character')
                 ->where('AccountID', $accountId)
@@ -138,6 +136,8 @@ final readonly class SqlServer97d99iCharacterGrandResetRepository implements Cha
             'MapNumber',
             'Resets',
             'GrandResets',
+            'IsVip',
+            'VipExpirationTime',
         ];
     }
 
@@ -162,6 +162,7 @@ final readonly class SqlServer97d99iCharacterGrandResetRepository implements Cha
             energy: (int) $row->Energy,
             map: '',
             online: $online,
+            vipActive: CharacterVipStatus::isActive($row->IsVip ?? null, $row->VipExpirationTime ?? null),
         );
     }
 }

@@ -49,6 +49,7 @@ final class CharacterRuleProfileController extends Controller
                 static fn (CharacterStatDefinition $stat): int => $stat->maximum,
                 $versionProfile->stats(),
             )),
+            'vipRulesAvailable' => $versionProfile->capabilities()->vipResetRules,
             'inventoryPolicyOptions' => $versionProfile->capabilities()->resetInventoryPolicies ?? InventoryPolicy::cases(),
             'profile' => $profile,
             'settings' => $resetProfileReader->current()->toClientArray(),

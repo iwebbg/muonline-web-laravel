@@ -12,6 +12,10 @@ final readonly class ResetProfileSettings
 {
     /**
      * Creates an immutable reset policy used by previews and persistence.
+     *
+     * A null VIP value means the ordinary level or price also applies to active VIP characters.
+     *
+     * @param  int  $resetPointsPerGrandReset  Extra points every reset grants for each grand reset the character has.
      */
     public function __construct(
         public bool $enabled,
@@ -54,6 +58,11 @@ final readonly class ResetProfileSettings
         public int $moveToTownX = 141,
         public int $moveToTownY = 127,
         public int $moveToTownZenCost = 0,
+        public int $resetPointsPerGrandReset = 0,
+        public ?int $vipRequiredLevel = null,
+        public ?int $vipBaseZenCost = null,
+        public ?int $grandResetVipRequiredLevel = null,
+        public ?int $grandResetVipBaseZenCost = null,
     ) {}
 
     /**
@@ -102,6 +111,11 @@ final readonly class ResetProfileSettings
             moveToTownX: 141,
             moveToTownY: 127,
             moveToTownZenCost: 0,
+            resetPointsPerGrandReset: 0,
+            vipRequiredLevel: null,
+            vipBaseZenCost: null,
+            grandResetVipRequiredLevel: null,
+            grandResetVipBaseZenCost: null,
         );
     }
 
@@ -118,15 +132,33 @@ final readonly class ResetProfileSettings
     }
 
     /**
-     * Calculates the Zen charge for the next grand reset number.
+     * Returns the level a character must reach before a grand reset.
      */
-    public function grandResetZenCostFor(int $grandResetNumber): int
+    public function grandResetRequiredLevelFor(bool $vipActive): int
     {
-        if (! $this->grandResetMultiplyCost) {
-            return $this->grandResetBaseZenCost;
+        if ($vipActive && $this->grandResetVipRequiredLevel !== null) {
+            return $this->grandResetVipRequiredLevel;
         }
 
-        return $this->grandResetBaseZenCost * max(1, $grandResetNumber);
+        return $this->grandResetRequiredLevel;
+    }
+
+    /**
+     * Calculates the Zen charge for the next grand reset number and the character's VIP state.
+     */
+    public function grandResetZenCostFor(int $grandResetNumber, bool $vipActive): int
+    {
+        $baseZenCost = $this->grandResetBaseZenCost;
+
+        if ($vipActive && $this->grandResetVipBaseZenCost !== null) {
+            $baseZenCost = $this->grandResetVipBaseZenCost;
+        }
+
+        if (! $this->grandResetMultiplyCost) {
+            return $baseZenCost;
+        }
+
+        return $baseZenCost * max(1, $grandResetNumber);
     }
 
     /**
@@ -156,27 +188,50 @@ final readonly class ResetProfileSettings
     }
 
     /**
-     * Calculates the Zen charge for a reset number without writing game data.
+     * Returns the level a character must reach before a reset.
      */
-    public function zenCostFor(int $resetNumber): int
+    public function requiredLevelFor(bool $vipActive): int
     {
-        if (! $this->multiplyCostByReset) {
-            return $this->baseZenCost;
+        if ($vipActive && $this->vipRequiredLevel !== null) {
+            return $this->vipRequiredLevel;
         }
 
-        return $this->baseZenCost * max(1, $resetNumber);
+        return $this->requiredLevel;
     }
 
     /**
-     * Calculates the level-up points granted for a reset number.
+     * Calculates the Zen charge for a reset number and the character's VIP state.
      */
-    public function pointsFor(int $resetNumber): int
+    public function zenCostFor(int $resetNumber, bool $vipActive): int
     {
-        if ($this->pointsMode === PointsMode::Fixed) {
-            return $this->pointsPerReset;
+        $baseZenCost = $this->baseZenCost;
+
+        if ($vipActive && $this->vipBaseZenCost !== null) {
+            $baseZenCost = $this->vipBaseZenCost;
         }
 
-        return $this->pointsPerReset * max(1, $resetNumber);
+        if (! $this->multiplyCostByReset) {
+            return $baseZenCost;
+        }
+
+        return $baseZenCost * max(1, $resetNumber);
+    }
+
+    /**
+     * Calculates the level-up points after a reset, including the lasting grand-reset bonus.
+     */
+    public function pointsFor(int $resetNumber, int $grandResets): int
+    {
+        return $this->pointsMode->pointsFor($resetNumber, $this->pointsPerReset)
+            + $this->grandResetBonusPointsFor($grandResets);
+    }
+
+    /**
+     * Calculates the points every reset adds for the grand resets the character already has.
+     */
+    public function grandResetBonusPointsFor(int $grandResets): int
+    {
+        return $this->resetPointsPerGrandReset * max(0, $grandResets);
     }
 
     /**
@@ -227,6 +282,11 @@ final readonly class ResetProfileSettings
             'moveToTownX' => $this->moveToTownX,
             'moveToTownY' => $this->moveToTownY,
             'moveToTownZenCost' => $this->moveToTownZenCost,
+            'resetPointsPerGrandReset' => $this->resetPointsPerGrandReset,
+            'vipRequiredLevel' => $this->vipRequiredLevel,
+            'vipBaseZenCost' => $this->vipBaseZenCost,
+            'grandResetVipRequiredLevel' => $this->grandResetVipRequiredLevel,
+            'grandResetVipBaseZenCost' => $this->grandResetVipBaseZenCost,
         ];
     }
 
@@ -278,6 +338,11 @@ final readonly class ResetProfileSettings
             'move_to_town_x' => $this->moveToTownX,
             'move_to_town_y' => $this->moveToTownY,
             'move_to_town_zen_cost' => $this->moveToTownZenCost,
+            'reset_points_per_grand_reset' => $this->resetPointsPerGrandReset,
+            'vip_required_level' => $this->vipRequiredLevel,
+            'vip_base_zen_cost' => $this->vipBaseZenCost,
+            'grand_reset_vip_required_level' => $this->grandResetVipRequiredLevel,
+            'grand_reset_vip_base_zen_cost' => $this->grandResetVipBaseZenCost,
         ];
     }
 }

@@ -50,13 +50,16 @@ final class UpdateCharacterRuleProfileRequest extends FormRequest
             'reset' => [
                 'enabled' => ['required', 'boolean'],
                 'requiredLevel' => ['required', 'integer', 'min:1', 'max:400'],
-                'maximumResets' => ['required', 'integer', 'min:'.max(1, $current->grandResetRequiredResets, $current->statResetRequiredResets), 'max:10000'],
+                'vipRequiredLevel' => ['nullable', 'integer', 'min:1', 'max:400'],
+                'maximumResets' => ['required', 'integer', 'min:'.max(1, $current->statResetRequiredResets), 'max:10000'],
                 'maximumStat' => ['required', 'integer', 'min:1', 'max:'.$maximumStat],
                 'baseZenCost' => ['required', 'integer', 'min:0', 'max:2000000000'],
+                'vipBaseZenCost' => ['nullable', 'integer', 'min:0', 'max:2000000000'],
                 'multiplyCostByReset' => ['required', 'boolean'],
                 'clearStats' => ['required', 'boolean'],
                 'pointsMode' => ['required', Rule::enum(PointsMode::class)],
                 'pointsPerReset' => ['required', 'integer', 'min:0', 'max:'.$maximumStat],
+                'resetPointsPerGrandReset' => ['sometimes', 'required', 'integer', 'min:0', 'max:1000000'],
                 'inventoryPolicy' => ['required', $inventoryPolicyRule],
                 'resetRewardType' => ['required', Rule::enum(ResetRewardType::class)],
                 'resetRewardCredits' => ['exclude_unless:resetRewardType,credits', 'required_if:resetRewardType,credits', 'integer', 'min:1', 'max:9000000000000000'],
@@ -70,9 +73,11 @@ final class UpdateCharacterRuleProfileRequest extends FormRequest
             'grand-reset' => [
                 'grandResetEnabled' => ['required', 'boolean'],
                 'grandResetRequiredLevel' => ['required', 'integer', 'min:1', 'max:400'],
-                'grandResetRequiredResets' => ['required', 'integer', 'min:1', 'max:'.$current->maximumResets],
+                'grandResetVipRequiredLevel' => ['nullable', 'integer', 'min:1', 'max:400'],
+                'grandResetRequiredResets' => ['required', 'integer', 'min:1', 'max:10000'],
                 'maximumGrandResets' => ['required', 'integer', 'min:1', 'max:10000'],
                 'grandResetBaseZenCost' => ['required', 'integer', 'min:0', 'max:2000000000'],
+                'grandResetVipBaseZenCost' => ['nullable', 'integer', 'min:0', 'max:2000000000'],
                 'grandResetMultiplyCost' => ['required', 'boolean'],
                 'grandResetClearStats' => ['required', 'boolean'],
                 'grandResetPointsMode' => ['required', Rule::enum(GrandResetPointsMode::class)],
@@ -160,6 +165,11 @@ final class UpdateCharacterRuleProfileRequest extends FormRequest
             moveToTownX: $profile === 'move-to-town' ? (int) $validated['moveToTownX'] : $current->moveToTownX,
             moveToTownY: $profile === 'move-to-town' ? (int) $validated['moveToTownY'] : $current->moveToTownY,
             moveToTownZenCost: $profile === 'move-to-town' ? (int) $validated['moveToTownZenCost'] : $current->moveToTownZenCost,
+            resetPointsPerGrandReset: (int) ($validated['resetPointsPerGrandReset'] ?? $current->resetPointsPerGrandReset),
+            vipRequiredLevel: $this->submittedOptionalInteger($validated, 'vipRequiredLevel', $current->vipRequiredLevel),
+            vipBaseZenCost: $this->submittedOptionalInteger($validated, 'vipBaseZenCost', $current->vipBaseZenCost),
+            grandResetVipRequiredLevel: $this->submittedOptionalInteger($validated, 'grandResetVipRequiredLevel', $current->grandResetVipRequiredLevel),
+            grandResetVipBaseZenCost: $this->submittedOptionalInteger($validated, 'grandResetVipBaseZenCost', $current->grandResetVipBaseZenCost),
         );
     }
 
@@ -179,5 +189,22 @@ final class UpdateCharacterRuleProfileRequest extends FormRequest
     private function optionalInteger(array $validated, string $key): ?int
     {
         return isset($validated[$key]) ? (int) $validated[$key] : null;
+    }
+
+    /**
+     * Reads one blankable field, keeping the saved value when the form did not contain it.
+     *
+     * A blank VIP field clears the VIP value. A missing one belongs to another section or to a
+     * game version without VIP, so it must not change the policy.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function submittedOptionalInteger(array $validated, string $key, ?int $currentValue): ?int
+    {
+        if (! array_key_exists($key, $validated)) {
+            return $currentValue;
+        }
+
+        return $this->optionalInteger($validated, $key);
     }
 }

@@ -3560,7 +3560,7 @@ export function accountPanel(characters, resetPreviewConfiguration = null) {
             const messages = [];
 
             for (const reason of this.resetPreview.blockReasons) {
-                messages.push(reasonLabels[reason] ?? reason);
+                messages.push(this.resetReasonMessage(reasonLabels, reason) ?? reason);
             }
 
             return messages;
@@ -3981,6 +3981,63 @@ export function accountPanel(characters, resetPreviewConfiguration = null) {
         },
 
         /**
+         * Translates one reset refusal, naming the reset limit when the hero has reached it.
+         *
+         * @param {Object<string, string>} reasonMessages Translated messages by reason code.
+         * @param {string} reason The stable reason code returned by the server.
+         * @returns {string|undefined}
+         */
+        resetReasonMessage(reasonMessages, reason) {
+            const maximumResets = this.resetPreview?.maximumResets ?? 0;
+
+            return reasonMessages[reason]?.replace(':maximum', maximumResets.toLocaleString());
+        },
+
+        /**
+         * Describes the required level, including the separate VIP level when there is one.
+         *
+         * @param {object} preview A reset or grand-reset preview from the server.
+         * @returns {string}
+         */
+        requiredLevelLabel(preview) {
+            if (preview.vipRequiredLevel === null) {
+                return preview.requiredLevel.toLocaleString();
+            }
+
+            return this.resetPreviewConfiguration.levelWithVip
+                .replace(':level', preview.normalRequiredLevel.toLocaleString())
+                .replace(':vip', preview.vipRequiredLevel.toLocaleString());
+        },
+
+        /**
+         * Explains which of the two levels applies to the selected hero.
+         *
+         * @param {object} preview A reset or grand-reset preview from the server.
+         * @returns {string}
+         */
+        appliedLevelNote(preview) {
+            const note = preview.vipActive
+                ? this.resetPreviewConfiguration.vipLevelApplies
+                : this.resetPreviewConfiguration.normalLevelApplies;
+
+            return note.replace(':level', preview.requiredLevel.toLocaleString());
+        },
+
+        /**
+         * Tells the player that the grand-reset bonus stays after every later reset.
+         *
+         * @returns {string}
+         */
+        get grandResetLastingBonusNote() {
+            if (this.grandResetPreview === null) {
+                return '';
+            }
+
+            return this.resetPreviewConfiguration.grandResetLastingBonus
+                .replace(':points', this.grandResetPreview.lastingBonusPoints.toLocaleString());
+        },
+
+        /**
          * Loads a fresh ownership-scoped preview from Laravel for the selected character.
          */
         async loadResetPreview() {
@@ -4093,7 +4150,7 @@ export function accountPanel(characters, resetPreviewConfiguration = null) {
                 if (!response.ok) {
                     const reasonMessages = this.resetPreviewConfiguration.executionReasons;
 
-                    this.resetPreviewError = reasonMessages[responsePayload.reason]
+                    this.resetPreviewError = this.resetReasonMessage(reasonMessages, responsePayload.reason)
                         ?? responsePayload.message
                         ?? this.resetPreviewConfiguration.executionFailed;
 

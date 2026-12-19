@@ -2,6 +2,7 @@
 
 namespace App\Game\Repositories;
 
+use App\Game\AccountVipStatus;
 use App\Game\Contracts\CharacterGrandResetRepository;
 use App\Game\Data\AccountCharacter;
 use App\Game\GameAccountWriteStatus;
@@ -64,6 +65,7 @@ final readonly class SqlServerMuEmuSeason6CharacterGrandResetRepository implemen
             $character = $this->mapCharacter(
                 row: $characterRow,
                 online: GameAccountWriteStatus::blocksWrites($connectStatus),
+                vipActive: AccountVipStatus::isActive($connection, $accountId, lockAccount: true),
             );
             $preview = $this->previewCharacterGrandReset->handle(
                 character: $character,
@@ -144,7 +146,7 @@ final readonly class SqlServerMuEmuSeason6CharacterGrandResetRepository implemen
     /**
      * Maps the locked legacy row to the portable grand-reset preview boundary.
      */
-    private function mapCharacter(stdClass $row, bool $online): AccountCharacter
+    private function mapCharacter(stdClass $row, bool $online, bool $vipActive): AccountCharacter
     {
         return new AccountCharacter(
             name: (string) $row->Name,
@@ -162,6 +164,7 @@ final readonly class SqlServerMuEmuSeason6CharacterGrandResetRepository implemen
             energy: (int) $row->Energy,
             map: '',
             online: $online,
+            vipActive: $vipActive,
         );
     }
 }

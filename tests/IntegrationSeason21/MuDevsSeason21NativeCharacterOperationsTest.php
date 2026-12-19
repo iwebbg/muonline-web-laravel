@@ -19,6 +19,7 @@ use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Game\Versions\MuDevsSeason21\CharacterServiceJournalMuDevsSeason21;
 use App\Game\Versions\MuDevsSeason21\MapNameMapperMuDevsSeason21;
 use App\Game\Versions\MuDevsSeason21\MuDevsSeason21Profile;
+use App\Reset\Exceptions\CharacterResetRejected;
 use App\Reset\InventoryPolicy;
 use App\Reset\PointsMode;
 use App\Reset\ResetProfileSettings;
@@ -74,6 +75,37 @@ final class MuDevsSeason21NativeCharacterOperationsTest extends TestCase
         }
 
         self::assertSame($before, $this->advancedState());
+    }
+
+    /**
+     * Confirms the native account VIP date, read on the locked account, selects the reset level and price.
+     */
+    public function test_account_vip_selects_the_reset_level_and_price(): void
+    {
+        $this->seedCharacter();
+        $this->game()->table('Character')->where('Name', 'Hero')->update(['cLevel' => 300]);
+        $this->game()->table('MEMB_INFO')->insert([
+            'memb_guid' => 1, 'memb___id' => 'owner', 'AccountLevel' => 1, 'AccountExpireDate' => '2070-01-01 00:00:00',
+        ]);
+        $settings = new ResetProfileSettings(
+            enabled: true, requiredLevel: 350, maximumResets: 999, maximumStat: 65000,
+            grandResetRequiredResets: 100, baseZenCost: 5_000_000, multiplyCostByReset: false,
+            clearStats: true, pointsMode: PointsMode::Cumulative, pointsPerReset: 1_000,
+            inventoryPolicy: InventoryPolicy::KeepAll, resetPointsPerGrandReset: 10_000,
+            vipRequiredLevel: 300, vipBaseZenCost: 4_000_000,
+        );
+        $repository = $this->app->make(SqlServerMuDevsSeason21CharacterResetRepository::class);
+
+        $result = $repository->reset('owner', 'Hero', $settings);
+
+        self::assertSame(4_000_000, $result->zenCost);
+        self::assertSame(121_000, (int) $this->game()->table('Character')->where('Name', 'Hero')->value('LevelUpPoint'));
+
+        $this->game()->table('Character')->where('Name', 'Hero')->update(['cLevel' => 300]);
+        $this->game()->table('MEMB_INFO')->where('memb___id', 'owner')->update(['AccountExpireDate' => '2020-01-01 00:00:00']);
+        $this->expectException(CharacterResetRejected::class);
+        $this->expectExceptionMessage('level_too_low');
+        $repository->reset('owner', 'Hero', $settings);
     }
 
     /**

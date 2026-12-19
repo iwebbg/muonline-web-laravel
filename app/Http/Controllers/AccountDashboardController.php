@@ -282,6 +282,7 @@ final class AccountDashboardController extends Controller
             'battleCore' => $this->battleCoreReadRepository?->forAccount($account->username),
             'pendingCharacterPurchases' => $pendingCharacterPurchases,
             'nativeIdentityServices' => $this->versionProfile->capabilities()->journaledIdentityServices,
+            'classChangeReplacesSkills' => $this->versionProfile->capabilities()->classChangeReplacesSkills,
             'characterClassDefinitions' => collect($this->versionProfile->classes())->keyBy('code'),
             'nativeAccountMembership' => $this->accountMembershipReadRepository?->forAccount($account->username),
             'vipPlans' => $vipPlans,

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Auth\GameAccount;
+use App\Models\ResetProfile;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -36,7 +37,7 @@ final class ResetPreviewEndpointTest extends TestCase
         $connection = $database->connection('game');
 
         $connection->statement('CREATE TABLE MEMB_STAT (memb___id TEXT PRIMARY KEY, ConnectStat INTEGER NULL)');
-        $connection->statement('CREATE TABLE Character (AccountID TEXT NOT NULL, Name TEXT PRIMARY KEY, cLevel INTEGER NULL, LevelUpPoint INTEGER NULL, Class INTEGER NULL, Strength INTEGER NULL, Dexterity INTEGER NULL, Vitality INTEGER NULL, Energy INTEGER NULL, Money INTEGER NULL, MapNumber INTEGER NULL, Resets INTEGER NOT NULL, GrandResets INTEGER NOT NULL)');
+        $connection->statement('CREATE TABLE Character (AccountID TEXT NOT NULL, Name TEXT PRIMARY KEY, cLevel INTEGER NULL, LevelUpPoint INTEGER NULL, Class INTEGER NULL, Strength INTEGER NULL, Dexterity INTEGER NULL, Vitality INTEGER NULL, Energy INTEGER NULL, Money INTEGER NULL, MapNumber INTEGER NULL, Resets INTEGER NOT NULL, GrandResets INTEGER NOT NULL, IsVip INTEGER NOT NULL DEFAULT 0, VipExpirationTime INTEGER NOT NULL DEFAULT 0)');
     }
 
     /**
@@ -65,6 +66,31 @@ final class ResetPreviewEndpointTest extends TestCase
             ->assertJsonPath('preview.resultingPoints', 2_500);
 
         $this->assertSame($beforeCharacter, $this->gameCharacter('OwnedHero'));
+    }
+
+    /**
+     * Confirms the page receives both levels, the bonus and the limit the hero has reached.
+     */
+    public function test_preview_explains_vip_level_bonus_and_reached_limit(): void
+    {
+        ResetProfile::factory()->create([
+            'maximum_resets' => 4,
+            'vip_required_level' => 300,
+            'reset_points_per_grand_reset' => 10_000,
+        ]);
+        $this->insertCharacter('owner', 'OwnedHero');
+        $this->actingAs($this->account('owner'));
+
+        $this->postJsonWithCsrf('/account/reset-preview', ['characterName' => 'OwnedHero'])
+            ->assertOk()
+            ->assertJsonPath('preview.requiredLevel', 350)
+            ->assertJsonPath('preview.normalRequiredLevel', 350)
+            ->assertJsonPath('preview.vipRequiredLevel', 300)
+            ->assertJsonPath('preview.vipActive', false)
+            ->assertJsonPath('preview.grandResetBonusPoints', 10_000)
+            ->assertJsonPath('preview.resultingPoints', 12_500)
+            ->assertJsonPath('preview.maximumResets', 4)
+            ->assertJsonPath('preview.blockReasons', ['maximum_resets_reached']);
     }
 
     /**
