@@ -6,7 +6,7 @@ return [
     'social' => [
         'join' => 'Join our community',
         'title' => 'Social links',
-        'help' => 'Add community channels in display order. Repeated networks are supported. The home section appears only when at least two links exist.',
+        'help' => 'Add community channels in display order. Repeated networks are supported. The home section appears once at least one link exists.',
         'platform' => 'Network',
         'label' => 'Channel label (optional)',
         'order' => 'Order',

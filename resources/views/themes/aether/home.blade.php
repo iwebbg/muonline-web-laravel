@@ -125,7 +125,7 @@
                 </div>
             </div>
 
-            @if ($socialLinks->count() > 1)
+            @if ($socialLinks->isNotEmpty())
                 <section class="relative mt-5 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 px-2" aria-labelledby="community-heading">
                     <h3 id="community-heading" class="text-base font-medium text-silver">
                         <span aria-hidden="true">{{ __('ui.social.join') }}</span>
