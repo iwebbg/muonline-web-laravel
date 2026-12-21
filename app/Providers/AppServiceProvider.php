@@ -18,6 +18,7 @@ use App\Game\Contracts\MasterProgressionRepository;
 use App\Game\Contracts\NativeCreditsRepository;
 use App\Game\Contracts\RealmClock;
 use App\Game\Contracts\RealmReadRepository;
+use App\Game\Contracts\WeeklyContestRepository;
 use App\Game\Repositories\EmptyAccountEmailDirectory;
 use App\Game\Repositories\FixtureRealmReadRepository;
 use App\Game\Repositories\LegacyGameAccountLookupRepository;
@@ -28,6 +29,7 @@ use App\Game\Repositories\UnavailableGensMembershipRepository;
 use App\Game\Repositories\UnavailableLuckyCoinBalanceRepository;
 use App\Game\Repositories\UnavailableMasterProgressionRepository;
 use App\Game\Repositories\UnavailableNativeCreditsRepository;
+use App\Game\Repositories\UnavailableWeeklyContestRepository;
 use App\Game\Status\FixtureGameServerStatus;
 use App\Game\Status\TcpGameServerStatus;
 use App\Game\Versions\Contracts\GameDatabaseProfile;
@@ -45,6 +47,7 @@ use App\Installation\SqlServerGameDatabaseInstaller;
 use App\Modules\ModuleManager;
 use App\Servers\CurrentGameServer;
 use App\Themes\ThemeManager;
+use App\Website\VisitorAnalytics;
 use App\Website\WebsiteSettings;
 use App\Website\WebsiteSettingsManager;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -121,6 +124,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(
             EventRankingRepository::class,
             UnavailableEventRankingRepository::class,
+        );
+        $this->app->bind(
+            WeeklyContestRepository::class,
+            UnavailableWeeklyContestRepository::class,
         );
 
         foreach ($versionProfile->repositoryBindings() as $contract => $adapter) {
@@ -218,6 +225,7 @@ class AppServiceProvider extends ServiceProvider
                     return;
                 }
 
+                $view->with('visitorAnalytics', VisitorAnalytics::fromConfiguration());
                 $view->with(
                     'websiteLogoUrl',
                     $websiteSettings->logoPath === null

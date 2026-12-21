@@ -304,6 +304,10 @@
         </div>
     </section>
 
+    @if ($weeklyContest !== [])
+        <x-weekly-contest-home :events="$weeklyContest" />
+    @endif
+
     @if ($inviteProgram !== null)
         <x-invite-friend-home :program="$inviteProgram" />
     @endif

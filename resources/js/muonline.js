@@ -1,3 +1,11 @@
+import {
+    acceptVisitorAnalytics,
+    analyticsConsent,
+    analyticsIsConfigured,
+    declineVisitorAnalytics,
+    loadVisitorAnalytics,
+} from './visitor-analytics.js';
+
 /**
  * Resolves a native wing additional-option variant from its shared header selector bits.
  *
@@ -2293,14 +2301,44 @@ export function applicationNavigation() {
         cookieNoticeVisible: false,
 
         /**
-         * Restores whether the visitor has already acknowledged the cookie notice.
+         * Restores the visitor's cookie choice and starts statistics they already allowed.
          */
         init() {
+            if (analyticsIsConfigured()) {
+                this.cookieNoticeVisible = analyticsConsent() === null;
+                loadVisitorAnalytics();
+
+                return;
+            }
+
             try {
                 this.cookieNoticeVisible = window.localStorage.getItem('mu_cookie_notice_v1') !== 'acknowledged';
             } catch {
                 this.cookieNoticeVisible = true;
             }
+        },
+
+        /**
+         * Shows the notice again so the visitor can change an earlier choice.
+         */
+        openCookieNotice() {
+            this.cookieNoticeVisible = true;
+        },
+
+        /**
+         * Allows visitor statistics and closes the notice.
+         */
+        acceptAnalytics() {
+            acceptVisitorAnalytics();
+            this.cookieNoticeVisible = false;
+        },
+
+        /**
+         * Refuses visitor statistics and closes the notice.
+         */
+        declineAnalytics() {
+            declineVisitorAnalytics();
+            this.cookieNoticeVisible = false;
         },
 
         /**

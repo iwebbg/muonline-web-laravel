@@ -206,11 +206,21 @@ refuse `bcrypt` (`GameAccountPasswordScheme::configuredFor`).
 
 Interweb also has an **Events** board in the public rankings, read from the
 server's own `public."EventRanking"` table (`Interweb97d99iEventRankingRepository`,
-capability `eventRanking`). One tab with event filters Blood Castle, Devil
-Square, Sky, Find and Race; Blood Castle (castles 1-6) and Devil Square
-(squares 1-4) also filter by level, otherwise levels are added up per
-character. Ordering is wins, then points; columns are wins, points and events
-played, with search and online-only. Other profiles do not list the board.
+capability `eventRanking`). One tab with a filter for each of the server's twelve
+events; Blood Castle (castles 1-6) and Devil Square (squares 1-4) also filter by
+level, otherwise levels are added up per character. Ordering is points, then
+wins, then name, limited to the best 50; columns are points, wins and events
+played, with search and online-only. Reads are cached for 60 seconds
+(`EventRankingBoard`). Other profiles do not list the board.
+
+The **weekly contest** (capability `weeklyContest`) is read-only on the website:
+the game control panel chooses the events, closes weeks and pays the prizes.
+`Interweb97d99iWeeklyContestRepository` reads `WeeklyContest`,
+`EventRankingWeek`, `WeeklyContestWinner`, `EventRankingHistory` and
+`ServerFirst` (server migration 045) without `AccountID`, and
+`WeeklyContestBoard` caches them for 60 seconds. Pages: `/rankings/contest`,
+`/rankings/weeks`, `/rankings/weeks/{id of the first place}`,
+`/rankings/hall-of-fame`, and a box on the home page while events are chosen.
 After changing `resources/js/muonline.js` run `npm run build`.
 
 On `darksteam_97d99i`, `darksteam_1_0m` and `interweb_97d99i`, Credits are one

@@ -45,6 +45,14 @@ return [
         'timeout_seconds' => max(1, (int) env('RECAPTCHA_TIMEOUT_SECONDS', 5)),
     ],
 
+    /*
+     * Optional visitor statistics. Nothing is loaded unless both values are set.
+     */
+    'visitor_analytics' => [
+        'script_url' => env('VISITOR_ANALYTICS_SCRIPT_URL'),
+        'website_key' => env('VISITOR_ANALYTICS_WEBSITE_KEY'),
+    ],
+
     'payments' => [
         'revolut_tag' => [
             'enabled' => filter_var(env('REVOLUT_TAG_ENABLED', false), FILTER_VALIDATE_BOOL),
