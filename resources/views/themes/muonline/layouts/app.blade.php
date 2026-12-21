@@ -38,6 +38,8 @@
             <meta property="og:image" content="{{ $websiteOgImageUrl }}">
         @endif
 
+        <x-visitor-analytics :analytics="$visitorAnalytics" />
+
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body
@@ -186,6 +188,9 @@
                     <a href="{{ route('pages.show', 'cookies') }}" class="transition hover:text-gold">{{ __('ui.footer.cookies') }}</a>
                     <a href="{{ route('pages.show', 'privacy-policy') }}" class="transition hover:text-gold">{{ __('ui.footer.privacy') }}</a>
                     <a href="{{ route('pages.show', 'terms-of-use') }}" class="transition hover:text-gold">{{ __('ui.footer.terms') }}</a>
+                    @if ($visitorAnalytics->isConfigured())
+                        <button type="button" class="transition hover:text-gold" x-on:click="openCookieNotice">{{ __('ui.footer.cookie_settings') }}</button>
+                    @endif
                 </nav>
             </div>
         </footer>
@@ -201,15 +206,13 @@
         >
             <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h2 id="cookie-notice-title" class="text-base font-semibold text-white">{{ __('ui.cookies.title') }}</h2>
+                    <h2 id="cookie-notice-title" class="text-base font-semibold text-white">{{ __($visitorAnalytics->isConfigured() ? 'ui.cookies.analytics_title' : 'ui.cookies.title') }}</h2>
                     <p class="mt-2 max-w-2xl text-sm leading-6 text-silver">
-                        {{ __('ui.cookies.message') }}
+                        {{ __($visitorAnalytics->isConfigured() ? 'ui.cookies.analytics_message' : 'ui.cookies.message') }}
                         <a href="{{ route('pages.show', 'cookies') }}" class="font-semibold text-gold hover:text-amber-200">{{ __('ui.cookies.learn_more') }}</a>
                     </p>
                 </div>
-                <button type="button" class="button button-primary shrink-0" x-on:click="acknowledgeCookieNotice">
-                    {{ __('ui.cookies.acknowledge') }}
-                </button>
+                <x-cookie-notice-actions :analytics="$visitorAnalytics" />
             </div>
         </aside>
     </body>

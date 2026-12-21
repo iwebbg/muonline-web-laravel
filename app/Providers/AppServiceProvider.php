@@ -45,6 +45,7 @@ use App\Installation\SqlServerGameDatabaseInstaller;
 use App\Modules\ModuleManager;
 use App\Servers\CurrentGameServer;
 use App\Themes\ThemeManager;
+use App\Website\VisitorAnalytics;
 use App\Website\WebsiteSettings;
 use App\Website\WebsiteSettingsManager;
 use Illuminate\Cache\RateLimiting\Limit;
@@ -218,6 +219,7 @@ class AppServiceProvider extends ServiceProvider
                     return;
                 }
 
+                $view->with('visitorAnalytics', VisitorAnalytics::fromConfiguration());
                 $view->with(
                     'websiteLogoUrl',
                     $websiteSettings->logoPath === null

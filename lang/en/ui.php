@@ -468,6 +468,7 @@ return [
         'created_by' => 'Website created by',
         'legal_navigation' => 'Legal information',
         'cookies' => 'Cookies',
+        'cookie_settings' => 'Cookie settings',
         'privacy' => 'Privacy Policy',
         'terms' => 'Terms of Use',
     ],
@@ -527,6 +528,10 @@ return [
         'message' => 'We use essential cookies for secure sessions, language selection and protected forms. No advertising or analytics cookies are currently used.',
         'learn_more' => 'Learn more',
         'acknowledge' => 'Understood',
+        'analytics_title' => 'Cookies and statistics',
+        'analytics_message' => 'Essential cookies keep the website working. With your permission we also count visits, so we can see which pages players use. No advertising.',
+        'accept' => 'Accept',
+        'decline' => 'Essential only',
     ],
     'pages' => [
         'eyebrow' => 'Server information',
