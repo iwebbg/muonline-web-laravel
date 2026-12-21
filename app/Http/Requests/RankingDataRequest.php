@@ -7,9 +7,9 @@ use App\Game\Data\EventRankingQuery;
 use App\Game\Data\GensRankingQuery;
 use App\Game\Data\GuildRankingQuery;
 use App\Game\Rankings\EventRankingEvent;
+use App\Game\Rankings\PublicRankingBoards;
 use App\Game\Rankings\RankingBoard;
 use App\Game\Versions\Contracts\GameVersionProfile;
-use App\HallOfFame\HallOfFameBoard;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -152,30 +152,7 @@ final class RankingDataRequest extends FormRequest
      */
     private function rankingBoardValues(): array
     {
-        $boards = [
-            RankingBoard::Overall->value,
-            RankingBoard::PlayerKillers->value,
-            RankingBoard::Guilds->value,
-            RankingBoard::Staff->value,
-        ];
-
-        if ($this->versionProfile()->capabilities()->castleSiege) {
-            $boards[] = RankingBoard::CastleSiege->value;
-        }
-
-        if ($this->versionProfile()->capabilities()->gens) {
-            $boards[] = RankingBoard::Gens->value;
-        }
-
-        if ($this->versionProfile()->capabilities()->eventRanking) {
-            $boards[] = RankingBoard::Events->value;
-        }
-
-        if (app(HallOfFameBoard::class)->hasPeriods()) {
-            $boards[] = RankingBoard::HallOfFame->value;
-        }
-
-        return $boards;
+        return app(PublicRankingBoards::class)->keys();
     }
 
     /**

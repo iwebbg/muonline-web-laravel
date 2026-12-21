@@ -3,14 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Game\Contracts\CastleSiegeReadRepository;
-use App\Game\Contracts\EventRankingRepository;
 use App\Game\Contracts\GensMembershipRepository;
 use App\Game\Contracts\RealmReadRepository;
 use App\Game\Data\CharacterRankingPage;
 use App\Game\Data\EventRankingPage;
 use App\Game\Data\GensRankingPage;
 use App\Game\Data\GuildRankingPage;
+use App\Game\Rankings\EventRankingBoard;
 use App\Game\Rankings\EventRankingEvent;
+use App\Game\Rankings\PublicRankingBoards;
 use App\Game\Rankings\RankingBoard;
 use App\Game\Versions\Contracts\GameVersionProfile;
 use App\HallOfFame\HallOfFameBoard;
@@ -31,6 +32,7 @@ final class RankingsController extends Controller
     public function __construct(
         private readonly GameVersionProfile $versionProfile,
         private readonly HallOfFameBoard $hallOfFameBoard,
+        private readonly PublicRankingBoards $publicRankingBoards,
     ) {}
 
     /**
@@ -41,7 +43,7 @@ final class RankingsController extends Controller
         RealmReadRepository $realmReadRepository,
         CastleSiegeReadRepository $castleSiegeReadRepository,
         GensMembershipRepository $gensMembershipRepository,
-        EventRankingRepository $eventRankingRepository,
+        EventRankingBoard $eventRankingBoard,
     ): View {
         return view('rankings', [
             'rankingPage' => $this->payload(
@@ -49,11 +51,11 @@ final class RankingsController extends Controller
                 $realmReadRepository,
                 $castleSiegeReadRepository,
                 $gensMembershipRepository,
-                $eventRankingRepository,
+                $eventRankingBoard,
             ),
             'eventRankingEvents' => $this->eventOptions(),
             'rankingDataUrl' => route('rankings.data'),
-            'rankingBoards' => $this->rankingBoards(),
+            'rankingBoards' => $this->publicRankingBoards->labels(),
             'classFilters' => $this->classFilters(),
         ]);
     }
@@ -66,14 +68,14 @@ final class RankingsController extends Controller
         RealmReadRepository $realmReadRepository,
         CastleSiegeReadRepository $castleSiegeReadRepository,
         GensMembershipRepository $gensMembershipRepository,
-        EventRankingRepository $eventRankingRepository,
+        EventRankingBoard $eventRankingBoard,
     ): JsonResponse {
         return response()->json($this->payload(
             $request,
             $realmReadRepository,
             $castleSiegeReadRepository,
             $gensMembershipRepository,
-            $eventRankingRepository,
+            $eventRankingBoard,
         ));
     }
 
@@ -87,13 +89,13 @@ final class RankingsController extends Controller
         RealmReadRepository $realmReadRepository,
         CastleSiegeReadRepository $castleSiegeReadRepository,
         GensMembershipRepository $gensMembershipRepository,
-        EventRankingRepository $eventRankingRepository,
+        EventRankingBoard $eventRankingBoard,
     ): array {
         $board = $request->board();
 
         if ($board === RankingBoard::Events) {
             return $this->eventsPayload(
-                $eventRankingRepository->rankings($request->eventQuery()),
+                $eventRankingBoard->page($request->eventQuery()),
                 $request,
             );
         }
@@ -419,38 +421,5 @@ final class RankingsController extends Controller
         }
 
         return $filters;
-    }
-
-    /**
-     * Returns the public boards supported by the active version profile.
-     *
-     * @return list<string>
-     */
-    private function rankingBoards(): array
-    {
-        $boards = [
-            RankingBoard::Overall->value,
-            RankingBoard::PlayerKillers->value,
-            RankingBoard::Guilds->value,
-            RankingBoard::Staff->value,
-        ];
-
-        if ($this->versionProfile->capabilities()->castleSiege) {
-            $boards[] = RankingBoard::CastleSiege->value;
-        }
-
-        if ($this->versionProfile->capabilities()->gens) {
-            $boards[] = RankingBoard::Gens->value;
-        }
-
-        if ($this->versionProfile->capabilities()->eventRanking) {
-            $boards[] = RankingBoard::Events->value;
-        }
-
-        if ($this->hallOfFameBoard->hasPeriods()) {
-            $boards[] = RankingBoard::HallOfFame->value;
-        }
-
-        return $boards;
     }
 }

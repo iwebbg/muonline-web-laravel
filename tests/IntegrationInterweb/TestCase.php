@@ -80,6 +80,8 @@ abstract class TestCase extends BaseTestCase
         $this->owner()->exec(
             'TRUNCATE public."Character", public."MEMB_INFO", public."MEMB_STAT", public."MEMB_CREDITS", '
             .'public."VI_CURR_INFO", public.warehouse, public."OptionData", public."EventRanking", '
+            .'public."EventRankingWeek", public."EventRankingHistory", public."WeeklyContest", '
+            .'public."WeeklyContestWinner", public."ServerFirst", '
             .'public."AccountCharacter", public."Guild", public."GuildMember", '
             .'mu_runtime.warehouse_bank_epochs, mu_runtime.item_locations CASCADE',
         );

@@ -693,6 +693,62 @@ CREATE TABLE public."EventRanking" (
 
 
 --
+-- Weekly contest and server firsts (server migration 045)
+--
+
+CREATE TABLE public."EventRankingWeek" (
+    "CharacterName" character varying(10) NOT NULL,
+    "AccountID" character varying(10) NOT NULL,
+    "Event" character varying(4) NOT NULL,
+    "Level" smallint NOT NULL,
+    "Points" integer DEFAULT 0 NOT NULL,
+    "Wins" integer DEFAULT 0 NOT NULL,
+    "Plays" integer DEFAULT 0 NOT NULL,
+    PRIMARY KEY ("CharacterName", "Event", "Level")
+);
+
+CREATE TABLE public."WeeklyContest" (
+    "Event" character varying(4) NOT NULL PRIMARY KEY,
+    "StartedAt" timestamp with time zone NOT NULL
+);
+
+CREATE TABLE public."WeeklyContestWinner" (
+    "Id" serial PRIMARY KEY,
+    "Event" character varying(4) NOT NULL,
+    "StartedAt" timestamp with time zone NOT NULL,
+    "EndedAt" timestamp with time zone NOT NULL,
+    "Rank" smallint NOT NULL,
+    "CharacterName" character varying(10) NOT NULL,
+    "AccountID" character varying(10) NOT NULL,
+    "Points" integer NOT NULL,
+    "Wins" integer NOT NULL,
+    "Credits" integer NOT NULL
+);
+
+CREATE TABLE public."EventRankingHistory" (
+    "Id" serial PRIMARY KEY,
+    "Event" character varying(4) NOT NULL,
+    "Level" smallint NOT NULL,
+    "CharacterName" character varying(10) NOT NULL,
+    "AccountID" character varying(10) NOT NULL,
+    "Points" integer NOT NULL,
+    "Wins" integer NOT NULL,
+    "Plays" integer NOT NULL,
+    "StartedAt" timestamp with time zone NOT NULL,
+    "EndedAt" timestamp with time zone NOT NULL
+);
+
+CREATE TABLE public."ServerFirst" (
+    "Goal" character varying(32) NOT NULL PRIMARY KEY,
+    "Title" character varying(64) NOT NULL,
+    "CharacterName" character varying(10) NOT NULL,
+    "AccountID" character varying(10) NOT NULL,
+    "Credits" integer NOT NULL,
+    "AchievedAt" timestamp with time zone NOT NULL
+);
+
+
+--
 -- Name: GameServerInfo; Type: TABLE; Schema: public; Owner: -
 --
 
