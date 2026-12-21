@@ -3,22 +3,22 @@
 namespace App\Game\Rankings;
 
 /**
- * Identifies each game event the Interweb server records in its own EventRanking table.
+ * Identifies each game event the Interweb server records, in the order the control panel lists them.
  */
 enum EventRankingEvent: string
 {
     case BloodCastle = 'BC';
     case DevilSquare = 'DS';
     case Sky = 'SKY';
-    case Find = 'FIND';
-    case Race = 'RACE';
-    case WorldBoss = 'BOSS';
-    case Quiz = 'QUIZ';
-    case LastSurvivor = 'SURV';
-    case Bounty = 'BNTY';
-    case Infection = 'INFC';
     case TownDefence = 'TOWN';
+    case WorldBoss = 'BOSS';
     case KingOfTheHill = 'KING';
+    case LastSurvivor = 'SURV';
+    case Infection = 'INFC';
+    case Bounty = 'BNTY';
+    case Race = 'RACE';
+    case Find = 'FIND';
+    case Quiz = 'QUIZ';
 
     /**
      * Returns the stable lowercase key used in URLs and translations.

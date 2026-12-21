@@ -59,9 +59,9 @@ final class EventRankingTest extends TestCase
     }
 
     /**
-     * Confirms wins decide first, points second, and all levels of an event add up per character.
+     * Confirms points decide first, wins second, and all levels of an event add up per character.
      */
-    public function test_orders_by_wins_then_points_across_all_levels(): void
+    public function test_orders_by_points_then_wins_across_all_levels(): void
     {
         $page = $this->repository()->rankings($this->eventQuery(EventRankingEvent::BloodCastle));
 
@@ -71,6 +71,71 @@ final class EventRankingTest extends TestCase
         $this->assertSame(150, $page->entries[1]->points);
         $this->assertSame(3, $page->entries[1]->plays);
         $this->assertTrue($page->entries[1]->online);
+    }
+
+    /**
+     * Confirms more points beat more wins, and wins decide between equal points.
+     */
+    public function test_points_outrank_wins(): void
+    {
+        $this->gameConnection()->table('EventRanking')->insert([
+            ['CharacterName' => 'Alpha', 'AccountID' => 'acc1', 'Event' => 'SKY', 'Level' => 0, 'Points' => 10, 'Wins' => 9, 'Plays' => 9],
+            ['CharacterName' => 'Bravo', 'AccountID' => 'acc2', 'Event' => 'SKY', 'Level' => 0, 'Points' => 20, 'Wins' => 0, 'Plays' => 1],
+            ['CharacterName' => 'Charlie', 'AccountID' => 'acc3', 'Event' => 'SKY', 'Level' => 0, 'Points' => 20, 'Wins' => 1, 'Plays' => 1],
+        ]);
+
+        $page = $this->repository()->rankings($this->eventQuery(EventRankingEvent::Sky));
+
+        $this->assertSame(['Charlie', 'Bravo', 'Alpha'], array_map(static fn ($entry): string => $entry->name, $page->entries));
+    }
+
+    /**
+     * Confirms the table ends after its best fifty characters on every page.
+     */
+    public function test_ranks_only_the_best_fifty_characters(): void
+    {
+        foreach (range(1, 55) as $position) {
+            $characterName = 'Hero'.$position;
+            $this->gameConnection()->table('Character')->insert(['AccountID' => 'hero', 'Name' => $characterName, 'Class' => 0]);
+            $this->gameConnection()->table('EventRanking')->insert(['CharacterName' => $characterName, 'AccountID' => 'hero', 'Event' => 'QUIZ', 'Level' => 0, 'Points' => 100 - $position, 'Wins' => 0, 'Plays' => 1]);
+        }
+
+        $lastPage = $this->repository()->rankings(new EventRankingQuery(EventRankingEvent::Quiz, null, 5, 12, '', false));
+        $pageAfterLast = $this->repository()->rankings(new EventRankingQuery(EventRankingEvent::Quiz, null, 6, 12, '', false));
+
+        $this->assertSame(50, $lastPage->total);
+        $this->assertSame(5, $lastPage->lastPage);
+        $this->assertSame(['Hero49', 'Hero50'], array_map(static fn ($entry): string => $entry->name, $lastPage->entries));
+        $this->assertSame([], $pageAfterLast->entries);
+    }
+
+    /**
+     * Confirms an event without results returns an empty page.
+     */
+    public function test_event_without_results_is_empty(): void
+    {
+        $page = $this->repository()->rankings($this->eventQuery(EventRankingEvent::Bounty));
+
+        $this->assertSame([], $page->entries);
+        $this->assertSame(0, $page->total);
+        $this->assertSame(1, $page->lastPage);
+    }
+
+    /**
+     * Confirms the public board repeats its answer for one minute without exposing accounts.
+     */
+    public function test_public_board_is_cached_for_one_minute(): void
+    {
+        $this->app->singleton(GameVersionProfile::class, Interweb97d99iProfile::class);
+        $this->app->bind(EventRankingRepository::class, Interweb97d99iEventRankingRepository::class);
+        $address = route('rankings.data', ['board' => 'events', 'event' => 'find']);
+        $this->getJson($address)->assertJsonPath('items.0.points', 500)->assertDontSee('acc3');
+
+        $this->gameConnection()->table('EventRanking')->where('Event', 'FIND')->update(['Points' => 700]);
+        $this->getJson($address)->assertJsonPath('items.0.points', 500);
+
+        $this->travel(61)->seconds();
+        $this->getJson($address)->assertJsonPath('items.0.points', 700);
     }
 
     /**
@@ -183,7 +248,7 @@ final class EventRankingTest extends TestCase
             ->assertOk()
             ->assertSee('Blood Castle')
             ->assertSee('Castle 6')
-            ->assertSee('Race Event')
+            ->assertSee('Race')
             ->assertSee('World Boss')
             ->assertSee('King of the Hill')
             ->assertSee('Points: seconds on the hill.');

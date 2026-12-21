@@ -29,7 +29,7 @@
         [
             'route' => route('rankings'),
             'label' => __('ui.navigation.rankings'),
-            'active' => ['rankings', 'characters.*', 'guilds.*'],
+            'active' => ['rankings', 'rankings.*', 'characters.*', 'guilds.*'],
             'icon' => '<path d="M5 20V10M12 20V4M19 20v-7" />',
         ],
         [

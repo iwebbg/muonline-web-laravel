@@ -101,6 +101,7 @@ use App\Http\Controllers\ReadinessController;
 use App\Http\Controllers\ServerStatusController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\VoteController;
+use App\Http\Controllers\WeeklyContestController;
 use App\Http\Middleware\SetLocale;
 use App\Modules\ServerModule;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
@@ -148,6 +149,15 @@ Route::get('/rankings/data', [RankingsController::class, 'data'])
     ->name('rankings.data');
 Route::get('/rankings', RankingsController::class)
     ->name('rankings');
+Route::get('/rankings/contest', [WeeklyContestController::class, 'current'])
+    ->name('rankings.contest');
+Route::get('/rankings/weeks', [WeeklyContestController::class, 'weeks'])
+    ->name('rankings.weeks.index');
+Route::get('/rankings/weeks/{week}', [WeeklyContestController::class, 'week'])
+    ->where('week', '[0-9]{1,9}')
+    ->name('rankings.weeks.show');
+Route::get('/rankings/hall-of-fame', [WeeklyContestController::class, 'hallOfFame'])
+    ->name('rankings.hall-of-fame');
 Route::get('/events', [PreviewController::class, 'events'])
     ->name('events.index');
 Route::get('/characters/{characterName}', CharacterProfileController::class)

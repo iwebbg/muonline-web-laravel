@@ -5,8 +5,10 @@ namespace App\Game\Versions\Interweb97d99i;
 use App\Game\Contracts\CharacterServiceRepository;
 use App\Game\Contracts\EventRankingRepository;
 use App\Game\Contracts\ItemSerialRepository;
+use App\Game\Contracts\WeeklyContestRepository;
 use App\Game\Repositories\Interweb97d99iCharacterServiceRepository;
 use App\Game\Repositories\Interweb97d99iEventRankingRepository;
+use App\Game\Repositories\Interweb97d99iWeeklyContestRepository;
 use App\Game\Repositories\Postgres97d99iItemSerialRepository;
 use App\Game\Versions\GameVersionCapabilities;
 use App\Game\Versions\Version97d99i\Version97d99iProfile;
@@ -40,6 +42,7 @@ final class Interweb97d99iProfile extends Version97d99iProfile
             billingRecord: true,
             nativeCredits: true,
             eventRanking: true,
+            weeklyContest: true,
             classChangeReplacesSkills: true,
         );
     }
@@ -55,6 +58,7 @@ final class Interweb97d99iProfile extends Version97d99iProfile
         $bindings[ItemSerialRepository::class] = Postgres97d99iItemSerialRepository::class;
         $bindings[CharacterServiceRepository::class] = Interweb97d99iCharacterServiceRepository::class;
         $bindings[EventRankingRepository::class] = Interweb97d99iEventRankingRepository::class;
+        $bindings[WeeklyContestRepository::class] = Interweb97d99iWeeklyContestRepository::class;
 
         return $bindings;
     }
@@ -85,6 +89,11 @@ final class Interweb97d99iProfile extends Version97d99iProfile
             'public.GuildMember' => ['SELECT'],
             'public.GameServerInfo' => ['SELECT'],
             'public.EventRanking' => ['SELECT'],
+            'public.EventRankingWeek' => ['SELECT'],
+            'public.EventRankingHistory' => ['SELECT'],
+            'public.WeeklyContest' => ['SELECT'],
+            'public.WeeklyContestWinner' => ['SELECT'],
+            'public.ServerFirst' => ['SELECT'],
             'public.WZ_GetItemSerial' => ['EXECUTE'],
         ];
     }

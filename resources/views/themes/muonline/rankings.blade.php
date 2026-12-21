@@ -23,7 +23,7 @@
                 <div>
                     <p class="eyebrow">{{ __('ui.rankings.choose_board') }}</p>
                     <div class="mt-3 flex w-full flex-wrap rounded-2xl border border-white/8 bg-black/20 p-1 sm:w-auto" role="tablist" aria-label="{{ __('ui.rankings.categories') }}">
-                        @foreach ($rankingBoards as $board)
+                        @foreach ($rankingBoards as $board => $boardLabel)
                             <button
                                 type="button"
                                 class="flex-1 rounded-xl px-5 py-3 text-sm font-semibold transition sm:flex-none"
@@ -32,9 +32,10 @@
                                 x-bind:aria-selected="board === '{{ $board }}'"
                                 role="tab"
                             >
-                                {{ __('ui.rankings.'.$board) }}
+                                {{ $boardLabel }}
                             </button>
                         @endforeach
+                        <x-contest-tabs />
                     </div>
                 </div>
 
@@ -215,8 +216,8 @@
                                         </template>
                                         <template x-if="board === 'events'">
                                             <div class="contents">
-                                                <div class="rounded-xl border border-white/8 bg-white/[0.025] p-3"><strong class="block text-white" x-text="entry.wins.toLocaleString()"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.wins') }}</span></div>
                                                 <div class="rounded-xl border border-white/8 bg-white/[0.025] p-3"><strong class="block text-white" x-text="entry.points.toLocaleString()"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.points') }}</span></div>
+                                                <div class="rounded-xl border border-white/8 bg-white/[0.025] p-3"><strong class="block text-white" x-text="entry.wins.toLocaleString()"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.wins') }}</span></div>
                                                 <div class="rounded-xl border border-white/8 bg-white/[0.025] p-3"><strong class="block text-white" x-text="entry.plays.toLocaleString()"></strong><span class="mt-1 block text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.plays') }}</span></div>
                                             </div>
                                         </template>
@@ -316,8 +317,8 @@
                             </template>
                             <template x-if="board === 'events'">
                                 <div class="contents">
-                                    <p class="text-right"><strong class="block text-white" x-text="entry.wins.toLocaleString()"></strong><span class="text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.wins') }}</span></p>
                                     <p class="text-right"><strong class="block text-white" x-text="entry.points.toLocaleString()"></strong><span class="text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.points') }}</span></p>
+                                    <p class="text-right"><strong class="block text-white" x-text="entry.wins.toLocaleString()"></strong><span class="text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.wins') }}</span></p>
                                     <p class="text-right"><strong class="block text-white" x-text="entry.plays.toLocaleString()"></strong><span class="text-[0.6rem] uppercase tracking-widest text-steel">{{ __('ui.rankings.plays') }}</span></p>
                                 </div>
                             </template>

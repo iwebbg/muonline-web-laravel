@@ -17,6 +17,11 @@ use stdClass;
 final readonly class Interweb97d99iEventRankingRepository implements EventRankingRepository
 {
     /**
+     * Limits every event table to its best characters.
+     */
+    private const int RANKED_CHARACTERS = 50;
+
+    /**
      * Creates the repository with the ranking connection and the class catalog for portraits.
      */
     public function __construct(
@@ -25,21 +30,24 @@ final readonly class Interweb97d99iEventRankingRepository implements EventRankin
     ) {}
 
     /**
-     * Returns characters ordered by wins, then points, adding up all levels unless one is chosen.
+     * Returns the best characters by points, then wins, adding up all levels unless one is chosen.
      */
     public function rankings(EventRankingQuery $query): EventRankingPage
     {
         $builder = $this->baseQuery($query);
-        $total = (int) (clone $builder)
+        $matchingCharacters = (int) (clone $builder)
             ->distinct()
             ->count('events.CharacterName');
+        $total = min($matchingCharacters, self::RANKED_CHARACTERS);
+        $offset = ($query->page - 1) * $query->perPage;
+        $pageSize = max(0, min($query->perPage, $total - $offset));
         $rows = $builder
             ->groupBy('events.CharacterName', 'characters.Class', 'account_status.ConnectStat')
-            ->orderByRaw('SUM("events"."Wins") DESC')
             ->orderByRaw('SUM("events"."Points") DESC')
+            ->orderByRaw('SUM("events"."Wins") DESC')
             ->orderBy('events.CharacterName')
-            ->offset(($query->page - 1) * $query->perPage)
-            ->limit($query->perPage)
+            ->offset($offset)
+            ->limit($pageSize)
             ->selectRaw('"events"."CharacterName" as name')
             ->selectRaw('"characters"."Class" as class_code')
             ->selectRaw('"account_status"."ConnectStat" as connect_stat')
