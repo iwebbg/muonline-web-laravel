@@ -36,6 +36,8 @@ readable title.
 | --- | --- |
 | `muonline` | Default dark-fantasy theme with a top navigation bar. |
 | `aether` | Cinematic game-landing theme: floating top navigation, full-bleed key-art hero, serif display type, chamfered surfaces and a frost-and-ember palette. Overrides the layout, home, login, account dashboard and account navigation views and re-skins the shared component classes from `resources/css/themes/aether.css`, scoped under `.theme-aether`. |
+| `devias` | Daylight snow-town theme: dark top bar with an icon rail on the left, illustrated winter hero, a server ledger, a ranking ladder beside an event timetable, condensed sans-serif headings and one banner red for the main action. Overrides only the layout and home views; `resources/css/themes/devias.css` re-maps the shared palette under `.theme-devias`, so every other default view turns light, while inventory grids, item tooltips and character posters stay dark. |
+| `noria` | Classic MU portal theme: group key art under a green moon, crest between two menu wings, action gates, bronze-framed panels, player and guild tables side by side and an interactive class showcase fed by the active game version. Overrides only the layout and home views and re-skins shared components from `resources/css/themes/noria.css`, scoped under `.theme-noria`. Class cut-outs live in `public/themes/noria/heroes/` under the portrait name without its `muonline-web-` prefix; a class without a cut-out uses its original portrait. |
 
 A theme that needs its own stylesheet adds it as an input in `vite.config.js` and
 loads it from its layout with `@vite`.

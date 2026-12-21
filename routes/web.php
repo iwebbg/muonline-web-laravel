@@ -21,6 +21,7 @@ use App\Http\Controllers\Account\CreditPaymentReturnController;
 use App\Http\Controllers\Account\CreditPurchaseController;
 use App\Http\Controllers\Account\GeneratedItemPurchaseController;
 use App\Http\Controllers\Account\GrandResetPreviewController;
+use App\Http\Controllers\Account\InviteController;
 use App\Http\Controllers\Account\ItemGeneratorController;
 use App\Http\Controllers\Account\ItemStorageController;
 use App\Http\Controllers\Account\JewelBankController;
@@ -58,6 +59,8 @@ use App\Http\Controllers\Admin\GameCurrencyExchangeRateController;
 use App\Http\Controllers\Admin\GameMasterController;
 use App\Http\Controllers\Admin\GameServerController;
 use App\Http\Controllers\Admin\HallOfFameController;
+use App\Http\Controllers\Admin\InviteRewardController;
+use App\Http\Controllers\Admin\InviteSettingController;
 use App\Http\Controllers\Admin\ItemGrantAccountController;
 use App\Http\Controllers\Admin\ItemGrantController;
 use App\Http\Controllers\Admin\MarketController as AdminMarketController;
@@ -85,6 +88,7 @@ use App\Http\Controllers\CharacterProfileController;
 use App\Http\Controllers\DownloadController;
 use App\Http\Controllers\GuideController;
 use App\Http\Controllers\GuildProfileController;
+use App\Http\Controllers\InviteLinkController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\MarketController;
 use App\Http\Controllers\MarketingUnsubscribeController;
@@ -152,6 +156,11 @@ Route::get('/characters/{characterName}', CharacterProfileController::class)
 Route::get('/guilds/{guildName}', GuildProfileController::class)
     ->where('guildName', '[^/]{1,50}')
     ->name('guilds.show');
+
+Route::get('/r/{code}', InviteLinkController::class)
+    ->where('code', '[A-Za-z0-9]{1,16}')
+    ->middleware('throttle:30,1')
+    ->name('invites.accept');
 
 Route::get('/news', [NewsController::class, 'index'])
     ->name('news.index');
@@ -303,6 +312,8 @@ Route::middleware(['auth', 'demo:account'])->group(function (): void {
             'throttle:vote-claim',
         ])
         ->name('account.votes.claims.store');
+    Route::get('/account/invites', InviteController::class)
+        ->name('account.invites.index');
     Route::get('/account/security', AccountSecurityController::class)
         ->middleware('module.enabled:'.ServerModule::AccountSecurity->value)
         ->name('account.security.index');
@@ -569,6 +580,18 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 Route::post('/economy/vote-claims/{voteClaim}/review', VoteClaimReviewController::class)
                     ->middleware('throttle:admin-vote-review')
                     ->name('vote-claims.review');
+                Route::get('/economy/invite-settings', [InviteSettingController::class, 'edit'])
+                    ->name('invite-settings.edit');
+                Route::put('/economy/invite-settings', [InviteSettingController::class, 'update'])
+                    ->name('invite-settings.update');
+                Route::get('/economy/invites', [InviteRewardController::class, 'index'])
+                    ->name('invites.index');
+                Route::post('/economy/invites/{referral}/reject', [InviteRewardController::class, 'rejectReferral'])
+                    ->middleware('throttle:admin-vote-review')
+                    ->name('invites.reject');
+                Route::post('/economy/welcome-bonuses/{welcomeBonus}/reject', [InviteRewardController::class, 'rejectWelcomeBonus'])
+                    ->middleware('throttle:admin-vote-review')
+                    ->name('welcome-bonuses.reject');
                 Route::get('/economy/market', [AdminMarketController::class, 'index'])
                     ->name('market.index');
                 Route::resource('/economy/shop-offers', AdminShopOfferController::class)

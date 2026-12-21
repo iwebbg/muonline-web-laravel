@@ -8,6 +8,8 @@ export default defineConfig({
             input: [
                 'resources/css/app.css',
                 'resources/css/themes/aether.css',
+                'resources/css/themes/devias.css',
+                'resources/css/themes/noria.css',
                 'resources/js/app.js',
             ],
             refresh: true,

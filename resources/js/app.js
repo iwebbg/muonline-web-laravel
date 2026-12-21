@@ -17,6 +17,7 @@ import {
     launchCountdown,
     marketExpiry,
     hallOfFamePicker,
+    inviteLink,
     moderationPanel,
     rankingBoard,
     rankingExplorer,
@@ -44,6 +45,7 @@ Alpine.data('itemInspector', itemInspector);
 Alpine.data('itemBrowser', itemBrowser);
 Alpine.data('itemAdvancedOptions', itemAdvancedOptions);
 Alpine.data('itemGrantManager', itemGrantManager);
+Alpine.data('inviteLink', inviteLink);
 Alpine.data('launchCountdown', launchCountdown);
 Alpine.data('marketExpiry', marketExpiry);
 Alpine.data('moderationPanel', moderationPanel);

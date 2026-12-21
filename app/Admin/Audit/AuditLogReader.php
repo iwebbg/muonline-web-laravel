@@ -24,12 +24,16 @@ use App\Models\ModerationOperation;
 use App\Models\ModuleProfileRevision;
 use App\Models\NativeAccountPurchase;
 use App\Models\NewsPostRevision;
+use App\Models\Referral;
+use App\Models\ReferralSettingRevision;
 use App\Models\ResetProfileRevision;
 use App\Models\VoteClaim;
 use App\Models\WalletTransaction;
 use App\Models\WebsiteSettingRevision;
 use App\Models\WebStorageItem;
+use App\Models\WelcomeBonus;
 use App\Models\ZenBankOperation;
+use App\Referrals\InviteRewardStatus;
 use App\WebStorage\WebStorageItemStatus;
 use App\ZenBank\ZenBankOperationStatus;
 use BackedEnum;
@@ -132,6 +136,9 @@ final class AuditLogReader
             'zen_bank',
             'economy_recovery',
             'vote_reward',
+            'friend_invite',
+            'welcome_bonus',
+            'invite_settings',
             'module_profile',
             'website_settings',
             'event_schedule',
@@ -323,6 +330,24 @@ final class AuditLogReader
 
             foreach ($voteClaims as $voteClaim) {
                 $entries[] = $this->voteClaimEntry($voteClaim);
+            }
+        }
+
+        if ($type === null || $type === 'friend_invite') {
+            foreach ($this->records(Referral::class, $limit, $dateFrom, $dateTo) as $referral) {
+                $entries[] = $this->friendInviteEntry($referral);
+            }
+        }
+
+        if ($type === null || $type === 'welcome_bonus') {
+            foreach ($this->records(WelcomeBonus::class, $limit, $dateFrom, $dateTo) as $welcomeBonus) {
+                $entries[] = $this->welcomeBonusEntry($welcomeBonus);
+            }
+        }
+
+        if ($type === null || $type === 'invite_settings') {
+            foreach ($this->records(ReferralSettingRevision::class, $limit, $dateFrom, $dateTo) as $settingRevision) {
+                $entries[] = $this->inviteSettingEntry($settingRevision);
             }
         }
 
@@ -688,6 +713,97 @@ final class AuditLogReader
             ],
             occurredAt: $this->occurredAt($claim),
         );
+    }
+
+    /**
+     * Normalizes one friend invite with both payouts and any manual refusal.
+     */
+    private function friendInviteEntry(Referral $referral): AuditLogEntry
+    {
+        return new AuditLogEntry(
+            type: 'friend_invite',
+            subject: $referral->referrer_account_id.' → '.$referral->invited_account_id,
+            characterName: null,
+            status: $this->inviteAuditStatus($referral->status),
+            failureCode: $referral->rejection_reason?->value,
+            contextSnapshot: [
+                'review_note' => $referral->review_note,
+                'reviewed_by_administrator_id' => $referral->reviewed_by_administrator_id,
+                'settings' => $referral->settings_snapshot,
+            ],
+            beforeSnapshot: null,
+            afterSnapshot: [
+                'status' => $referral->status->value,
+                'referrer_credits' => $referral->referrer_credits,
+                'invited_credits' => $referral->invited_credits,
+                'referrer_wallet_transaction_id' => $referral->referrer_wallet_transaction_id,
+                'invited_wallet_transaction_id' => $referral->invited_wallet_transaction_id,
+                'paid_at' => $referral->paid_at?->toIso8601String(),
+                'rejected_at' => $referral->rejected_at?->toIso8601String(),
+            ],
+            occurredAt: $this->occurredAt($referral),
+        );
+    }
+
+    /**
+     * Normalizes one welcome bonus with its payout and any manual refusal.
+     */
+    private function welcomeBonusEntry(WelcomeBonus $bonus): AuditLogEntry
+    {
+        return new AuditLogEntry(
+            type: 'welcome_bonus',
+            subject: $bonus->account_id,
+            characterName: null,
+            status: $this->inviteAuditStatus($bonus->status),
+            failureCode: $bonus->rejection_reason?->value,
+            contextSnapshot: [
+                'review_note' => $bonus->review_note,
+                'reviewed_by_administrator_id' => $bonus->reviewed_by_administrator_id,
+                'settings' => $bonus->settings_snapshot,
+            ],
+            beforeSnapshot: null,
+            afterSnapshot: [
+                'status' => $bonus->status->value,
+                'credits' => $bonus->credits,
+                'wallet_transaction_id' => $bonus->wallet_transaction_id,
+                'paid_at' => $bonus->paid_at?->toIso8601String(),
+                'rejected_at' => $bonus->rejected_at?->toIso8601String(),
+            ],
+            occurredAt: $this->occurredAt($bonus),
+        );
+    }
+
+    /**
+     * Normalizes one immutable invite-policy revision.
+     */
+    private function inviteSettingEntry(ReferralSettingRevision $revision): AuditLogEntry
+    {
+        return new AuditLogEntry(
+            type: 'invite_settings',
+            subject: 'invite-settings:'.$revision->revision,
+            characterName: null,
+            status: 'completed',
+            failureCode: null,
+            contextSnapshot: [
+                'revision' => $revision->revision,
+                'changed_by_administrator_id' => $revision->changed_by_administrator_id,
+            ],
+            beforeSnapshot: $revision->before_snapshot,
+            afterSnapshot: $revision->after_snapshot,
+            occurredAt: $this->occurredAt($revision),
+        );
+    }
+
+    /**
+     * Maps an invite payout state to the shared audit status filter.
+     */
+    private function inviteAuditStatus(InviteRewardStatus $status): string
+    {
+        return match ($status) {
+            InviteRewardStatus::Pending, InviteRewardStatus::Paying => 'pending',
+            InviteRewardStatus::Paid => 'completed',
+            InviteRewardStatus::Rejected => 'failed',
+        };
     }
 
     /**

@@ -25,6 +25,22 @@
                 <h2 class="mt-2 text-2xl font-semibold text-white">{{ __('ui.registration.form_heading') }}</h2>
             </div>
 
+            @if ($registrationEnabled && ($invitedBy !== null || $inviteSettings->welcomeEnabled))
+                <div class="mt-6 grid gap-2 rounded-2xl border border-gold/25 bg-gold/8 p-4 text-sm leading-6 text-silver">
+                    @if ($invitedBy !== null)
+                        <p>
+                            <strong class="text-white">{{ __('ui.invites.register.invited_by', ['account' => $invitedBy]) }}</strong>
+                            @if ($inviteSettings->invitedCredits > 0)
+                                {{ __('ui.invites.register.reward', ['credits' => number_format($inviteSettings->invitedCredits), 'condition' => $inviteCondition]) }}
+                            @endif
+                        </p>
+                    @endif
+                    @if ($inviteSettings->welcomeEnabled)
+                        <p>{{ __('ui.invites.welcome.heading', ['credits' => number_format($inviteSettings->welcomeCredits)]) }} – {{ $welcomeCondition }}</p>
+                    @endif
+                </div>
+            @endif
+
             @if (! $registrationEnabled)
                 <div class="mt-6 rounded-2xl border border-amber-300/25 bg-amber-300/8 p-5 text-sm text-amber-100" role="status">
                     {{ __('ui.registration.temporarily_unavailable') }}

@@ -5,6 +5,7 @@
 
 @inject('moduleManager', 'App\Modules\ModuleManager')
 @inject('shopNavigation', 'App\Shop\ShopNavigation')
+@inject('referralSettingReader', 'App\Referrals\ReferralSettingReader')
 @inject('versionProfile', 'App\Game\Versions\Contracts\GameVersionProfile')
 
 @php
@@ -86,6 +87,29 @@
                 <span>
                     <strong class="block text-sm">{{ __('ui.account.navigation.credits') }}</strong>
                     <span class="aether-tab-help">{{ __('ui.account.navigation.credits_help') }}</span>
+                </span>
+            </a>
+        @endif
+
+        @if ($referralSettingReader->current()->referralEnabled)
+            <a
+                href="{{ route('account.invites.index') }}"
+                @class([
+                    'aether-tab',
+                    'aether-tab-active' => request()->routeIs('account.invites.*'),
+                    'border-transparent text-silver hover:border-white/10 hover:bg-white/5 hover:text-white' => ! request()->routeIs('account.invites.*'),
+                ])
+                @if (request()->routeIs('account.invites.*')) aria-current="page" @endif
+            >
+                <span class="aether-tab-icon" aria-hidden="true">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="9" cy="8" r="3.5" />
+                        <path d="M2.5 20a6.5 6.5 0 0 1 13 0M18.5 8v6M15.5 11h6" />
+                    </svg>
+                </span>
+                <span>
+                    <strong class="block text-sm">{{ __('ui.invites.navigation') }}</strong>
+                    <span class="aether-tab-help">{{ __('ui.invites.navigation_help') }}</span>
                 </span>
             </a>
         @endif

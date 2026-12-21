@@ -1,5 +1,5 @@
-{{-- Counts down to the official opening; nothing is rendered without a future date. --}}
-@props(['launchAt'])
+{{-- Counts down to the official opening; nothing is rendered without a future date. A page that already titles the opening can hide the label from sight. --}}
+@props(['launchAt', 'showLabel' => true])
 
 @if ($launchAt !== null && $launchAt->isFuture())
     @php
@@ -20,7 +20,7 @@
         x-data="launchCountdown(@js($launchAt->toIso8601String()), @js(now()->toIso8601String()))"
     >
         <p class="launch-countdown-label">
-            {{ __('ui.home.launch_countdown.label') }}
+            <span @class(['sr-only' => ! $showLabel])>{{ __('ui.home.launch_countdown.label') }}</span>
             <time datetime="{{ $launchAt->toIso8601String() }}">{{ $localLaunchAt->translatedFormat('j F Y, H:i') }} {{ $localLaunchAt->format('T') }}</time>
         </p>
 
