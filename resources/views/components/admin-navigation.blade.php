@@ -26,6 +26,8 @@
         request()->routeIs('admin.economy-recovery.*') => 'economy-recovery',
         request()->routeIs('admin.vote-sites.*') => 'vote-links',
         request()->routeIs('admin.vote-claims.*') => 'vote-history',
+        request()->routeIs('admin.invite-settings.*') => 'invite-settings',
+        request()->routeIs('admin.invites.*') => 'invites',
         request()->routeIs('admin.game-servers.*') => 'game-servers',
         request()->routeIs('admin.website-settings.*') => 'website-settings',
         request()->routeIs('admin.modules.*') => 'modules',
@@ -175,6 +177,19 @@
                     </a>
                     <a href="{{ route('admin.vote-claims.index') }}" class="admin-nav-link {{ $active === 'vote-history' ? 'admin-nav-link-active' : '' }}">
                         <span>◷</span>{{ __('ui.admin.vote_history_nav') }}
+                    </a>
+                </div>
+            </div>
+            <div class="mt-2 border-t border-white/8 pt-2">
+                <p class="flex items-center gap-3 px-3 py-2 text-xs font-semibold uppercase tracking-[0.16em] text-steel">
+                    <span>✚</span>{{ __('ui.invites.admin.nav') }}
+                </p>
+                <div class="grid gap-1 pl-4">
+                    <a href="{{ route('admin.invites.index') }}" class="admin-nav-link {{ $active === 'invites' ? 'admin-nav-link-active' : '' }}">
+                        <span>◷</span>{{ __('ui.invites.admin.list_nav') }}
+                    </a>
+                    <a href="{{ route('admin.invite-settings.edit') }}" class="admin-nav-link {{ $active === 'invite-settings' ? 'admin-nav-link-active' : '' }}">
+                        <span>⚙</span>{{ __('ui.invites.admin.settings_nav') }}
                     </a>
                 </div>
             </div>

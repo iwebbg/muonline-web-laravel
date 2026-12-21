@@ -5,6 +5,7 @@
 
 @inject('moduleManager', 'App\Modules\ModuleManager')
 @inject('shopNavigation', 'App\Shop\ShopNavigation')
+@inject('referralSettingReader', 'App\Referrals\ReferralSettingReader')
 @inject('versionProfile', 'App\Game\Versions\Contracts\GameVersionProfile')
 
 @php
@@ -86,6 +87,29 @@
                 <span>
                     <strong class="block text-sm">{{ __('ui.account.navigation.credits') }}</strong>
                     <span class="mt-0.5 block text-xs text-steel">{{ __('ui.account.navigation.credits_help') }}</span>
+                </span>
+            </a>
+        @endif
+
+        @if ($referralSettingReader->current()->referralEnabled)
+            <a
+                href="{{ route('account.invites.index') }}"
+                @class([
+                    'group flex min-w-56 shrink-0 items-center gap-4 rounded-xl border px-5 py-4 transition',
+                    'border-gold/35 bg-gold/10 text-white' => request()->routeIs('account.invites.*'),
+                    'border-transparent text-silver hover:border-white/10 hover:bg-white/5 hover:text-white' => ! request()->routeIs('account.invites.*'),
+                ])
+                @if (request()->routeIs('account.invites.*')) aria-current="page" @endif
+            >
+                <span class="grid size-10 shrink-0 place-items-center rounded-xl border border-white/8 bg-black/25 text-gold" aria-hidden="true">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="9" cy="8" r="3.5" />
+                        <path d="M2.5 20a6.5 6.5 0 0 1 13 0M18.5 8v6M15.5 11h6" />
+                    </svg>
+                </span>
+                <span>
+                    <strong class="block text-sm">{{ __('ui.invites.navigation') }}</strong>
+                    <span class="mt-0.5 block text-xs text-steel">{{ __('ui.invites.navigation_help') }}</span>
                 </span>
             </a>
         @endif

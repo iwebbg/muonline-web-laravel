@@ -24,6 +24,8 @@ final class PlayOnlineButtonTest extends TestCase
      */
     #[TestWith(['muonline'])]
     #[TestWith(['aether'])]
+    #[TestWith(['devias'])]
+    #[TestWith(['noria'])]
     public function test_button_is_absent_without_an_address(string $themeSlug): void
     {
         WebsiteSetting::query()->create(['theme_slug' => $themeSlug]);
@@ -32,17 +34,21 @@ final class PlayOnlineButtonTest extends TestCase
             $this->get($path)
                 ->assertOk()
                 ->assertDontSee('button-play', false)
-                ->assertDontSee('Play online');
+                ->assertDontSee('Play on web');
         }
     }
 
     /**
      * Confirms the top menu, the mobile menu and the hero offer the game in both languages.
      */
-    #[TestWith(['muonline', 'en', 'Play online'])]
-    #[TestWith(['muonline', 'bg', 'Играй онлайн'])]
-    #[TestWith(['aether', 'en', 'Play online'])]
-    #[TestWith(['aether', 'bg', 'Играй онлайн'])]
+    #[TestWith(['muonline', 'en', 'Play on web'])]
+    #[TestWith(['muonline', 'bg', 'Играй в браузъра'])]
+    #[TestWith(['aether', 'en', 'Play on web'])]
+    #[TestWith(['aether', 'bg', 'Играй в браузъра'])]
+    #[TestWith(['devias', 'en', 'Play on web'])]
+    #[TestWith(['devias', 'bg', 'Играй в браузъра'])]
+    #[TestWith(['noria', 'en', 'Play on web'])]
+    #[TestWith(['noria', 'bg', 'Играй в браузъра'])]
     public function test_button_opens_the_configured_address(
         string $themeSlug,
         string $locale,

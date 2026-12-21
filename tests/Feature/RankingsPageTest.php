@@ -24,7 +24,7 @@ final class RankingsPageTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSee('Every legend has a place.')
+            ->assertSee('Top players and guilds')
             ->assertSee('rankingExplorer(', false)
             ->assertSee('KoPeH')
             ->assertSee('Blade Knight')
@@ -80,7 +80,7 @@ final class RankingsPageTest extends TestCase
 
         $response
             ->assertOk()
-            ->assertSee('Всяка легенда има своето място.')
+            ->assertSee('Топ играчи и гилдии')
             ->assertSee('Само онлайн')
             ->assertSee('Топ PK')
             ->assertSee('Гилдии');

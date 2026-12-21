@@ -32,7 +32,7 @@ final class EventsPageTest extends TestCase
 
         $home->assertOk()->assertSee(route('events.index'), false)
             ->assertDontSee('full-event-schedule', false)
-            ->assertDontSee('Dungeons and seasonal activities')
+            ->assertDontSee('Dungeons and seasonal events')
             ->assertDontSee('toggleSchedule', false)
             ->assertViewMissing('allEvents')
             ->assertViewMissing('eventActivities');

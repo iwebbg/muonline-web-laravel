@@ -3,6 +3,7 @@
 namespace App\AccountRegistration\Actions;
 
 use App\Game\Contracts\AccountActivationRepository;
+use App\Models\AccountSignup;
 use App\Models\GameAccountActivation;
 use Illuminate\Database\DatabaseManager;
 
@@ -49,6 +50,10 @@ final readonly class ActivateGameAccount
                 }
 
                 $activation->update(['used_at' => now()]);
+                AccountSignup::query()
+                    ->where('account_id', $accountId)
+                    ->whereNull('verified_at')
+                    ->update(['verified_at' => now()]);
 
                 return true;
             }, 3);

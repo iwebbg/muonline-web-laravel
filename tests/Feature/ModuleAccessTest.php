@@ -88,6 +88,8 @@ final class ModuleAccessTest extends TestCase
      */
     #[TestWith(['muonline'])]
     #[TestWith(['aether'])]
+    #[TestWith(['devias'])]
+    #[TestWith(['noria'])]
     public function test_mystery_boxes_work_without_item_shop_and_generator(string $themeSlug): void
     {
         WebsiteSetting::query()->create(['theme_slug' => $themeSlug]);

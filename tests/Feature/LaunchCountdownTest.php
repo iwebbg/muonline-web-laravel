@@ -33,6 +33,8 @@ final class LaunchCountdownTest extends TestCase
      */
     #[TestWith(['muonline'])]
     #[TestWith(['aether'])]
+    #[TestWith(['devias'])]
+    #[TestWith(['noria'])]
     public function test_countdown_is_absent_without_a_date(string $themeSlug): void
     {
         WebsiteSetting::query()->create(['theme_slug' => $themeSlug]);
@@ -43,12 +45,16 @@ final class LaunchCountdownTest extends TestCase
     }
 
     /**
-     * Confirms both themes count down in the visitor's language from the server time.
+     * Confirms every theme counts down in the visitor's language from the server time.
      */
     #[TestWith(['muonline', 'en', 'Official opening', '20 December 2026, 20:00 EET', 'Days'])]
     #[TestWith(['muonline', 'bg', 'Официално откриване', '20 декември 2026, 20:00 EET', 'Дни'])]
     #[TestWith(['aether', 'en', 'Official opening', '20 December 2026, 20:00 EET', 'Days'])]
     #[TestWith(['aether', 'bg', 'Официално откриване', '20 декември 2026, 20:00 EET', 'Дни'])]
+    #[TestWith(['devias', 'en', 'Official opening', '20 December 2026, 20:00 EET', 'Days'])]
+    #[TestWith(['devias', 'bg', 'Официално откриване', '20 декември 2026, 20:00 EET', 'Дни'])]
+    #[TestWith(['noria', 'en', 'Official opening', '20 December 2026, 20:00 EET', 'Days'])]
+    #[TestWith(['noria', 'bg', 'Официално откриване', '20 декември 2026, 20:00 EET', 'Дни'])]
     public function test_countdown_shows_the_remaining_time(
         string $themeSlug,
         string $locale,
@@ -68,6 +74,45 @@ final class LaunchCountdownTest extends TestCase
             ->assertSee('datetime="2026-12-20T18:00:00+00:00"', false)
             ->assertSeeInOrder([$expectedLabel, $expectedDate])
             ->assertSeeInOrder(['>2<', $expectedDaysLabel, '>08<', '>00<', '>00<'], false);
+    }
+
+    /**
+     * Confirms every theme greets visitors with the administrator-managed server name.
+     */
+    #[TestWith(['muonline'])]
+    #[TestWith(['aether'])]
+    #[TestWith(['devias'])]
+    #[TestWith(['noria'])]
+    public function test_hero_shows_the_configured_server_name(string $themeSlug): void
+    {
+        WebsiteSetting::query()->create([
+            'theme_slug' => $themeSlug,
+            'brand_title' => 'Arcadia Realm',
+        ]);
+
+        $this->assertStringContainsString('Arcadia Realm', $this->heroTitle());
+    }
+
+    /**
+     * Confirms Noria announces the opening until its date and then returns to the server name.
+     */
+    public function test_noria_titles_the_page_grand_opening_until_the_opening(): void
+    {
+        WebsiteSetting::query()->create([
+            'theme_slug' => 'noria',
+            'brand_title' => 'Arcadia Realm',
+            'launch_at' => CarbonImmutable::parse('2026-12-20 18:00:00', 'UTC'),
+        ]);
+
+        $openingTitle = $this->heroTitle();
+        $this->assertStringContainsString('GRAND OPENING', $openingTitle);
+        $this->assertStringNotContainsString('Arcadia Realm', $openingTitle);
+
+        $this->travelTo(CarbonImmutable::parse('2026-12-20 18:00:01', 'UTC'));
+
+        $regularTitle = $this->heroTitle();
+        $this->assertStringNotContainsString('GRAND OPENING', $regularTitle);
+        $this->assertStringContainsString('Arcadia Realm', $regularTitle);
     }
 
     /**
@@ -135,5 +180,15 @@ final class LaunchCountdownTest extends TestCase
             ->assertSessionHasErrors('launch_at');
 
         $this->assertSame(0, WebsiteSetting::query()->count());
+    }
+
+    /**
+     * Returns the main heading of the home page.
+     */
+    private function heroTitle(): string
+    {
+        $homePage = (string) $this->get('/')->assertOk()->getContent();
+
+        return (string) strstr((string) strstr($homePage, '<h1'), '</h1>', true);
     }
 }

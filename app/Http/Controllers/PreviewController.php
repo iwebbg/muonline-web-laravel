@@ -13,6 +13,7 @@ use App\Game\Events\EventProfileReader;
 use App\HallOfFame\HallOfFameBoard;
 use App\Models\NewsPost;
 use App\Models\SocialLink;
+use App\Referrals\InviteProgram;
 use App\Servers\GameServerDirectory;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -38,6 +39,7 @@ class PreviewController extends Controller
         private readonly GameServerDirectory $gameServerDirectory,
         private readonly HallOfFameBoard $hallOfFameBoard,
         private readonly EventGuideLinks $eventGuideLinks,
+        private readonly InviteProgram $inviteProgram,
     ) {}
 
     /**
@@ -93,6 +95,7 @@ class PreviewController extends Controller
             'rankings' => $rankings,
             'latestNews' => $latestNews,
             'hallOfFame' => $this->hallOfFameSummary(),
+            'inviteProgram' => $this->inviteProgram->homeSummary(),
         ]);
     }
 
