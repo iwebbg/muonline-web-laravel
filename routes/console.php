@@ -34,3 +34,7 @@ Schedule::command('credits:collect-online-time')
 Schedule::command('credits:sync-item-exchanges')
     ->everyMinute()
     ->withoutOverlapping();
+
+Schedule::command('invites:settle')
+    ->everyTenMinutes()
+    ->withoutOverlapping();

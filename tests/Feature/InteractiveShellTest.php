@@ -23,9 +23,9 @@ class InteractiveShellTest extends TestCase
         $response = $this->get('/');
 
         $response->assertOk();
-        $response->assertSee('Your adventure');
+        $response->assertSee('Welcome to');
         $response->assertSee('MUONLINE · 97d + 99i');
-        $response->assertSee('Play your favorite MMORPG');
+        $response->assertSee('Download the client, pick your class');
         $response->assertSee('characters online');
         $response->assertDontSee('Fixture data');
         $response->assertDontSee('Live database');
@@ -128,9 +128,9 @@ class InteractiveShellTest extends TestCase
         $homeResponse = $this->get('/');
 
         $homeResponse->assertOk();
-        $homeResponse->assertSee('Светът');
+        $homeResponse->assertSee('Добре дошли в');
         $homeResponse->assertSee('MUONLINE · 97d + 99i');
-        $homeResponse->assertSee('Играй любимото си MMORPG');
+        $homeResponse->assertSee('Изтегли клиента, избери клас');
         $homeResponse->assertSee('герои онлайн');
         $homeResponse->assertSee('Топ играчи');
 

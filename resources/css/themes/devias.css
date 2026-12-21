@@ -1,0 +1,1214 @@
+/*
+ * Devias public theme.
+ *
+ * Loaded only by resources/views/themes/devias/layouts/app.blade.php. Every
+ * rule is scoped under `.theme-devias` so the bundle can never leak into the
+ * other themes, administration, mail or error pages.
+ *
+ * Design language: first light over a snowbound town. This is a daylight theme:
+ * ink text on snow, a dark timber-blue top bar, an icon rail on the left and one
+ * banner red reserved for the main action. Things that belong to the game
+ * client (inventory, item tooltips, character posters) stay dark on purpose.
+ *
+ * Sections: 1 tokens · 2 dark islands · 3 base · 4 frame · 5 components ·
+ * 6 home · 7 page banners and account
+ */
+
+/* 1 · Tokens ------------------------------------------------------------- */
+
+/*
+ * The default views are written for a dark page: `white` means "strongest text
+ * and hairlines", `black` means "sunken well". Re-mapping those two together
+ * with the status colours turns every utility in the fallback views to daylight.
+ */
+.theme-devias {
+    --devias-ink: #10233a;
+    --devias-ink-soft: #38506a;
+    --devias-ink-muted: #54697f;
+    --devias-snow: #edf4f8;
+    --devias-surface: #ffffff;
+    --devias-well: #f2f7fa;
+    --devias-line: #cfdee8;
+    --devias-line-strong: #9fbccd;
+    --devias-pine: #0b6070;
+    --devias-pine-soft: #dceef1;
+    --devias-banner: #b3202e;
+    --devias-banner-deep: #8f1522;
+    --devias-lamp: #ffc46b;
+    --devias-night: #122840;
+    --devias-topbar-height: 4.25rem;
+    --devias-rail-width: 0rem;
+
+    --color-white: var(--devias-ink);
+    --color-black: #a9c3d4;
+    --color-void: var(--devias-snow);
+    --color-panel: var(--devias-surface);
+    --color-mist: var(--devias-ink);
+    --color-silver: var(--devias-ink-soft);
+    --color-steel: var(--devias-ink-muted);
+    --color-gold: var(--devias-pine);
+    --color-crimson: var(--devias-banner);
+    --color-emerald-100: #0c5a38;
+    --color-emerald-200: #0c5a38;
+    --color-emerald-300: #12804f;
+    --color-emerald-400: #12804f;
+    --color-red-100: #8f1522;
+    --color-red-200: #8f1522;
+    --color-red-300: #b3202e;
+    --color-red-400: #b3202e;
+    --color-amber-100: #744600;
+    --color-amber-200: #744600;
+    --color-amber-300: #a86a00;
+    --color-sky-100: #14507f;
+    --color-sky-300: #1f6fab;
+
+    --radius-lg: 0.375rem;
+    --radius-xl: 0.5rem;
+    --radius-2xl: 0.625rem;
+    --radius-3xl: 0.75rem;
+
+    --font-sans: 'Segoe UI', 'Ubuntu', 'Helvetica Neue', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Bahnschrift', 'Roboto Condensed', 'Ubuntu', 'Avenir Next Condensed', 'Arial Narrow', ui-sans-serif, sans-serif;
+}
+
+/* 2 · Dark islands ------------------------------------------------------- */
+
+/* The bar, the footer and everything that mirrors the game client restore the dark palette. */
+.theme-devias .devias-topbar,
+.theme-devias .devias-footer,
+.theme-devias .inventory-grid,
+.theme-devias .equipment-layout,
+.theme-devias .item-tooltip,
+.theme-devias .character-portrait-card,
+.theme-devias [class~='bg-[#0e1117]'] {
+    --color-white: #ffffff;
+    --color-black: #050d17;
+    --color-mist: #eaf3f9;
+    --color-silver: #bed0de;
+    --color-steel: #93abbe;
+    --color-gold: var(--devias-lamp);
+    --color-emerald-200: #9af0bd;
+    --color-emerald-300: #6ee7b7;
+    --color-red-200: #ffc0c4;
+    --color-amber-200: #ffe0ad;
+
+    color: var(--color-mist);
+}
+
+.theme-devias .character-portrait-card,
+.theme-devias [class~='bg-[#0e1117]'] {
+    border-color: var(--devias-night);
+    background: var(--devias-night);
+    box-shadow: 0 1rem 2.25rem rgb(16 35 58 / 0.2);
+}
+
+.theme-devias .character-portrait-card [class*='bg-gradient-to-t'] {
+    background-image: linear-gradient(to top, var(--devias-night) 45%, rgb(18 40 64 / 0.85) 68%, transparent);
+}
+
+.theme-devias [class~='bg-[#0e1117]'] [class*='bg-gradient-to-t'] {
+    background-image: linear-gradient(to top, var(--devias-night), transparent 45%);
+}
+
+/* 3 · Base --------------------------------------------------------------- */
+
+:root:has(> .theme-devias) {
+    color-scheme: light;
+}
+
+.theme-devias {
+    background-color: var(--devias-snow);
+    color: var(--devias-ink);
+    font-family: var(--font-sans);
+}
+
+.theme-devias ::selection {
+    background: var(--devias-pine);
+    color: #ffffff;
+}
+
+.theme-devias .font-display,
+.theme-devias h1 {
+    font-family: var(--font-display);
+    font-stretch: 75%;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.theme-devias button:focus-visible,
+.theme-devias a:focus-visible,
+.theme-devias input:focus-visible,
+.theme-devias select:focus-visible,
+.theme-devias textarea:focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+}
+
+.theme-devias .shell {
+    width: min(100% - 2rem, 82rem);
+    margin-inline: auto;
+}
+
+/* 4 · Frame: top bar, rail, drawer, footer ------------------------------- */
+
+.theme-devias .devias-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    border-bottom: 3px solid var(--devias-banner);
+    background: var(--devias-ink);
+}
+
+.theme-devias .devias-topbar-row {
+    display: flex;
+    height: var(--devias-topbar-height);
+    align-items: center;
+    gap: 1rem;
+    padding-inline: 1rem;
+}
+
+.theme-devias .devias-topbar-actions {
+    display: none;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.theme-devias .devias-topbar-link {
+    max-width: 11rem;
+    overflow: hidden;
+    padding: 0.6rem 0.25rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.theme-devias .devias-topbar-link:hover {
+    color: var(--devias-lamp);
+}
+
+.theme-devias .devias-brand {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.75rem;
+    margin-right: auto;
+}
+
+/* A hanging town banner: the notch is the only ornament of the frame. */
+.theme-devias .devias-brand-mark {
+    display: grid;
+    width: 2.4rem;
+    height: 2.9rem;
+    flex: none;
+    place-items: center;
+    padding-bottom: 0.45rem;
+    background: var(--devias-banner);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.theme-devias .devias-brand-logo {
+    width: auto;
+    max-width: 13rem;
+    height: 2.9rem;
+    object-fit: contain;
+}
+
+.theme-devias .devias-brand-title,
+.theme-devias .devias-brand-subtitle {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.theme-devias .devias-brand-title {
+    color: #ffffff;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-stretch: 75%;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.theme-devias .devias-brand-subtitle {
+    color: var(--color-silver);
+    font-size: 0.78rem;
+}
+
+.theme-devias .devias-rail {
+    display: none;
+}
+
+.theme-devias .devias-rail-icon {
+    width: 1.4rem;
+    height: 1.4rem;
+    flex: none;
+}
+
+.theme-devias .devias-drawer {
+    max-height: calc(100dvh - var(--devias-topbar-height));
+    overflow-y: auto;
+    border-top: 1px solid rgb(255 255 255 / 0.12);
+    padding: 0.75rem 1rem 1.25rem;
+}
+
+.theme-devias .devias-drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    border-radius: 0.375rem;
+    padding: 0.8rem 0.75rem;
+    color: var(--color-silver);
+    font-weight: 600;
+}
+
+.theme-devias .devias-drawer-link:hover,
+.theme-devias .devias-drawer-link[aria-current='page'] {
+    background: rgb(255 255 255 / 0.08);
+    color: #ffffff;
+}
+
+.theme-devias .devias-page {
+    position: relative;
+    padding-left: var(--devias-rail-width);
+}
+
+.theme-devias .devias-footer {
+    margin-top: 5rem;
+    background: var(--devias-ink);
+}
+
+.theme-devias .devias-footer-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem 2.5rem;
+    padding-block: 2rem;
+    color: var(--color-silver);
+    font-size: 0.88rem;
+}
+
+.theme-devias .devias-footer a:hover {
+    color: var(--devias-lamp);
+}
+
+.theme-devias .devias-cookie {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    left: 1rem;
+    z-index: 80;
+    max-width: 25rem;
+    margin-left: auto;
+    border: 1px solid var(--devias-line-strong);
+    border-radius: 0.625rem;
+    background: var(--devias-surface);
+    padding: 1.25rem;
+    box-shadow: 0 1rem 3rem rgb(16 35 58 / 0.25);
+}
+
+/* Tablets keep the play button beside the menu; phones offer it in the hero and the drawer. */
+@media (max-width: 39.99rem) {
+    .theme-devias .devias-play-compact {
+        display: none;
+    }
+}
+
+@media (min-width: 64rem) {
+    .theme-devias {
+        --devias-rail-width: 6.75rem;
+    }
+
+    .theme-devias .devias-topbar-row {
+        padding-inline: 1.5rem;
+    }
+
+    .theme-devias .devias-topbar-actions {
+        display: flex;
+    }
+
+    .theme-devias .devias-burger,
+    .theme-devias .devias-drawer,
+    .theme-devias .devias-play-compact {
+        display: none !important;
+    }
+
+    .theme-devias .devias-rail {
+        position: fixed;
+        top: calc(var(--devias-topbar-height) + 3px);
+        bottom: 0;
+        left: 0;
+        z-index: 40;
+        display: flex;
+        width: var(--devias-rail-width);
+        flex-direction: column;
+        overflow-y: auto;
+        border-right: 1px solid var(--devias-line);
+        background: var(--devias-surface);
+        padding-block: 0.5rem;
+        scrollbar-width: thin;
+    }
+
+    .theme-devias .devias-rail-link {
+        position: relative;
+        display: grid;
+        flex: none;
+        justify-items: center;
+        gap: 0.3rem;
+        padding: 0.7rem 0.25rem;
+        color: var(--devias-ink-soft);
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-align: center;
+    }
+
+    .theme-devias .devias-rail-link:hover {
+        background: var(--devias-well);
+        color: var(--devias-ink);
+    }
+
+    .theme-devias .devias-rail-link:focus-visible {
+        outline-offset: -3px;
+    }
+
+    .theme-devias .devias-rail-link[aria-current='page'] {
+        background: var(--devias-pine-soft);
+        color: var(--devias-pine);
+    }
+
+    .theme-devias .devias-rail-link[aria-current='page']::before {
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 4px;
+        background: var(--devias-pine);
+        content: '';
+    }
+}
+
+/* 5 · Component language ------------------------------------------------- */
+
+/* Shared component classes hard-code white text, so the ink is restated once here. */
+.theme-devias .section-heading h2,
+.theme-devias .glass-stat strong,
+.theme-devias .metric-cell dd,
+.theme-devias .resource-chip strong,
+.theme-devias .stat-line strong,
+.theme-devias .preview-row dd,
+.theme-devias .action-row strong,
+.theme-devias .allocation-row strong,
+.theme-devias .outcome-card > strong,
+.theme-devias .check-card strong,
+.theme-devias .field-group > span,
+.theme-devias .step-button:hover,
+.theme-devias .launch-countdown-value,
+.theme-devias .launch-countdown-live,
+.theme-devias .item-name-normal {
+    color: var(--devias-ink);
+}
+
+/* Raised surfaces */
+.theme-devias .panel-card,
+.theme-devias .event-card,
+.theme-devias .realm-card,
+.theme-devias .resource-chip,
+.theme-devias .character-selector {
+    border: 1px solid var(--devias-line);
+    border-radius: 0.625rem;
+    background: var(--devias-surface);
+    box-shadow: 0 1px 2px rgb(16 35 58 / 0.05);
+    backdrop-filter: none;
+}
+
+.theme-devias .panel-card-accent {
+    border-top: 3px solid var(--devias-pine);
+}
+
+.theme-devias .event-card::before,
+.theme-devias .realm-card::before {
+    display: none;
+}
+
+.theme-devias .event-card:hover {
+    border-color: var(--devias-line-strong);
+    transform: none;
+}
+
+/* Sunken surfaces */
+.theme-devias .glass-stat,
+.theme-devias .metric-cell,
+.theme-devias .action-row,
+.theme-devias .allocation-row,
+.theme-devias .outcome-card,
+.theme-devias .check-card,
+.theme-devias .warehouse-action-card,
+.theme-devias .step-button {
+    border-color: var(--devias-line);
+    border-radius: 0.5rem;
+    background: var(--devias-well);
+}
+
+.theme-devias .action-row:hover,
+.theme-devias .warehouse-action-card:hover,
+.theme-devias .warehouse-action-card:focus-visible,
+.theme-devias .step-button:hover {
+    border-color: var(--devias-pine);
+    background: var(--devias-pine-soft);
+}
+
+.theme-devias .stat-line,
+.theme-devias .preview-row {
+    border-bottom-color: var(--devias-line);
+}
+
+.theme-devias .character-selector:hover {
+    border-color: var(--devias-line-strong);
+    transform: none;
+}
+
+.theme-devias .character-selector-active {
+    border-color: var(--devias-pine);
+    background: var(--devias-pine-soft);
+    box-shadow: inset 0 -3px 0 var(--devias-pine);
+}
+
+/* Dark literals in the default markup: translucent rows and menus become plain surfaces. */
+.theme-devias [class*='bg-[#0e1117]/'],
+.theme-devias [class*='bg-[#0d1016]'],
+.theme-devias [class*='bg-[#0b0d12]'] {
+    background-color: var(--devias-surface);
+}
+
+.theme-devias .panel-card [class~='bg-black/70'] {
+    background-color: var(--devias-surface);
+}
+
+.theme-devias .fixed[class*='bg-black/8'] {
+    background-color: rgb(16 35 58 / 0.6);
+}
+
+.theme-devias dialog::backdrop {
+    background-color: rgb(16 35 58 / 0.6);
+}
+
+/* Buttons */
+.theme-devias .button {
+    border-radius: 0.375rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.theme-devias .button:hover {
+    transform: none;
+}
+
+.theme-devias .button-large {
+    font-size: 1rem;
+}
+
+.theme-devias .button-primary {
+    border-color: var(--devias-banner);
+    background: var(--devias-banner);
+    box-shadow: none;
+    color: #ffffff;
+}
+
+.theme-devias .button-primary:hover {
+    border-color: var(--devias-banner-deep);
+    background: var(--devias-banner-deep);
+    box-shadow: none;
+}
+
+.theme-devias .button-ghost,
+.theme-devias .icon-button {
+    border-color: var(--devias-line-strong);
+    background: var(--devias-surface);
+    color: var(--devias-ink);
+}
+
+.theme-devias .button-ghost:hover,
+.theme-devias .icon-button:hover {
+    border-color: var(--devias-pine);
+    background: var(--devias-pine-soft);
+}
+
+.theme-devias .button-play,
+.theme-devias .button-play:hover {
+    border-color: var(--devias-ink);
+    background: var(--devias-ink);
+    color: #ffffff;
+}
+
+.theme-devias .button-play-icon {
+    background: var(--devias-lamp);
+    color: var(--devias-ink);
+}
+
+.theme-devias .button-play-icon::after {
+    border-color: var(--devias-lamp);
+}
+
+.theme-devias .devias-topbar :is(.button-ghost, .icon-button, .button-play, .language-selector-trigger) {
+    border-color: rgb(255 255 255 / 0.28);
+    background: transparent;
+    color: #ffffff;
+}
+
+.theme-devias .devias-topbar :is(.button-ghost, .icon-button, .button-play, .language-selector-trigger):hover {
+    border-color: var(--devias-lamp);
+    background: rgb(255 255 255 / 0.08);
+}
+
+/* Language selector */
+.theme-devias .language-selector-trigger {
+    border-radius: 0.375rem;
+    letter-spacing: 0;
+    font-size: 0.82rem;
+}
+
+.theme-devias .language-selector-menu {
+    border-color: rgb(255 255 255 / 0.2);
+    border-radius: 0.5rem;
+    background: var(--devias-night);
+}
+
+.theme-devias .language-selector-option:hover,
+.theme-devias .language-selector-option:focus-visible,
+.theme-devias .language-selector-option-active {
+    background: rgb(255 255 255 / 0.1);
+}
+
+.theme-devias .language-selector-code {
+    border-color: rgb(255 255 255 / 0.25);
+    background: transparent;
+}
+
+/* Labels are written as sentences here, never as tracked capitals. */
+.theme-devias .kicker,
+.theme-devias .eyebrow {
+    color: var(--color-gold);
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.theme-devias .eyebrow {
+    border: 0;
+    border-radius: 0;
+    background: none;
+    padding: 0;
+}
+
+.theme-devias .status-pill,
+.theme-devias .online-badge,
+.theme-devias .preview-badge {
+    border-color: var(--devias-line);
+    border-radius: 0.375rem;
+    background: var(--devias-well);
+    font-size: 0.78rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.theme-devias .online-badge,
+.theme-devias .preview-badge {
+    border-color: rgb(18 128 79 / 0.35);
+    background: rgb(18 128 79 / 0.1);
+    color: #0c5a38;
+}
+
+.theme-devias .online-badge-offline {
+    border-color: rgb(179 32 46 / 0.35);
+    background: rgb(179 32 46 / 0.08);
+    color: var(--devias-banner-deep);
+}
+
+.theme-devias .status-dot {
+    background: #12804f;
+    box-shadow: 0 0 0 3px rgb(18 128 79 / 0.18);
+}
+
+.theme-devias .status-dot-server-offline {
+    background: var(--devias-banner);
+    box-shadow: 0 0 0 3px rgb(179 32 46 / 0.18);
+}
+
+.theme-devias .status-dot-offline {
+    background: #7f94a6;
+    box-shadow: none;
+}
+
+.theme-devias .section-heading h2 {
+    margin-top: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.75rem, 3.4vw, 2.4rem);
+    font-stretch: 75%;
+    font-weight: 700;
+}
+
+.theme-devias .event-rune {
+    border-color: var(--devias-line);
+    background: var(--devias-well);
+}
+
+.theme-devias .event-progress {
+    background: var(--devias-pine);
+    box-shadow: none;
+}
+
+.theme-devias .segmented-control {
+    border-color: var(--devias-line);
+    border-radius: 0.5rem;
+    background: var(--devias-surface);
+}
+
+.theme-devias .segmented-control button {
+    border-radius: 0.3rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.theme-devias .segmented-control button:hover {
+    color: var(--devias-ink);
+}
+
+.theme-devias .segmented-control .segmented-control-active,
+.theme-devias .segmented-control .segmented-control-active:hover {
+    background: var(--devias-ink);
+    box-shadow: none;
+    color: #ffffff;
+}
+
+/* Forms */
+.theme-devias .field-group input:not([type='range']),
+.theme-devias .field-group select,
+.theme-devias .field-group textarea {
+    border-color: var(--devias-line-strong);
+    border-radius: 0.375rem;
+    background-color: var(--devias-surface);
+    color: var(--devias-ink);
+    font-size: 0.92rem;
+}
+
+.theme-devias .field-group input:not([type='range']):focus,
+.theme-devias .field-group select:focus,
+.theme-devias .field-group textarea:focus {
+    border-color: var(--devias-pine);
+}
+
+.theme-devias .toggle-control > span:first-of-type {
+    border-color: var(--devias-line-strong);
+    background: var(--devias-well);
+}
+
+/* Game client pieces keep their dark cloth, so item art and rarity colours read as in the game. */
+.theme-devias .inventory-grid,
+.theme-devias .equipment-layout {
+    background-color: var(--devias-night);
+}
+
+.theme-devias .item-name-excellent {
+    color: #0c6b41;
+}
+
+.theme-devias .item-name-ancient {
+    color: #7531ad;
+}
+
+.theme-devias .item-name-rare {
+    color: #2b50b0;
+}
+
+.theme-devias .item-name-wing {
+    color: #8a5300;
+}
+
+.theme-devias .item-tooltip .item-name-excellent {
+    color: #76f2aa;
+}
+
+.theme-devias .item-tooltip .item-name-ancient {
+    color: #d49cff;
+}
+
+.theme-devias .item-tooltip .item-name-rare {
+    color: #a7bdff;
+}
+
+.theme-devias .item-tooltip .item-name-wing {
+    color: #f5c45b;
+}
+
+.theme-devias .item-tooltip .item-name-normal {
+    color: #ffffff;
+}
+
+/* Launch countdown and hosting credit */
+.theme-devias .launch-countdown-label {
+    color: var(--devias-ink);
+    font-size: 0.95rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.theme-devias .launch-countdown-unit {
+    border-color: var(--devias-line);
+    border-radius: 0.375rem;
+    background: rgb(255 255 255 / 0.88);
+}
+
+.theme-devias .launch-countdown-value {
+    font-stretch: 75%;
+    font-weight: 700;
+}
+
+.theme-devias .launch-countdown-unit-label {
+    letter-spacing: 0;
+    text-transform: none;
+    font-size: 0.8rem;
+}
+
+.theme-devias .hosting-banner {
+    border-color: var(--devias-line);
+    border-radius: 0.5rem;
+    background: var(--devias-surface);
+}
+
+.theme-devias .hosting-banner:hover {
+    border-color: var(--devias-pine);
+}
+
+/* 6 · Home --------------------------------------------------------------- */
+
+.theme-devias .devias-hero {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    min-height: 36rem;
+    overflow: hidden;
+    align-items: start;
+    background: #d6e6f1 url('/themes/devias/hero.svg') 62% 100% / cover no-repeat;
+}
+
+/* Keeps the copy readable over the far peaks and melts the foreground snow into the page. */
+.theme-devias .devias-hero::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(0deg, var(--devias-snow), transparent 6rem),
+        linear-gradient(100deg, rgb(237 244 248 / 0.88), rgb(237 244 248 / 0.55) 38%, transparent 62%);
+    content: '';
+}
+
+/* Snowfall: one tile of flakes, drifting by exactly its own height so the loop has no seam. */
+.theme-devias .devias-snowfall {
+    position: absolute;
+    inset: -24rem 0 0;
+    z-index: -1;
+    background-image:
+        radial-gradient(circle at 12% 18%, #ffffff 0 2px, transparent 3px),
+        radial-gradient(circle at 67% 9%, #ffffff 0 3px, transparent 4px),
+        radial-gradient(circle at 38% 52%, #ffffff 0 2px, transparent 3px),
+        radial-gradient(circle at 86% 61%, #ffffff 0 2px, transparent 3px),
+        radial-gradient(circle at 21% 83%, #ffffff 0 3px, transparent 4px),
+        radial-gradient(circle at 57% 90%, #ffffff 0 2px, transparent 3px);
+    background-size: 24rem 24rem;
+    animation: devias-snowfall 22s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes devias-snowfall {
+    to {
+        transform: translateY(24rem);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-devias .devias-snowfall {
+        animation: none;
+    }
+}
+
+.theme-devias .devias-hero-copy {
+    max-width: 36rem;
+    padding-block: 3.5rem 15rem;
+}
+
+.theme-devias .devias-hero-title {
+    color: var(--devias-ink);
+    font-size: clamp(2.9rem, 7vw, 5.25rem);
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+}
+
+@media (min-width: 64rem) {
+    .theme-devias .devias-hero {
+        min-height: min(44rem, calc(100vh - 7rem));
+    }
+
+    .theme-devias .devias-hero-copy {
+        padding-block: 4.5rem 9rem;
+    }
+}
+
+/* Server ledger: one broad sheet lying on the snow in front of the town. */
+.theme-devias .devias-ledger-wrap {
+    position: relative;
+    z-index: 20;
+    margin-top: -5.5rem;
+}
+
+.theme-devias .devias-ledger {
+    display: grid;
+    border: 1px solid var(--devias-line);
+    border-radius: 0.75rem;
+    background: var(--devias-surface);
+    box-shadow: 0 1.25rem 3rem rgb(16 35 58 / 0.14);
+}
+
+.theme-devias .devias-ledger > * {
+    min-width: 0;
+    padding: 1.25rem 1.5rem;
+}
+
+.theme-devias .devias-ledger > * + * {
+    border-top: 1px solid var(--devias-line);
+}
+
+.theme-devias .devias-server-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 40;
+    margin-top: 0.5rem;
+    border: 1px solid var(--devias-line-strong);
+    border-radius: 0.5rem;
+    background: var(--devias-surface);
+    padding: 0.4rem;
+    box-shadow: 0 1rem 2.5rem rgb(16 35 58 / 0.2);
+}
+
+.theme-devias .devias-online-count {
+    font-family: var(--font-display);
+    font-size: 2.9rem;
+    font-stretch: 75%;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.theme-devias .devias-meter {
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 999px;
+    background: var(--devias-line);
+}
+
+.theme-devias .devias-meter > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--devias-pine);
+}
+
+.theme-devias .devias-figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem 1.5rem;
+    align-items: center;
+}
+
+.theme-devias .devias-figures dt {
+    color: var(--devias-ink-muted);
+    font-size: 0.82rem;
+}
+
+.theme-devias .devias-figures dd {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-stretch: 75%;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+@media (min-width: 40rem) {
+    .theme-devias .devias-figures {
+        grid-template-columns: repeat(5, auto);
+        justify-content: space-between;
+    }
+}
+
+@media (min-width: 80rem) {
+    .theme-devias .devias-ledger {
+        grid-template-columns: 17rem 17rem minmax(0, 1fr);
+    }
+
+    .theme-devias .devias-ledger > * + * {
+        border-top: 0;
+        border-left: 1px solid var(--devias-line);
+    }
+}
+
+.theme-devias .devias-social {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    place-items: center;
+    border-radius: 0.375rem;
+    background: var(--devias-ink);
+}
+
+.theme-devias .devias-social:hover {
+    background: var(--devias-pine);
+}
+
+.theme-devias .devias-social img {
+    width: 1.35rem;
+    height: 1.35rem;
+    filter: brightness(0) invert(1);
+}
+
+/* Rankings and events share one row: a ladder beside a timetable. */
+.theme-devias .devias-board {
+    display: grid;
+    gap: 3.5rem 2.5rem;
+    padding-block: 4rem 1rem;
+}
+
+.theme-devias .devias-board > * {
+    min-width: 0;
+}
+
+@media (min-width: 72rem) {
+    .theme-devias .devias-board {
+        grid-template-columns: minmax(0, 1.65fr) minmax(19rem, 1fr);
+        align-items: start;
+    }
+}
+
+.theme-devias .devias-ladder,
+.theme-devias .devias-timetable,
+.theme-devias .devias-dispatches {
+    margin-top: 1.25rem;
+    overflow: hidden;
+    border: 1px solid var(--devias-line);
+    border-radius: 0.625rem;
+    background: var(--devias-surface);
+}
+
+.theme-devias .devias-ladder > li + li,
+.theme-devias .devias-timetable > li + li,
+.theme-devias .devias-dispatches > li + li {
+    border-top: 1px solid var(--devias-line);
+}
+
+.theme-devias .devias-ladder-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2rem 3rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 0.65rem 1.1rem;
+}
+
+.theme-devias .devias-ladder-row:hover,
+.theme-devias .devias-timetable > li:hover,
+.theme-devias .devias-dispatch:hover {
+    background: var(--devias-well);
+}
+
+.theme-devias .devias-rank {
+    color: var(--devias-ink-muted);
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-stretch: 75%;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    text-align: center;
+}
+
+.theme-devias .devias-ladder-portrait {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 0.375rem;
+    object-fit: cover;
+}
+
+.theme-devias .devias-ladder-metrics {
+    display: flex;
+    gap: 1.25rem;
+    text-align: right;
+}
+
+.theme-devias .devias-ladder-metrics strong {
+    display: block;
+    font-variant-numeric: tabular-nums;
+}
+
+.theme-devias .devias-ladder-metrics span {
+    color: var(--devias-ink-muted);
+    font-size: 0.78rem;
+}
+
+/* The shared level control brings its own tracked capitals; align it with the ladder. */
+.theme-devias .devias-ladder-metrics button span {
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* The leader gets the poster: the one dark panel on an otherwise white sheet. */
+.theme-devias .devias-ladder-leader {
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 0;
+    background: var(--devias-pine-soft);
+}
+
+.theme-devias .devias-ladder-leader:hover {
+    background: var(--devias-pine-soft);
+}
+
+.theme-devias .devias-ladder-leader .devias-ladder-portrait {
+    width: 100%;
+    height: 10rem;
+    border-radius: 0;
+}
+
+.theme-devias .devias-ladder-emblem {
+    display: grid;
+    height: 10rem;
+    place-items: center;
+    background: var(--devias-night);
+}
+
+.theme-devias .devias-ladder-emblem .guild-mark {
+    width: 4.75rem;
+}
+
+.theme-devias .devias-ladder-leader .devias-rank {
+    position: absolute;
+    top: 0;
+    left: 0.75rem;
+    display: grid;
+    width: 2.1rem;
+    height: 2.7rem;
+    place-items: center;
+    padding-bottom: 0.5rem;
+    background: var(--devias-banner);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+    color: #ffffff;
+}
+
+.theme-devias .devias-ladder-leader .devias-ladder-metrics {
+    gap: 1.75rem;
+    margin-top: 0.9rem;
+    text-align: left;
+}
+
+.theme-devias .devias-ladder-leader .devias-ladder-metrics :is(button, .text-right) {
+    text-align: left;
+}
+
+.theme-devias .devias-ladder-leader .devias-ladder-metrics strong {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-stretch: 75%;
+    line-height: 1.1;
+}
+
+@media (max-width: 39.99rem) {
+    .theme-devias .devias-ladder-row:not(.devias-ladder-leader) {
+        grid-template-columns: 1.6rem 2.5rem minmax(0, 1fr) auto;
+        gap: 0.6rem;
+        padding-inline: 0.75rem;
+    }
+
+    .theme-devias .devias-ladder-row:not(.devias-ladder-leader) .devias-ladder-portrait {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    /* Level and resets decide the ladder; the third figure stays on the profile. */
+    .theme-devias .devias-ladder-row:not(.devias-ladder-leader) .devias-metric-optional {
+        display: none;
+    }
+
+    .theme-devias .devias-ladder-metrics {
+        gap: 0.8rem;
+    }
+}
+
+.theme-devias .devias-timetable > li {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1.1rem 1rem;
+}
+
+.theme-devias .devias-timetable-count {
+    font-size: 1.2rem;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    text-align: right;
+}
+
+/* The bar along the row fills as the gate comes closer. */
+.theme-devias .devias-timetable-progress {
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    height: 3px;
+    background: var(--devias-pine);
+}
+
+.theme-devias .devias-dispatch {
+    position: relative;
+    display: grid;
+    gap: 0.35rem 2rem;
+    padding: 1.4rem 1.5rem;
+}
+
+@media (min-width: 52rem) {
+    .theme-devias .devias-dispatch {
+        grid-template-columns: 8rem minmax(0, 1fr) auto;
+        align-items: baseline;
+    }
+}
+
+/* 7 · Page banners and account ------------------------------------------- */
+
+/* The default banner is an empty positioned div; it takes the landscape and a wash for the title. */
+.theme-devias [class*='backgrounds/default.jpg'] {
+    background:
+        linear-gradient(100deg, rgb(237 244 248 / 0.94), rgb(237 244 248 / 0.72) 45%, rgb(237 244 248 / 0.1) 80%),
+        url('/themes/devias/hero.svg') 50% 78% / cover no-repeat;
+    opacity: 1;
+}
+
+/* The account menu sits directly on the page, so it reads as a sheet rather than a well. */
+.theme-devias nav[class~='bg-black/25'] {
+    border-color: var(--devias-line);
+    background-color: var(--devias-surface);
+}
+
+.theme-devias .guild-mark {
+    border-color: var(--devias-line-strong);
+    box-shadow: none;
+}
+
+/* Storage grids sit side by side only when the rail leaves enough room for both. */
+@media (min-width: 64rem) and (max-width: 99.99rem) {
+    .theme-devias .inventory-storage-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Referrals\Actions\RecordAccountAddress;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -28,8 +29,10 @@ final class AuthenticatedSessionController extends Controller
      *
      * @throws ValidationException When the credentials or account state are invalid.
      */
-    public function store(LoginRequest $request): RedirectResponse
-    {
+    public function store(
+        LoginRequest $request,
+        RecordAccountAddress $recordAccountAddress,
+    ): RedirectResponse {
         $credentials = $request->safe()->only([
             'username',
             'password',
@@ -42,6 +45,11 @@ final class AuthenticatedSessionController extends Controller
         }
 
         $request->session()->regenerate();
+
+        rescue(fn () => $recordAccountAddress->handle(
+            accountId: (string) Auth::id(),
+            ipAddress: $request->ip(),
+        ));
 
         return redirect()->intended(route('account.dashboard', absolute: false));
     }

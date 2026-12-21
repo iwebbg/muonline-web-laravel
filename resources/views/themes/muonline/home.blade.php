@@ -14,7 +14,7 @@
 
             <h1 class="font-display text-4xl leading-[1] text-white sm:text-5xl lg:text-6xl">
                 {{ __('ui.home.hero_line_one') }}<br>
-                <span class="text-gradient">{{ __('ui.home.hero_line_two') }}</span>
+                <span class="text-gradient">{{ $websiteSettings->brandTitle }}</span>
             </h1>
 
             <p class="mt-7 max-w-2xl text-lg leading-8 text-silver sm:text-xl">
@@ -303,6 +303,10 @@
             </div>
         </div>
     </section>
+
+    @if ($inviteProgram !== null)
+        <x-invite-friend-home :program="$inviteProgram" />
+    @endif
 
     @if ($hallOfFame !== null && $hallOfFame['heroes'] !== [])
         <x-hall-of-fame-home :hall-of-fame="$hallOfFame" />

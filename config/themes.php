@@ -6,5 +6,7 @@ return [
     'labels' => [
         'muonline' => 'MuOnline Core',
         'aether' => 'Aether Frost & Ember',
+        'devias' => 'Devias First Light',
+        'noria' => 'Noria Emerald Legion',
     ],
 ];

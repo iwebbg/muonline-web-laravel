@@ -1,0 +1,1313 @@
+/*
+ * Noria public theme.
+ *
+ * Loaded only by resources/views/themes/noria/layouts/app.blade.php. Every
+ * rule is scoped under `.theme-noria` so the bundle can never leak into the
+ * other themes, administration, mail or error pages.
+ *
+ * Design language: the classic MU server portal. A company of heroes under a
+ * green moon, a crest hanging from the menu, bronze-framed panels packed with
+ * tables, and gem green for everything that can be pressed or is alive.
+ *
+ * Sections: 1 tokens · 2 base · 3 header and footer · 4 shared components ·
+ * 5 home · 6 page banners and account
+ */
+
+/* 1 · Tokens ------------------------------------------------------------- */
+
+.theme-noria {
+    --noria-abyss: #060d0c;
+    --noria-panel: #0b1614;
+    --noria-panel-raised: #11201c;
+    --noria-line: #24352f;
+    --noria-bronze: #b08c58;
+    --noria-bronze-dim: #6f5a3a;
+    --noria-ivory: #f1ead8;
+    --noria-gem: #8fe04e;
+    --noria-gem-deep: #2f7d1d;
+    --noria-frame: url('/themes/noria/frame.svg');
+
+    --color-void: var(--noria-abyss);
+    --color-panel: var(--noria-panel);
+    --color-mist: #e6ebe4;
+    --color-silver: #b4c0b8;
+    --color-steel: #8a9a91;
+    --color-gold: var(--noria-gem);
+    --color-crimson: #d8483f;
+
+    --radius-lg: 0.125rem;
+    --radius-xl: 0.125rem;
+    --radius-2xl: 0.1875rem;
+    --radius-3xl: 0.1875rem;
+
+    --font-sans: 'Segoe UI', 'Open Sans', 'Ubuntu', 'Helvetica Neue', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Trajan Pro', 'Cinzel', 'Palatino Linotype', 'Book Antiqua', 'P052', Georgia, serif;
+}
+
+/* 2 · Base --------------------------------------------------------------- */
+
+.theme-noria {
+    background:
+        radial-gradient(70rem 40rem at 50% 58rem, rgb(38 104 74 / 0.22), transparent 70%),
+        var(--noria-abyss);
+    color: var(--color-mist);
+    font-family: var(--font-sans);
+}
+
+.theme-noria ::selection {
+    background: var(--noria-gem-deep);
+    color: white;
+}
+
+.theme-noria button:focus-visible,
+.theme-noria a:focus-visible,
+.theme-noria input:focus-visible,
+.theme-noria select:focus-visible,
+.theme-noria textarea:focus-visible {
+    outline: 2px solid var(--noria-gem);
+    outline-offset: 3px;
+}
+
+.theme-noria .shell {
+    width: min(100% - 2rem, 82rem);
+    margin-inline: auto;
+}
+
+.theme-noria h1.font-display,
+.theme-noria .section-heading h2 {
+    color: var(--noria-ivory);
+}
+
+/* 3 · Header and footer -------------------------------------------------- */
+
+.theme-noria .noria-header {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: linear-gradient(180deg, #0d1916, #08110f);
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.45);
+}
+
+.theme-noria .noria-utility {
+    border-bottom: 1px solid var(--noria-line);
+}
+
+.theme-noria .noria-utility-row {
+    display: flex;
+    min-height: 3.5rem;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.theme-noria .noria-brand {
+    display: flex;
+    margin-right: auto;
+    min-width: 0;
+    align-items: baseline;
+    gap: 0.7rem;
+    white-space: nowrap;
+}
+
+.theme-noria .noria-brand-name {
+    overflow: hidden;
+    color: var(--noria-ivory);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    text-overflow: ellipsis;
+}
+
+.theme-noria .noria-brand-note {
+    color: var(--color-steel);
+    font-size: 0.85rem;
+}
+
+@media (max-width: 39.99rem) {
+    .theme-noria .noria-brand-note {
+        display: none;
+    }
+}
+
+.theme-noria .noria-account-links {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.theme-noria .noria-account-links {
+    display: none;
+}
+
+.theme-noria .noria-utility .button,
+.theme-noria .noria-utility .language-selector-trigger {
+    min-height: 2.35rem;
+    padding-block: 0.4rem;
+}
+
+.theme-noria .noria-topbar-link {
+    max-width: 11rem;
+    overflow: hidden;
+    padding: 0.5rem 0.25rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.theme-noria .noria-topbar-link:hover {
+    color: var(--noria-gem);
+}
+
+.theme-noria .noria-menu {
+    display: none;
+    border-bottom: 1px solid var(--noria-bronze-dim);
+}
+
+.theme-noria .noria-menu-row {
+    display: grid;
+    width: min(100% - 2rem, 84rem);
+    height: 3.5rem;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    margin-inline: auto;
+}
+
+.theme-noria .noria-menu-wing {
+    display: flex;
+    height: 100%;
+}
+
+.theme-noria .noria-menu-wing-start {
+    justify-content: flex-end;
+}
+
+.theme-noria .noria-menu-link {
+    position: relative;
+    display: grid;
+    height: 100%;
+    place-items: center;
+    padding-inline: 1.35rem;
+    color: #dccfae;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    transition: color 160ms ease;
+}
+
+/* A bronze lozenge separates neighbours. */
+.theme-noria .noria-menu-link + .noria-menu-link::before {
+    position: absolute;
+    top: calc(50% - 0.2rem);
+    left: -0.2rem;
+    width: 0.4rem;
+    height: 0.4rem;
+    background: var(--noria-bronze-dim);
+    content: '';
+    transform: rotate(45deg);
+}
+
+.theme-noria .noria-menu-link:hover {
+    color: white;
+}
+
+.theme-noria .noria-menu-link[aria-current='page'] {
+    background: radial-gradient(ellipse 60% 80% at 50% 100%, rgb(143 224 78 / 0.28), transparent);
+    box-shadow: inset 0 -2px 0 var(--noria-gem);
+    color: white;
+}
+
+.theme-noria .noria-crest {
+    position: relative;
+    z-index: 2;
+    display: block;
+    align-self: start;
+    margin-inline: 1rem;
+}
+
+.theme-noria .noria-crest img {
+    width: 6.5rem;
+    height: 6.5rem;
+    margin-top: -0.75rem;
+    margin-bottom: -3rem;
+    filter: drop-shadow(0 0.4rem 0.9rem rgb(0 0 0 / 0.7));
+}
+
+/* An uploaded logo takes the place of the crest in the middle of the menu. */
+.theme-noria .noria-crest img.noria-crest-logo {
+    width: auto;
+    max-width: 15rem;
+    margin-top: -0.1rem;
+    object-fit: contain;
+}
+
+.theme-noria .noria-footer-logo {
+    width: auto;
+    max-width: 100%;
+    height: 5rem;
+    object-fit: contain;
+}
+
+.theme-noria .noria-brand-logo {
+    width: auto;
+    max-width: 12rem;
+    height: 2.75rem;
+    object-fit: contain;
+    object-position: 0 50%;
+}
+
+.theme-noria .noria-drawer {
+    max-height: calc(100dvh - 3.5rem);
+    overflow-y: auto;
+    padding: 0.75rem 1rem 1.25rem;
+}
+
+.theme-noria .noria-drawer-link {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    border-bottom: 1px solid var(--noria-line);
+    padding: 0.85rem 0.5rem;
+    color: #dccfae;
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+}
+
+.theme-noria .noria-drawer-link[aria-current='page'] {
+    color: var(--noria-gem);
+}
+
+.theme-noria .noria-drawer-icon {
+    width: 1.3rem;
+    height: 1.3rem;
+    flex: none;
+}
+
+@media (max-width: 39.99rem) {
+    .theme-noria .noria-play-compact {
+        display: none;
+    }
+}
+
+@media (min-width: 64rem) {
+    .theme-noria .noria-menu {
+        display: block;
+    }
+
+    .theme-noria .noria-account-links {
+        display: flex;
+        margin-left: auto;
+    }
+
+    .theme-noria .noria-brand {
+        margin-right: 0.75rem;
+    }
+
+    /* The selector stands on the left here, so its menu opens towards the page. */
+    .theme-noria .noria-utility .language-selector-menu {
+        right: auto;
+        left: 0;
+    }
+
+    /* The large logo in the menu already names the server. */
+    .theme-noria .noria-brand-with-logo {
+        display: none;
+    }
+
+    .theme-noria .noria-burger,
+    .theme-noria .noria-drawer {
+        display: none !important;
+    }
+}
+
+@media (min-width: 64rem) and (max-width: 79.99rem) {
+    .theme-noria .noria-menu-link {
+        padding-inline: 0.8rem;
+        font-size: 0.92rem;
+    }
+}
+
+.theme-noria .noria-footer {
+    margin-top: 5rem;
+    border-top: 1px solid var(--noria-bronze-dim);
+    background: #050a09;
+}
+
+.theme-noria .noria-footer-grid {
+    display: grid;
+    gap: 2.5rem;
+    padding-block: 3rem;
+}
+
+.theme-noria .noria-brand-title {
+    color: var(--noria-ivory);
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+}
+
+.theme-noria .noria-footer-links {
+    display: grid;
+    align-content: start;
+    gap: 0.7rem 2rem;
+    color: var(--color-silver);
+    font-size: 0.92rem;
+}
+
+.theme-noria .noria-footer-links-wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.theme-noria .noria-footer-links a:hover {
+    color: var(--noria-gem);
+}
+
+@media (min-width: 52rem) {
+    .theme-noria .noria-footer-grid {
+        grid-template-columns: 1.4fr 1.2fr 0.8fr;
+    }
+}
+
+.theme-noria .noria-cookie {
+    position: fixed;
+    right: 1rem;
+    bottom: 1rem;
+    left: 1rem;
+    z-index: 80;
+    max-width: 25rem;
+    margin-left: auto;
+    border: 1px solid var(--noria-bronze-dim);
+    background: var(--noria-panel);
+    padding: 1.25rem;
+    box-shadow: 0 1rem 3rem rgb(0 0 0 / 0.6);
+}
+
+/* 4 · Shared components -------------------------------------------------- */
+
+/* Every important surface wears the same cast-bronze frame. */
+.theme-noria .noria-panel,
+.theme-noria .panel-card {
+    border: 1.5rem solid transparent;
+    border-radius: 0;
+    border-image: var(--noria-frame) 32 / 1.5rem / 0 stretch;
+    background: linear-gradient(180deg, var(--noria-panel-raised), var(--noria-panel) 12rem) border-box;
+    box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.4);
+    backdrop-filter: none;
+}
+
+/* The frame already contributes the outer padding of a card. */
+.theme-noria .panel-card {
+    border-width: 0.75rem;
+    border-image-width: 1.35rem;
+}
+
+.theme-noria .panel-card-accent {
+    background: linear-gradient(200deg, #173322, var(--noria-panel) 14rem) border-box;
+}
+
+.theme-noria .event-card,
+.theme-noria .resource-chip,
+.theme-noria .character-selector,
+.theme-noria .character-portrait-card {
+    border: 1px solid var(--noria-line);
+    border-radius: 0.1875rem;
+    background: var(--noria-panel);
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+.theme-noria .event-card {
+    border-top-color: var(--noria-bronze-dim);
+}
+
+.theme-noria .event-card::before {
+    display: none;
+}
+
+.theme-noria .event-card:hover {
+    border-color: var(--noria-bronze-dim);
+    transform: none;
+}
+
+.theme-noria .event-rune {
+    border-color: var(--noria-bronze-dim);
+}
+
+.theme-noria .event-progress {
+    background: linear-gradient(90deg, var(--noria-gem-deep), var(--noria-gem));
+    box-shadow: none;
+}
+
+.theme-noria .character-selector-active {
+    border-color: var(--noria-gem);
+    background: linear-gradient(90deg, #1b3a1d, var(--noria-panel));
+    box-shadow: none;
+}
+
+.theme-noria .character-portrait-card {
+    border-color: var(--noria-bronze-dim);
+}
+
+.theme-noria [class~='bg-[#0e1117]'],
+.theme-noria [class*='bg-[#0e1117]/'],
+.theme-noria [class*='bg-[#0d1016]'],
+.theme-noria [class*='bg-[#0b0d12]'] {
+    background-color: var(--noria-panel);
+}
+
+.theme-noria .character-portrait-card [class*='bg-gradient-to-t'] {
+    background-image: linear-gradient(to top, var(--noria-panel) 45%, rgb(11 22 20 / 0.85) 68%, transparent);
+}
+
+.theme-noria [class~='bg-[#0e1117]'] [class*='bg-gradient-to-t'] {
+    background-image: linear-gradient(to top, var(--noria-panel), transparent 45%);
+}
+
+.theme-noria [class*='rounded-['] {
+    border-radius: 0.1875rem;
+}
+
+.theme-noria .glass-stat,
+.theme-noria .metric-cell,
+.theme-noria .action-row,
+.theme-noria .allocation-row,
+.theme-noria .outcome-card,
+.theme-noria .check-card,
+.theme-noria .portrait-metric,
+.theme-noria .warehouse-action-card,
+.theme-noria .step-button,
+.theme-noria .icon-button {
+    border-color: var(--noria-line);
+    border-radius: 0.125rem;
+    background: rgb(0 0 0 / 0.28);
+}
+
+.theme-noria .action-row:hover,
+.theme-noria .warehouse-action-card:hover,
+.theme-noria .step-button:hover,
+.theme-noria .icon-button:hover {
+    border-color: var(--noria-gem-deep);
+    background: rgb(143 224 78 / 0.08);
+}
+
+/* Buttons are cut gems: a lit upper edge over a deep green body. */
+.theme-noria .button {
+    border-radius: 0.125rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.theme-noria .button:hover {
+    transform: none;
+}
+
+.theme-noria .button-large {
+    min-height: 3.4rem;
+    padding-inline: 1.9rem;
+    font-size: 1.02rem;
+}
+
+.theme-noria .button-primary {
+    border-color: #a9ee6c #4f9c2f #1d5312;
+    background: linear-gradient(180deg, #3f8f24, #1f5f14);
+    box-shadow: 0 0.35rem 1.25rem rgb(47 125 29 / 0.35);
+    color: white;
+    text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
+}
+
+.theme-noria .button-primary:hover {
+    background: linear-gradient(180deg, #4a9f2c, #28711a);
+    box-shadow: 0 0.35rem 1.75rem rgb(111 200 60 / 0.45);
+}
+
+.theme-noria .button-ghost {
+    border-color: var(--noria-bronze-dim);
+    background: rgb(10 20 17 / 0.75);
+    color: #e5d8b8;
+}
+
+.theme-noria .button-ghost:hover {
+    border-color: var(--noria-bronze);
+    background: #1a261f;
+}
+
+.theme-noria .button-play,
+.theme-noria .button-play:hover {
+    border-color: #e8cf9c #a8824d #5a4224;
+    background: linear-gradient(180deg, #7b5c30, #46321a);
+    color: #fff3d6;
+}
+
+.theme-noria .button-play:hover {
+    background: linear-gradient(180deg, #8e6c3b, #553e21);
+}
+
+.theme-noria .button-play-icon {
+    background: #ffe2a6;
+}
+
+.theme-noria .button-play-icon::after {
+    border-color: #ffe2a6;
+}
+
+.theme-noria .language-selector-trigger,
+.theme-noria .language-selector-menu,
+.theme-noria .language-selector-code,
+.theme-noria .language-selector-option {
+    border-radius: 0.125rem;
+}
+
+.theme-noria .language-selector-trigger:hover,
+.theme-noria .language-selector-trigger:focus-visible {
+    border-color: var(--noria-bronze);
+    background: transparent;
+    color: white;
+}
+
+.theme-noria .language-selector-menu {
+    border-color: var(--noria-bronze-dim);
+    background: var(--noria-panel);
+}
+
+.theme-noria .language-selector-option:hover,
+.theme-noria .language-selector-option:focus-visible,
+.theme-noria .language-selector-option-active {
+    background: rgb(143 224 78 / 0.12);
+}
+
+.theme-noria .language-selector-code {
+    border-color: var(--noria-line);
+    background: transparent;
+}
+
+.theme-noria .kicker,
+.theme-noria .eyebrow {
+    color: #cfae78;
+    font-size: 0.88rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.theme-noria .eyebrow {
+    border: 0;
+    background: none;
+    padding: 0;
+}
+
+.theme-noria .status-pill,
+.theme-noria .online-badge,
+.theme-noria .preview-badge {
+    border-radius: 0.125rem;
+    font-size: 0.75rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.theme-noria .online-badge,
+.theme-noria .preview-badge {
+    border-color: rgb(143 224 78 / 0.4);
+    background: rgb(143 224 78 / 0.1);
+    color: #b8f28a;
+}
+
+.theme-noria .online-badge-offline {
+    border-color: rgb(255 95 102 / 0.4);
+    background: rgb(255 95 102 / 0.1);
+    color: #ff9b9f;
+}
+
+.theme-noria .status-dot:not(.status-dot-offline, .status-dot-server-offline) {
+    background: var(--noria-gem);
+    box-shadow: 0 0 0.75rem var(--noria-gem);
+}
+
+.theme-noria .segmented-control {
+    border-color: var(--noria-line);
+    border-radius: 0.125rem;
+}
+
+.theme-noria .segmented-control button {
+    border-radius: 0;
+    font-size: 0.85rem;
+}
+
+.theme-noria .segmented-control .segmented-control-active {
+    background: linear-gradient(180deg, #2c6b1b, #1a4712);
+    box-shadow: none;
+}
+
+.theme-noria .stat-line,
+.theme-noria .preview-row {
+    border-bottom: 1px dotted #3b4d44;
+}
+
+.theme-noria .field-group input:not([type='range']),
+.theme-noria .field-group select,
+.theme-noria .field-group textarea {
+    border-color: #33463e;
+    border-radius: 0.125rem;
+    background-color: #050b0a;
+    font-size: 0.92rem;
+}
+
+.theme-noria .field-group input:not([type='range']):focus,
+.theme-noria .field-group select:focus,
+.theme-noria .field-group textarea:focus {
+    border-color: var(--noria-gem);
+}
+
+.theme-noria .equipment-layout,
+.theme-noria .inventory-grid {
+    border-color: var(--noria-bronze-dim);
+    border-radius: 0;
+}
+
+/* Two eight-column grids share a panel, so the cells follow the narrower shell. */
+@media (min-width: 80rem) and (max-width: 95.99rem) {
+    .theme-noria .equipment-layout {
+        --equipment-cell-size: 2.35rem;
+    }
+
+    .theme-noria .inventory-grid {
+        --inventory-cell-size: 2.35rem;
+    }
+}
+
+@media (max-width: 30rem) {
+    .theme-noria .equipment-layout {
+        --equipment-cell-size: calc((100vw - 9rem) / 8);
+    }
+
+    .theme-noria .inventory-grid {
+        --inventory-cell-size: calc((100vw - 9rem) / 8);
+    }
+}
+
+.theme-noria .item-tooltip {
+    border-color: var(--noria-bronze-dim);
+    border-radius: 0.125rem;
+}
+
+.theme-noria .hosting-banner {
+    border-color: var(--noria-line);
+    border-radius: 0.125rem;
+    background: var(--noria-panel);
+}
+
+.theme-noria .hosting-banner:hover {
+    border-color: var(--noria-bronze);
+}
+
+.theme-noria .launch-countdown-label {
+    color: var(--noria-ivory);
+    font-size: 0.98rem;
+    letter-spacing: 0;
+    text-align: center;
+    text-transform: none;
+}
+
+.theme-noria .launch-countdown-unit {
+    border-color: var(--noria-bronze-dim);
+    border-radius: 0.125rem;
+    background: rgb(6 13 12 / 0.85);
+}
+
+/* Under the opening title the countdown is the main message of the page. */
+.theme-noria .noria-hero .launch-countdown-label time {
+    margin-top: 0;
+    color: var(--color-mist);
+    font-size: 1.1rem;
+    letter-spacing: 0;
+}
+
+.theme-noria .noria-hero .launch-countdown-unit {
+    min-width: clamp(4.4rem, 9vw, 7rem);
+    padding: 1rem 0.5rem 0.8rem;
+}
+
+.theme-noria .noria-hero .launch-countdown-value {
+    font-size: clamp(2rem, 5vw, 3.25rem);
+}
+
+.theme-noria .launch-countdown-unit-label {
+    color: var(--color-silver);
+    font-size: 0.8rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+/* 5 · Home --------------------------------------------------------------- */
+
+/* The company fills the scene; the copy stands on the mist at its feet. */
+.theme-noria .noria-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-top: clamp(19rem, 34vw, 33rem);
+}
+
+.theme-noria .noria-hero-art {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('/themes/noria/hero.webp') 50% 0 / max(100%, 62rem) auto no-repeat;
+}
+
+.theme-noria .noria-hero-art::after {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent clamp(9rem, 17vw, 17rem), rgb(6 13 12 / 0.88) clamp(21rem, 38vw, 37rem), var(--noria-abyss) clamp(25rem, 46vw, 45rem));
+    content: '';
+}
+
+.theme-noria .noria-hero-copy {
+    padding-bottom: 3rem;
+    text-align: center;
+}
+
+.theme-noria .noria-hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.6rem, 6.4vw, 5rem);
+    line-height: 1;
+    color: white;
+    text-shadow: 0 0.2rem 0.2rem rgb(0 0 0 / 0.7), 0 0 3rem rgb(0 0 0 / 0.9);
+    text-wrap: balance;
+}
+
+.theme-noria .noria-hero-accent {
+    color: #e3c48c;
+}
+
+/* Three gates: client, account, realm. */
+.theme-noria .noria-gates {
+    position: relative;
+    z-index: 20;
+    display: grid;
+    gap: 0.75rem;
+}
+
+.theme-noria .noria-gate {
+    position: relative;
+    min-width: 0;
+    border: 1px solid var(--noria-bronze-dim);
+    background: var(--noria-panel);
+}
+
+.theme-noria a.noria-gate {
+    display: flex;
+    min-height: 6.5rem;
+    align-items: center;
+    gap: 1.1rem;
+    overflow: hidden;
+    padding: 1rem 1.4rem;
+    transition: filter 180ms ease;
+}
+
+.theme-noria a.noria-gate:hover {
+    filter: brightness(1.18);
+}
+
+.theme-noria .noria-gate > svg {
+    width: 2.6rem;
+    height: 2.6rem;
+    flex: none;
+}
+
+.theme-noria a.noria-gate span span {
+    display: block;
+    color: rgb(255 255 255 / 0.82);
+    font-size: 0.92rem;
+}
+
+.theme-noria .noria-gate strong {
+    font-weight: 600;
+}
+
+.theme-noria a.noria-gate strong {
+    color: white;
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+    line-height: 1.2;
+}
+
+.theme-noria .noria-gate-download {
+    border-color: #79c743 #3b7e22 #1c4b11;
+    background: linear-gradient(100deg, #2f7d1d, #164012);
+}
+
+.theme-noria .noria-gate-register {
+    border-color: #d8b67a #7b5c30 #46321a;
+    background: linear-gradient(100deg, #77592e, #35260f);
+}
+
+.theme-noria .noria-server-button {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    align-content: center;
+    gap: 0.7rem;
+    padding: 1rem 1.4rem;
+    text-align: left;
+}
+
+.theme-noria .noria-server-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    z-index: 40;
+    margin-top: 0.4rem;
+    border: 1px solid var(--noria-bronze-dim);
+    background: var(--noria-panel);
+    padding: 0.4rem;
+    box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.7);
+}
+
+.theme-noria .noria-meter {
+    display: block;
+    height: 0.35rem;
+    overflow: hidden;
+    background: #22332c;
+}
+
+.theme-noria .noria-meter > span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--noria-gem-deep), var(--noria-gem));
+}
+
+@media (min-width: 60rem) {
+    .theme-noria .noria-gates {
+        grid-template-columns: 1fr 1fr 1.35fr;
+    }
+}
+
+.theme-noria .noria-figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    border-bottom: 1px solid var(--noria-line);
+    padding: 1.4rem 1.4rem;
+}
+
+.theme-noria .noria-figures > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.2rem 0.6rem;
+}
+
+.theme-noria .noria-figures dt {
+    color: var(--color-steel);
+    font-size: 0.88rem;
+}
+
+.theme-noria .noria-figures dd {
+    color: var(--noria-ivory);
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+}
+
+@media (min-width: 52rem) {
+    .theme-noria .noria-figures {
+        grid-template-columns: repeat(5, auto);
+        justify-content: space-between;
+    }
+}
+
+.theme-noria .noria-columns {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: 2rem;
+}
+
+.theme-noria .noria-columns > *,
+.theme-noria .noria-tables > * {
+    min-width: 0;
+}
+
+@media (min-width: 60rem) {
+    .theme-noria .noria-columns {
+        grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    }
+}
+
+.theme-noria .noria-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.theme-noria .noria-panel-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--noria-bronze-dim);
+    padding-bottom: 0.75rem;
+}
+
+.theme-noria .noria-panel-heading h2 {
+    color: var(--noria-ivory);
+    font-family: var(--font-display);
+    font-size: 1.45rem;
+}
+
+.theme-noria .noria-panel-heading a {
+    color: var(--noria-gem);
+    font-size: 0.9rem;
+}
+
+.theme-noria .noria-panel-heading a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+/* The lead story borrows the class art as its banner. */
+.theme-noria .noria-lead {
+    display: flex;
+    min-height: 17rem;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    margin-top: 1rem;
+    background:
+        linear-gradient(90deg, #0a1714 35%, rgb(10 23 20 / 0.55) 62%, transparent),
+        url('/themes/noria/hero.webp') 82% 15% / cover no-repeat;
+    padding: 1.5rem;
+}
+
+.theme-noria .noria-lead > * {
+    max-width: 27rem;
+}
+
+.theme-noria .noria-lead time,
+.theme-noria .noria-news-list time {
+    color: var(--color-steel);
+    font-size: 0.88rem;
+}
+
+.theme-noria .noria-lead h3 {
+    margin-top: 0.4rem;
+    color: white;
+    font-family: var(--font-display);
+    font-size: 2rem;
+    line-height: 1.12;
+}
+
+.theme-noria .noria-lead p {
+    margin-block: 0.75rem 1.4rem;
+    color: var(--color-mist);
+    line-height: 1.65;
+}
+
+.theme-noria .noria-news-list li {
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    border-bottom: 1px dotted #3b4d44;
+    padding: 0.85rem 0.25rem;
+}
+
+.theme-noria .noria-news-list li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.theme-noria .noria-news-list a {
+    color: white;
+    font-weight: 600;
+}
+
+.theme-noria .noria-news-list a:hover {
+    color: var(--noria-gem);
+}
+
+.theme-noria .noria-events {
+    margin-bottom: 1.25rem;
+}
+
+.theme-noria .noria-events li {
+    padding-block: 1rem;
+}
+
+.theme-noria .noria-events h3 {
+    color: white;
+    font-weight: 600;
+}
+
+.theme-noria .noria-countdown {
+    color: var(--noria-gem);
+    font-size: 1.15rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.theme-noria .noria-title {
+    color: var(--noria-ivory);
+    font-family: var(--font-display);
+    font-size: clamp(1.9rem, 4vw, 2.75rem);
+    text-align: center;
+}
+
+.theme-noria .noria-rankings {
+    padding-top: 4.5rem;
+}
+
+.theme-noria .noria-tables {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 2rem;
+}
+
+@media (min-width: 60rem) {
+    .theme-noria .noria-tables {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Each table opens with its own scene, bled to the inner edge of the frame. */
+.theme-noria .noria-ranking-scene {
+    width: calc(100% + 2rem);
+    max-width: none;
+    height: auto;
+    margin: -1rem -1rem 0;
+    mask-image: linear-gradient(180deg, black 58%, transparent);
+}
+
+.theme-noria .noria-ranking-title {
+    position: relative;
+    margin-top: -3.25rem;
+    padding-bottom: 1rem;
+    color: var(--noria-ivory);
+    font-family: var(--font-display);
+    font-size: clamp(1.7rem, 3vw, 2.1rem);
+    text-align: center;
+    text-shadow: 0 0.1rem 0.2rem black, 0 0 1.25rem black, 0 0 0.5rem black;
+}
+
+.theme-noria .noria-table {
+    width: 100%;
+    margin-bottom: 1.5rem;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.theme-noria .noria-table th {
+    background: #060d0b;
+    padding: 0.65rem 0.6rem;
+    color: #cfae78;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: right;
+}
+
+.theme-noria .noria-table td {
+    height: 3rem;
+    border-bottom: 1px dotted #3b4d44;
+    padding: 0.4rem 0.6rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.theme-noria .noria-table :is(th, td):first-child {
+    width: 2.75rem;
+    color: var(--color-steel);
+    text-align: center;
+}
+
+.theme-noria .noria-table :is(th, td):nth-child(2) {
+    text-align: left;
+}
+
+.theme-noria .noria-table td a {
+    color: white;
+    font-weight: 600;
+}
+
+.theme-noria .noria-table td a:hover {
+    color: var(--noria-gem);
+}
+
+.theme-noria .noria-table tbody tr:hover {
+    background: rgb(143 224 78 / 0.06);
+}
+
+.theme-noria .noria-table .noria-table-empty td {
+    width: auto;
+    height: 6rem;
+    color: var(--color-silver);
+    text-align: center;
+}
+
+.theme-noria .noria-table tbody tr:first-child:not(.noria-table-empty) {
+    background: linear-gradient(90deg, rgb(47 125 29 / 0.6), rgb(47 125 29 / 0.12));
+}
+
+.theme-noria .noria-table tbody tr:first-child:not(.noria-table-empty) td:first-child {
+    color: white;
+    font-weight: 700;
+}
+
+.theme-noria .noria-table .guild-mark {
+    width: 1.75rem;
+    border-radius: 0;
+}
+
+.theme-noria .noria-class {
+    margin-inline: 0.4rem;
+    color: var(--color-steel);
+    font-size: 0.82rem;
+}
+
+@media (max-width: 29.99rem) {
+    .theme-noria .noria-optional {
+        display: none;
+    }
+}
+
+/* Class stage */
+.theme-noria .noria-classes {
+    margin-top: 5rem;
+    border-block: 1px solid var(--noria-bronze-dim);
+    background:
+        radial-gradient(42rem 26rem at 32% 60%, rgb(64 150 96 / 0.34), transparent 70%),
+        linear-gradient(180deg, #0a1613, #0d1d18 60%, #081110);
+    padding-block: 3rem 2.5rem;
+}
+
+.theme-noria .noria-stage {
+    display: grid;
+    margin-top: 1.5rem;
+}
+
+/* All sheets share one cell, so switching never moves the page. */
+.theme-noria .noria-class-sheet {
+    display: grid;
+    min-width: 0;
+    grid-area: 1 / 1;
+    align-items: center;
+    gap: 1rem 4rem;
+}
+
+.theme-noria .noria-class-figure {
+    width: 100%;
+    height: 24rem;
+    object-fit: contain;
+    filter: drop-shadow(0 0 2.5rem rgb(0 0 0 / 0.65));
+}
+
+.theme-noria .noria-class-copy h3 {
+    color: white;
+    font-family: var(--font-display);
+    font-size: clamp(2.4rem, 5.5vw, 4rem);
+    line-height: 1;
+}
+
+@media (min-width: 52rem) {
+    .theme-noria .noria-class-sheet {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    }
+
+    .theme-noria .noria-class-figure {
+        height: 36rem;
+    }
+
+    .theme-noria .noria-class-copy {
+        max-width: 26rem;
+    }
+}
+
+.theme-noria .noria-class-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 0.5rem;
+    margin-top: 2rem;
+}
+
+.theme-noria .noria-class-tab {
+    display: grid;
+    width: 7.25rem;
+    justify-items: center;
+    gap: 0.6rem;
+    color: var(--color-silver);
+    font-size: 0.88rem;
+}
+
+.theme-noria .noria-class-face {
+    display: block;
+    width: 4.5rem;
+    height: 4.5rem;
+    overflow: hidden;
+    border: 2px solid var(--noria-bronze-dim);
+    border-radius: 50%;
+    background: #14251f;
+}
+
+.theme-noria .noria-class-face img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 0;
+    transform: scale(1.9);
+    transform-origin: 50% 12%;
+}
+
+.theme-noria .noria-class-tab:hover,
+.theme-noria .noria-class-tab[aria-selected='true'] {
+    color: white;
+}
+
+.theme-noria .noria-class-tab[aria-selected='true'] .noria-class-face {
+    border-color: var(--noria-gem);
+    box-shadow: 0 0 1.5rem rgb(143 224 78 / 0.5);
+}
+
+.theme-noria .noria-closing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+    padding-top: 3rem;
+}
+
+.theme-noria .noria-social {
+    display: grid;
+    width: 2.9rem;
+    height: 2.9rem;
+    place-items: center;
+    border: 1px solid var(--noria-bronze-dim);
+    border-radius: 50%;
+    background: var(--noria-panel);
+}
+
+.theme-noria .noria-social:hover {
+    border-color: var(--noria-gem);
+    background: #1b3a1d;
+}
+
+.theme-noria .noria-social img {
+    width: 1.35rem;
+    height: 1.35rem;
+    filter: brightness(0) invert(1);
+}
+
+/* 6 · Page banners and account ------------------------------------------- */
+
+.theme-noria [class*='backgrounds/default.jpg'] {
+    background:
+        linear-gradient(180deg, transparent 40%, var(--noria-abyss)),
+        linear-gradient(90deg, rgb(6 13 12 / 0.95), rgb(6 13 12 / 0.65) 45%, rgb(6 13 12 / 0.1) 80%),
+        url('/themes/noria/hero.webp') 50% 20% / cover no-repeat;
+    opacity: 1;
+}
+
+.theme-noria nav[class~='bg-black/25'] {
+    border-color: var(--noria-bronze-dim);
+    background-color: var(--noria-panel);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-noria * {
+        transition-duration: 0.01ms !important;
+    }
+}

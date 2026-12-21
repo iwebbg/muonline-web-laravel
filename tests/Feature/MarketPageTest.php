@@ -57,13 +57,13 @@ final class MarketPageTest extends TestCase
 
         $this->get(route('market.index'))
             ->assertOk()
-            ->assertSee('Browse original Season 6 items')
+            ->assertSee('Buy and sell Season 6 items')
             ->assertDontSee('97d+99i items');
 
         $this->withSession(['locale' => 'bg'])
             ->get(route('market.index'))
             ->assertOk()
-            ->assertSee('оригинални предмети за Season 6')
+            ->assertSee('Купувай и продавай предмети за Season 6')
             ->assertDontSee('97d+99i предмети');
     }
 

@@ -27,7 +27,7 @@
 
             <h1 class="aether-hero-title">
                 <span class="block">{{ __('ui.home.hero_line_one') }}</span>
-                <span class="text-gradient block">{{ __('ui.home.hero_line_two') }}</span>
+                <span class="text-gradient block">{{ $websiteSettings->brandTitle }}</span>
             </h1>
 
             <p class="mt-8 max-w-xl text-lg leading-8 text-silver">
@@ -320,6 +320,10 @@
             </div>
         </div>
     </section>
+
+    @if ($inviteProgram !== null)
+        <x-invite-friend-home :program="$inviteProgram" />
+    @endif
 
     @if ($hallOfFame !== null && $hallOfFame['heroes'] !== [])
         <x-hall-of-fame-home :hall-of-fame="$hallOfFame" />

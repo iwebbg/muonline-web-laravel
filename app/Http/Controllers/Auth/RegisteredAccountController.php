@@ -9,9 +9,15 @@ use App\AccountRegistration\Exceptions\AccountRegistrationRejected;
 use App\Game\Contracts\RealmReadRepository;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterAccountRequest;
+use App\Referrals\Actions\RecordAccountSignup;
+use App\Referrals\InviteCodes;
+use App\Referrals\InviteTerms;
+use App\Referrals\MaskedAccountName;
+use App\Referrals\ReferralSettingReader;
 use App\Security\RecaptchaV3Verifier;
 use App\Website\WebsiteSettingsManager;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -30,8 +36,17 @@ final class RegisteredAccountController extends Controller
     /**
      * Displays the bilingual registration screen for unauthenticated players.
      */
-    public function create(WebsiteSettingsManager $websiteSettingsManager): View
-    {
+    public function create(
+        Request $request,
+        WebsiteSettingsManager $websiteSettingsManager,
+        ReferralSettingReader $referralSettingReader,
+        InviteCodes $inviteCodes,
+        InviteTerms $inviteTerms,
+    ): View {
+        $inviteSettings = $referralSettingReader->current();
+        $referrerAccountId = $inviteSettings->referralEnabled
+            ? $inviteCodes->accountFor($request->cookie(InviteCodes::COOKIE_NAME))
+            : null;
         $overview = $this->realmReadRepository->overview();
         $realmStatistics = [
             'accounts' => $overview->accounts,
@@ -42,6 +57,12 @@ final class RegisteredAccountController extends Controller
         return view('auth.register', [
             'realmStatistics' => $realmStatistics,
             'registrationEnabled' => $websiteSettingsManager->current()->registrationEnabled,
+            'invitedBy' => $referrerAccountId === null
+                ? null
+                : MaskedAccountName::mask($referrerAccountId),
+            'inviteSettings' => $inviteSettings,
+            'inviteCondition' => $inviteTerms->inviteCondition($inviteSettings),
+            'welcomeCondition' => $inviteTerms->welcomeCondition($inviteSettings),
             'recaptchaEnabled' => (bool) config('services.recaptcha.enabled', false),
             'recaptchaSiteKey' => (string) config('services.recaptcha.site_key', ''),
         ]);
@@ -57,6 +78,7 @@ final class RegisteredAccountController extends Controller
         RegisterGameAccount $registerGameAccount,
         SendAccountActivationLink $sendAccountActivationLink,
         RecaptchaV3Verifier $recaptchaV3Verifier,
+        RecordAccountSignup $recordAccountSignup,
     ): RedirectResponse {
         if (! $recaptchaV3Verifier->verify(
             token: $request->recaptchaToken(),
@@ -84,6 +106,14 @@ final class RegisteredAccountController extends Controller
             abort($exception->httpStatus, __('ui.registration.unavailable'));
         }
 
+        // The game account already exists, so a failed bonus record must not turn registration into an error.
+        rescue(fn () => $recordAccountSignup->handle(
+            accountId: $registration->accountId,
+            email: $request->email(),
+            ipAddress: $request->ip(),
+            inviteCode: $request->cookie(InviteCodes::COOKIE_NAME),
+        ));
+
         if ($registration->requiresEmailVerification) {
             $sendAccountActivationLink->handle(
                 accountId: $registration->accountId,
@@ -95,6 +125,7 @@ final class RegisteredAccountController extends Controller
             ->route('login')
             ->with('status', __($registration->requiresEmailVerification
                 ? 'ui.registration.activation_sent'
-                : 'ui.registration.completed'));
+                : 'ui.registration.completed'))
+            ->withoutCookie(InviteCodes::COOKIE_NAME);
     }
 }

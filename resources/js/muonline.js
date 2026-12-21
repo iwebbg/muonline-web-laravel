@@ -4969,3 +4969,39 @@ export function accountPanel(characters, resetPreviewConfiguration = null) {
         },
     };
 }
+
+/**
+ * Copies a player's invite link and briefly confirms it on the button.
+ *
+ * @returns {object} Alpine component state.
+ */
+export function inviteLink() {
+    return {
+        copied: false,
+
+        /**
+         * Copies the link, falling back to selection where the clipboard needs HTTPS.
+         *
+         * @returns {Promise<void>}
+         */
+        async copy() {
+            this.$refs.link.select();
+
+            try {
+                await navigator.clipboard.writeText(this.$refs.link.value);
+            } catch {
+                document.execCommand('copy');
+            }
+
+            this.copied = true;
+            window.setTimeout(this.reset.bind(this), 2000);
+        },
+
+        /**
+         * Restores the original button label.
+         */
+        reset() {
+            this.copied = false;
+        },
+    };
+}
