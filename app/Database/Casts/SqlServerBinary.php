@@ -10,7 +10,7 @@ use RuntimeException;
 
 /**
  * Persists arbitrary binary bytes without passing them through SQL Server's
- * Unicode string parameter conversion.
+ * Unicode string parameter conversion or PostgreSQL's UTF-8 text parameters.
  *
  * @implements CastsAttributes<string|null, string|null>
  */
@@ -47,6 +47,14 @@ final class SqlServerBinary implements CastsAttributes
                     return $bytes;
                 }
             }
+
+            if (is_string($literal) && preg_match("/\\Adecode\\('([0-9a-f]*)', 'hex'\\)\\z/", $literal, $hexDigits) === 1) {
+                $bytes = hex2bin($hexDigits[1]);
+
+                if ($bytes !== false) {
+                    return $bytes;
+                }
+            }
         }
 
         if (! is_string($value)) {
@@ -57,8 +65,11 @@ final class SqlServerBinary implements CastsAttributes
     }
 
     /**
-     * Uses a SQL Server varbinary literal so the driver never interprets raw
-     * item bytes as an nvarchar parameter.
+     * Writes item bytes as a binary literal, so no driver reads them as text.
+     *
+     * SQL Server receives a varbinary literal instead of an nvarchar parameter. PostgreSQL receives
+     * decode('...', 'hex'), because a plain string parameter is sent as UTF-8 text and bytes that are
+     * not valid UTF-8 are refused before they reach the bytea column. bin2hex() yields only 0-9 and a-f.
      *
      * @param  array<string, mixed>  $attributes
      */
@@ -72,7 +83,13 @@ final class SqlServerBinary implements CastsAttributes
             throw new InvalidArgumentException("The {$key} attribute must contain binary string data.");
         }
 
-        if ($model->getConnection()->getDriverName() !== 'sqlsrv') {
+        $driverName = $model->getConnection()->getDriverName();
+
+        if ($driverName === 'pgsql') {
+            return new Expression("decode('".bin2hex($value)."', 'hex')");
+        }
+
+        if ($driverName !== 'sqlsrv') {
             return $value;
         }
 
