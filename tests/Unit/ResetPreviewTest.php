@@ -101,6 +101,31 @@ final class ResetPreviewTest extends TestCase
     }
 
     /**
+     * Confirms kept stats add the reset points to the free points instead of replacing them.
+     */
+    public function test_kept_stats_add_reset_points_to_free_points(): void
+    {
+        $character = $this->character(points: 1_234);
+        $keptStats = new ResetProfileSettings(
+            enabled: true,
+            requiredLevel: 350,
+            maximumResets: 999,
+            maximumStat: 32_767,
+            grandResetRequiredResets: 100,
+            baseZenCost: 10_000_000,
+            multiplyCostByReset: false,
+            clearStats: false,
+            pointsMode: PointsMode::Fixed,
+            pointsPerReset: 650,
+            inventoryPolicy: InventoryPolicy::KeepAll,
+        );
+        $clearedStats = new ResetProfileSettings(...[...get_object_vars($keptStats), 'clearStats' => true]);
+
+        $this->assertSame(1_884, (new PreviewCharacterReset)->handle($character, $keptStats)->resultingPoints);
+        $this->assertSame(650, (new PreviewCharacterReset)->handle($character, $clearedStats)->resultingPoints);
+    }
+
+    /**
      * Keeps displayed Master progression out of normal reset eligibility checks.
      */
     public function test_combined_level_does_not_make_a_low_normal_level_eligible(): void
@@ -125,6 +150,7 @@ final class ResetPreviewTest extends TestCase
         int $zen = 200_000_000,
         bool $online = false,
         ?int $masterLevel = null,
+        int $points = 0,
     ): AccountCharacter {
         return new AccountCharacter(
             name: 'OwnedHero',
@@ -136,7 +162,7 @@ final class ResetPreviewTest extends TestCase
             resets: $resets,
             grandResets: 1,
             zen: $zen,
-            points: 0,
+            points: $points,
             strength: 100,
             agility: 100,
             vitality: 100,

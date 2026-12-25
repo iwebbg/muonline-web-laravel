@@ -49,4 +49,29 @@ final class PurchasedResetPolicyTest extends TestCase
 
         $this->assertSame(30_500, $restored->pointsFor(7, grandResets: 3));
     }
+
+    /**
+     * Confirms kept stats add every reset of the package to the free points, and cleared stats set the total.
+     */
+    public function test_purchase_adds_points_only_when_stats_are_kept(): void
+    {
+        $keptStats = new PurchasedResetPolicy(
+            maximumResets: 999,
+            clearStats: false,
+            pointsMode: PointsMode::Cumulative,
+            pointsPerReset: 100,
+            inventoryPolicy: InventoryPolicy::KeepAll,
+            resetPointsPerGrandReset: 1_000,
+        );
+        $clearedStats = new PurchasedResetPolicy(...[...get_object_vars($keptStats), 'clearStats' => true]);
+
+        $this->assertSame(
+            7 + 500 + 600 + 700 + (3 * 1_000),
+            $keptStats->pointsAfterPurchase(currentPoints: 7, currentResets: 4, resetCount: 3, grandResets: 1),
+        );
+        $this->assertSame(
+            700 + 1_000,
+            $clearedStats->pointsAfterPurchase(currentPoints: 7, currentResets: 4, resetCount: 3, grandResets: 1),
+        );
+    }
 }

@@ -322,6 +322,54 @@ final class ResetBonusAndVipRulesTest extends TestCase
     }
 
     /**
+     * Confirms a reset with kept stats adds its points to the unspent ones in every adapter.
+     *
+     * The stats stay as they are, so the points already spent must not be paid out again,
+     * and the points not yet spent must not be lost.
+     */
+    #[DataProvider('profiles')]
+    public function test_kept_stats_reset_adds_points_to_unspent_points(string $profileClass): void
+    {
+        $this->useProfile($profileClass);
+        $this->insertHero(resets: 4, points: 1_234);
+        $settings = $this->settings([
+            'clearStats' => false,
+            'pointsMode' => PointsMode::Fixed,
+            'pointsPerReset' => 500,
+            'resetPointsPerGrandReset' => 0,
+        ]);
+
+        $preview = (new PreviewCharacterReset)->handle($this->readHero(), $settings);
+        $this->app->make(CharacterResetRepository::class)->reset(self::ACCOUNT, self::HERO, $settings);
+        $hero = $this->readHero();
+
+        $this->assertSame(1_734, $preview->resultingPoints);
+        $this->assertSame([1_734, 5, 1_000], [$hero->points, $hero->resets, $hero->strength]);
+    }
+
+    /**
+     * Confirms a paid package with kept stats adds the points of each reset to the unspent ones.
+     */
+    #[TestWith([Version97d99iProfile::class, SqlServer97d99iCharacterServiceRepository::class])]
+    #[TestWith([Version1_0MProfile::class, SqlServer1_0MCharacterServiceRepository::class])]
+    #[TestWith([MuEmuSeason6Profile::class, SqlServerMuEmuSeason6CharacterServiceRepository::class])]
+    public function test_kept_stats_paid_resets_add_points_to_unspent_points(string $profileClass, string $repositoryClass): void
+    {
+        $this->useProfile($profileClass);
+        $this->insertHero(resets: 4, points: 1_234);
+        $settings = $this->settings(['clearStats' => false, 'pointsMode' => PointsMode::Fixed, 'pointsPerReset' => 500]);
+
+        $this->app->make($repositoryClass)->purchaseResets(
+            self::ACCOUNT,
+            self::HERO,
+            3,
+            PurchasedResetPolicy::fromResetSettings($settings),
+        );
+
+        $this->assertSame([7, 2_734], [$this->readHero()->resets, $this->readHero()->points]);
+    }
+
+    /**
      * Confirms a paid reset package gives the same points as an ordinary reset.
      */
     #[TestWith([Version97d99iProfile::class, SqlServer97d99iCharacterServiceRepository::class])]

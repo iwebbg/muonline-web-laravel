@@ -194,8 +194,10 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
                 throw new CharacterServiceRejected(CharacterServiceBlockReason::MaximumResetsReached);
             }
 
-            $resultingPoints = $policy->pointsFor(
-                resultingResets: $resultingResets,
+            $resultingPoints = $policy->pointsAfterPurchase(
+                currentPoints: (int) $character->LevelUpPoint,
+                currentResets: (int) $character->{$resetColumn},
+                resetCount: $resetCount,
                 grandResets: (int) $character->{$this->grandResetColumn()},
             );
 

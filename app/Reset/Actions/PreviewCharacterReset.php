@@ -22,7 +22,7 @@ final class PreviewCharacterReset
         $resultingResets = $character->resets + 1;
         $requiredLevel = $settings->requiredLevelFor($character->vipActive);
         $zenCost = $settings->zenCostFor($resultingResets, $character->vipActive);
-        $resultingPoints = $settings->pointsFor($resultingResets, $character->grandResets);
+        $resultingPoints = $this->resultingPoints($character, $settings, $resultingResets);
         $blockReasons = [];
 
         if (! $settings->enabled) {
@@ -70,5 +70,26 @@ final class PreviewCharacterReset
             clearStats: $settings->clearStats,
             inventoryPolicy: $settings->inventoryPolicy,
         );
+    }
+
+    /**
+     * Calculates the free points after the reset.
+     *
+     * Cleared stats give back every point, so the reset sets the total. Kept stats still hold the points
+     * already spent, so the reset adds to the free points the character has, as the game server's own
+     * reset does; replacing them would take away points the player has not spent yet.
+     */
+    private function resultingPoints(
+        AccountCharacter $character,
+        ResetProfileSettings $settings,
+        int $resultingResets,
+    ): int {
+        $resetPoints = $settings->pointsFor($resultingResets, $character->grandResets);
+
+        if ($settings->clearStats) {
+            return $resetPoints;
+        }
+
+        return $character->points + $resetPoints;
     }
 }
