@@ -191,7 +191,12 @@ final readonly class SqlServerMuDevsSeason21CharacterServiceRepository implement
         if ($resets > min($policy->maximumResets, self::MAXIMUM_COUNTER)) {
             throw new CharacterServiceRejected(CharacterServiceBlockReason::MaximumResetsReached);
         }
-        $points = $policy->pointsFor($resets, (int) $character->MasterResetCount);
+        $points = $policy->pointsAfterPurchase(
+            currentPoints: (int) $character->LevelUpPoint,
+            currentResets: (int) $character->ResetCount,
+            resetCount: $amount,
+            grandResets: (int) $character->MasterResetCount,
+        );
         if ($points < 0 || $points > self::MAXIMUM_COUNTER) {
             throw new CharacterServiceRejected(CharacterServiceBlockReason::PointLimitExceeded);
         }
