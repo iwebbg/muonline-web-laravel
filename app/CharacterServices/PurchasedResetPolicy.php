@@ -71,6 +71,34 @@ final readonly class PurchasedResetPolicy
     }
 
     /**
+     * Calculates the free points after a paid package of resets.
+     *
+     * Cleared stats give back every point, so the last reset sets the total. Kept stats still hold the
+     * points already spent, so each reset of the package adds its points to the free points the character
+     * has, as one ordinary reset after another would.
+     */
+    public function pointsAfterPurchase(
+        int $currentPoints,
+        int $currentResets,
+        int $resetCount,
+        int $grandResets,
+    ): int {
+        $resultingResets = $currentResets + $resetCount;
+
+        if ($this->clearStats) {
+            return $this->pointsFor($resultingResets, $grandResets);
+        }
+
+        $resultingPoints = $currentPoints;
+
+        for ($resetNumber = $currentResets + 1; $resetNumber <= $resultingResets; $resetNumber++) {
+            $resultingPoints += $this->pointsFor($resetNumber, $grandResets);
+        }
+
+        return $resultingPoints;
+    }
+
+    /**
      * Converts the policy to the operation's durable settings snapshot.
      *
      * The bonus is written only when it is used. Season 21 hashes this snapshot into its native

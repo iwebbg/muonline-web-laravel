@@ -43,6 +43,7 @@
             <option value="cumulative" @selected(old('pointsMode', $settings['pointsMode']) === 'cumulative')>{{ __('ui.admin.points_cumulative') }}</option>
             <option value="fixed" @selected(old('pointsMode', $settings['pointsMode']) === 'fixed')>{{ __('ui.admin.points_fixed') }}</option>
         </select>
+        <small>{{ __('ui.admin.points_calculation_help') }}</small>
     </label>
     <label class="field-group md:col-span-2">
         <span>{{ __('ui.admin.inventory_policy') }}</span>
