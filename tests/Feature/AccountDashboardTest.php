@@ -477,6 +477,40 @@ final class AccountDashboardTest extends TestCase
     }
 
     /**
+     * Confirms a web vault item cannot be withdrawn while the account is in the game.
+     */
+    public function test_dashboard_locks_web_vault_withdrawal_while_in_game(): void
+    {
+        $gameConnection = $this->app->make(DatabaseManager::class)->connection('game');
+
+        $gameConnection->table('MEMB_STAT')->insert([
+            'memb___id' => 'owner',
+            'ConnectStat' => 1,
+        ]);
+        $gameConnection->table('Character')->insert(
+            $this->characterRecord('owner', 'OwnedKnight'),
+        );
+        $storedItem = WebStorageItem::factory()->create([
+            'account_id' => 'owner',
+            'status' => WebStorageItemStatus::Available,
+            'item_snapshot' => [
+                ...WebStorageItem::factory()->make()->item_snapshot,
+                'name' => 'Locked Dragon Pants',
+            ],
+        ]);
+
+        $response = $this
+            ->actingAs($this->account('owner'))
+            ->get('/account?character=OwnedKnight&tab=vaults');
+
+        $response
+            ->assertOk()
+            ->assertSee('Locked Dragon Pants')
+            ->assertSee('You are online in the game. Log out of the game to move items between your game vault and the web vault.')
+            ->assertDontSee(route('account.web-storage.destroy', $storedItem));
+    }
+
+    /**
      * Creates one authenticated test account identity.
      */
     private function account(string $username): GameAccount

@@ -6,6 +6,7 @@ use App\Auth\GameAccount;
 use App\CharacterServices\CharacterClassChangeResolver;
 use App\CharacterServices\CharacterServiceType;
 use App\Economy\AccountCreditsBalanceReader;
+use App\Game\AccountInGameCheck;
 use App\Game\Contracts\AccountMembershipReadRepository;
 use App\Game\Contracts\AccountReadRepository;
 use App\Game\Contracts\BattleCoreReadRepository;
@@ -53,6 +54,7 @@ final class AccountDashboardController extends Controller
         private readonly GensMembershipRepository $gensMembershipRepository,
         private readonly LuckyCoinBalanceRepository $luckyCoinBalanceRepository,
         private readonly AccountCreditsBalanceReader $creditsBalanceReader,
+        private readonly AccountInGameCheck $accountInGameCheck,
         private readonly ?GameCurrencyBalanceRepository $currencyBalanceRepository = null,
         private readonly ?BattleCoreReadRepository $battleCoreReadRepository = null,
         private readonly ?AccountMembershipReadRepository $accountMembershipReadRepository = null,
@@ -183,6 +185,7 @@ final class AccountDashboardController extends Controller
         $webStorageItems = [];
 
         if ($webStorageEnabled && Schema::hasTable('web_storage_items')) {
+            $accountInGame = $this->accountInGameCheck->isInGame($account->username);
             $storedItems = WebStorageItem::query()
                 ->where('account_id', $account->username)
                 ->where('storage_context', WebStorageContext::WebVault)
@@ -195,7 +198,7 @@ final class AccountDashboardController extends Controller
                 ->get();
 
             foreach ($storedItems as $storedItem) {
-                $webStorageItems[] = $this->webStorageItemForPanel($storedItem);
+                $webStorageItems[] = $this->webStorageItemForPanel($storedItem, $accountInGame);
             }
         }
 
@@ -308,12 +311,22 @@ final class AccountDashboardController extends Controller
      *
      * A withdrawal that is still waiting has no action and carries a notice, so
      * the player knows the item is safe. The game server holds it back while the
-     * account is in the game.
+     * account is in the game. While the player is in the game no new withdrawal
+     * can start either, and the item says why.
      *
      * @return array{publicId: string, item: array<string, mixed>, withdrawUrl: string|null, pendingNotice: string|null}
      */
-    private function webStorageItemForPanel(WebStorageItem $storedItem): array
+    private function webStorageItemForPanel(WebStorageItem $storedItem, bool $accountInGame): array
     {
+        if ($storedItem->status === WebStorageItemStatus::Available && $accountInGame) {
+            return [
+                'publicId' => $storedItem->public_id,
+                'item' => $storedItem->item_snapshot,
+                'withdrawUrl' => null,
+                'pendingNotice' => __('ui.web_storage.account_in_game'),
+            ];
+        }
+
         if ($storedItem->status !== WebStorageItemStatus::WithdrawalPending) {
             return [
                 'publicId' => $storedItem->public_id,

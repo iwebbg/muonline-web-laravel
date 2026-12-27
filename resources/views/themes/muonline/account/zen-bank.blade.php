@@ -16,6 +16,8 @@
             error-key="zenBank"
             :writes-enabled="$gameWritesEnabled"
             :writes-disabled-message="__('ui.zen_bank.writes_disabled')"
+            :account-in-game="$accountInGame"
+            :in-game-message="__('ui.zen_bank.account_in_game')"
         />
 
         <section class="panel-card mt-8 p-6 sm:p-7">
@@ -35,7 +37,7 @@
                             x-on:click="open('{{ $type }}', $el)"
                             aria-haspopup="dialog"
                             aria-controls="zen-{{ $type }}-dialog"
-                            @disabled(! $gameWritesEnabled || $characters === [])
+                            @disabled(! $gameWritesEnabled || $accountInGame || $characters === [])
                         >{{ __('ui.zen_bank.confirm_'.$type) }}</button>
                     @endforeach
                 </div>
@@ -125,7 +127,7 @@
                             <p class="mt-4 text-xs text-steel">{{ __('ui.zen_bank.offline_notice') }}</p>
                             <div class="mt-6 flex flex-wrap justify-end gap-3 border-t border-white/8 pt-5">
                                 <button type="button" class="button button-ghost" x-on:click="close()">{{ __('ui.account.reset_cancel') }}</button>
-                                <button type="submit" class="button button-primary" @disabled(! $gameWritesEnabled || $characters === [])>
+                                <button type="submit" class="button button-primary" @disabled(! $gameWritesEnabled || $accountInGame || $characters === [])>
                                     {{ __('ui.zen_bank.confirm_'.$transfer['type']) }}
                                 </button>
                             </div>

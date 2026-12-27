@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Account;
 
 use App\Auth\GameAccount;
+use App\Game\AccountInGameCheck;
 use App\Game\Contracts\AccountReadRepository;
 use App\Game\Contracts\ItemStorageRepository;
 use App\Http\Controllers\Controller;
@@ -34,6 +35,7 @@ final class JewelBankController extends Controller
         private readonly AccountReadRepository $accountReadRepository,
         private readonly ItemStorageRepository $itemStorageRepository,
         private readonly JewelCatalog $jewelCatalog,
+        private readonly AccountInGameCheck $accountInGameCheck,
     ) {}
 
     /**
@@ -131,6 +133,7 @@ final class JewelBankController extends Controller
             'jewelDefinitions' => $this->jewelCatalog->definitions(),
             'gameWritesEnabled' => (bool) config('game.writes_enabled', false)
                 && ! (bool) config('database.connections.game.readonly', true),
+            'accountInGame' => $this->accountInGameCheck->isInGame($account->username),
         ]);
     }
 
