@@ -291,6 +291,7 @@ return [
         'purchase_delivered_web' => 'Purchase complete. Your game vault has no space, so the original item was delivered safely to your web vault.',
         'purchase_pending' => 'Purchase complete. Warehouse delivery is queued and will retry automatically.',
         'bid_placed' => 'Your Credits are held and you are now the leading bidder.',
+        'buyer_in_game' => 'You are online in the game. Log out of the game to buy from the market.',
         'destinations' => [
             'game_vault' => 'Stored in game vault',
             'web_vault' => 'Stored in web vault',
@@ -315,6 +316,7 @@ return [
             'storage_full' => 'The active warehouse has no rectangle large enough to return this item.',
             'listing_unavailable' => 'This listing is no longer available for that operation.',
             'own_listing' => 'You cannot purchase your own listing.',
+            'buyer_in_game' => 'You are online in the game. Log out of the game to buy from the market.',
             'insufficient_credits' => 'Your Credits balance is too low for this purchase.',
             'auction_unavailable' => 'This auction is no longer available for bidding.',
             'bid_too_low' => 'The bid does not meet the current minimum increment.',
@@ -338,6 +340,7 @@ return [
         'store_pending' => 'The item is reserved and extraction will retry automatically.',
         'withdrawn' => 'The exact item was returned to the active warehouse.',
         'withdraw_pending' => 'The withdrawal is queued and will retry automatically.',
+        'withdrawal_waiting_for_logout' => 'Waiting: log out of the game to receive this item in your vault.',
         'statuses' => [
             'storing' => 'Storing',
             'available' => 'Available',

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Auth\GameAccount;
+use App\Game\Contracts\OnlineAccountRepository;
 use App\Http\AccountPanelConfiguration;
 use App\Http\Requests\Market\BrowseMarketRequest;
 use App\Market\MarketItemCategory;
@@ -12,6 +13,7 @@ use App\Models\AuctionBid;
 use App\Models\MarketListing;
 use App\Modules\ModuleManager;
 use App\Modules\ServerModule;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
@@ -26,6 +28,7 @@ final class MarketController extends Controller
     public function __construct(
         private readonly ModuleManager $moduleManager,
         private readonly AccountPanelConfiguration $accountPanelConfiguration,
+        private readonly OnlineAccountRepository $onlineAccountRepository,
     ) {}
 
     /**
@@ -139,6 +142,7 @@ final class MarketController extends Controller
             'gameWritesEnabled' => (bool) config('game.writes_enabled', false)
                 && ! (bool) config('database.connections.game.readonly', true),
             'currentAccountId' => $currentAccountId,
+            'buyerInGame' => $currentAccountId !== null && $this->isBuyerInGame($currentAccountId),
             'auctionEnabled' => $auctionEnabled,
             'marketCategories' => MarketItemCategory::cases(),
             'marketSearchTerm' => $searchTerm,
@@ -146,5 +150,21 @@ final class MarketController extends Controller
             'marketServerNow' => now()->toAtomString(),
             'itemOptionLabels' => $this->accountPanelConfiguration->itemOptionLabels(),
         ]);
+    }
+
+    /**
+     * Reports whether the signed-in buyer is in the game, so buying is shown as blocked.
+     *
+     * This only shapes the page. When the game database cannot be read the
+     * buttons stay enabled, and the purchase and bid actions check again
+     * before any Credits move.
+     */
+    private function isBuyerInGame(string $accountId): bool
+    {
+        try {
+            return $this->onlineAccountRepository->isInGame($accountId);
+        } catch (QueryException) {
+            return false;
+        }
     }
 }

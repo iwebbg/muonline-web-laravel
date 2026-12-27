@@ -4,6 +4,7 @@ namespace App\Game\Repositories;
 
 use App\Game\Contracts\OnlineAccountRepository;
 use App\Game\Data\OnlineAccountSession;
+use App\Game\GameAccountWriteStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\DatabaseManager;
 
@@ -42,5 +43,24 @@ final readonly class SqlServerOnlineAccountRepository implements OnlineAccountRe
         }
 
         return $sessions;
+    }
+
+    /**
+     * Reads MEMB_STAT.ConnectStat for one account without locking it.
+     *
+     * Delivery into the game rereads and locks the row inside its own write.
+     */
+    public function isInGame(string $accountId): bool
+    {
+        $connectionRow = $this->database->connection('game')
+            ->table('MEMB_STAT')
+            ->where('memb___id', $accountId)
+            ->first(['ConnectStat']);
+
+        if ($connectionRow === null) {
+            return false;
+        }
+
+        return GameAccountWriteStatus::blocksWrites($connectionRow->ConnectStat);
     }
 }

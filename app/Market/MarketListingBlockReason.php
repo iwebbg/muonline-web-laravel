@@ -10,6 +10,7 @@ enum MarketListingBlockReason: string
     case WritesDisabled = 'writes_disabled';
     case CharacterNotFound = 'character_not_found';
     case CharacterOnline = 'character_online';
+    case BuyerInGame = 'buyer_in_game';
     case WarehouseNotFound = 'warehouse_not_found';
     case ItemNotFound = 'item_not_found';
     case ItemChanged = 'item_changed';

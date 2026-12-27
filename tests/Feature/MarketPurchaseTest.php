@@ -18,6 +18,7 @@ use App\Models\MarketListing;
 use App\Models\WalletTransaction;
 use App\Models\WebStorageItem;
 use App\WebStorage\WebStorageItemStatus;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use RuntimeException;
 use Tests\TestCase;
@@ -38,6 +39,7 @@ final class MarketPurchaseTest extends TestCase
 
         config()->set('game.writes_enabled', true);
         config()->set('database.connections.game.readonly', false);
+        $this->createGameConnectionTable();
     }
 
     /**
@@ -55,6 +57,7 @@ final class MarketPurchaseTest extends TestCase
             'balance' => 500,
         ]);
         $this->mockExistingAccounts('buyer001', 'seller01');
+        $this->setConnectStatus('buyer001', 0);
         $this->mock(MarketItemEscrowRepository::class)
             ->shouldReceive('deposit')
             ->once()
@@ -116,6 +119,76 @@ final class MarketPurchaseTest extends TestCase
         $this->assertSame($listing->item_fingerprint, $storedItem->item_fingerprint);
         $this->assertSame(300, $this->balance('buyer009'));
         $this->assertSame(200, $this->balance('seller09'));
+    }
+
+    /**
+     * Confirms a buyer who is in the game is refused before any Credits move.
+     */
+    public function test_buyer_in_the_game_is_refused_and_keeps_credits(): void
+    {
+        $listing = MarketListing::factory()->create([
+            'seller_account_id' => 'seller20',
+            'price_credits' => 200,
+        ]);
+        AccountWallet::factory()->create([
+            'account_id' => 'buyer020',
+            'currency' => WalletCurrency::Credits,
+            'balance' => 500,
+        ]);
+        $this->setConnectStatus('buyer020', 1);
+        $this->mock(MarketItemEscrowRepository::class)->shouldNotReceive('deposit');
+
+        try {
+            $this->purchase(
+                buyerAccountId: 'buyer020',
+                listingId: (int) $listing->getKey(),
+                idempotencyKey: 'f5bb0d43-3d8e-4c7e-9a3e-2b8cbb21e2a1',
+            );
+            $this->fail('A buyer who is in the game must not be charged.');
+        } catch (MarketListingRejected $exception) {
+            $this->assertSame(MarketListingBlockReason::BuyerInGame, $exception->reason);
+        }
+
+        $listing->refresh();
+        $this->assertSame(500, $this->balance('buyer020'));
+        $this->assertSame(MarketListingStatus::Active, $listing->status);
+        $this->assertNull($listing->buyer_account_id);
+        $this->assertNull($listing->purchase_idempotency_key);
+        $this->assertSame(0, WalletTransaction::query()->count());
+    }
+
+    /**
+     * Confirms the market route answers an in-game buyer with the logout message.
+     */
+    public function test_market_route_tells_an_in_game_buyer_to_log_out(): void
+    {
+        $listing = MarketListing::factory()->create([
+            'seller_account_id' => 'seller21',
+            'price_credits' => 80,
+        ]);
+        AccountWallet::factory()->create([
+            'account_id' => 'buyer021',
+            'balance' => 100,
+        ]);
+        $this->setConnectStatus('buyer021', 1);
+        $csrfToken = 'market-purchase-in-game-token';
+
+        $response = $this
+            ->actingAs($this->account('buyer021'))
+            ->withSession(['_token' => $csrfToken])
+            ->from('/market')
+            ->post(route('market.listings.purchase', $listing), [
+                '_token' => $csrfToken,
+                'idempotency_key' => '9b0f3a52-6f61-4c55-a1f4-0d0d9f0b8c11',
+            ]);
+
+        $response
+            ->assertRedirect('/market')
+            ->assertSessionHasErrors([
+                'market' => 'You are online in the game. Log out of the game to buy from the market.',
+            ]);
+        $this->assertSame(100, $this->balance('buyer021'));
+        $this->assertSame(MarketListingStatus::Active, $listing->refresh()->status);
     }
 
     /**
@@ -408,5 +481,36 @@ final class MarketPurchaseTest extends TestCase
             vip: false,
             password: 'secret1',
         );
+    }
+
+    /**
+     * Creates an isolated game database holding only the account connection table.
+     *
+     * Accounts without a row have never entered the game, so they may buy.
+     */
+    private function createGameConnectionTable(): void
+    {
+        config()->set('database.connections.game', [
+            'driver' => 'sqlite',
+            'database' => ':memory:',
+            'prefix' => '',
+            'foreign_key_constraints' => true,
+            'readonly' => false,
+        ]);
+        $database = $this->app->make(DatabaseManager::class);
+        $database->purge('game');
+        $database->connection('game')
+            ->statement('CREATE TABLE MEMB_STAT (memb___id TEXT PRIMARY KEY, ConnectStat INTEGER NULL)');
+    }
+
+    /**
+     * Records the game server's connection status for one account.
+     */
+    private function setConnectStatus(string $accountId, int $connectStatus): void
+    {
+        $this->app->make(DatabaseManager::class)
+            ->connection('game')
+            ->table('MEMB_STAT')
+            ->insert(['memb___id' => $accountId, 'ConnectStat' => $connectStatus]);
     }
 }

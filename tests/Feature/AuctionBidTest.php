@@ -20,6 +20,7 @@ use App\Models\MarketListing;
 use App\Models\WalletTransaction;
 use App\Models\WebStorageItem;
 use App\WebStorage\WebStorageItemStatus;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
@@ -39,6 +40,7 @@ final class AuctionBidTest extends TestCase
 
         config()->set('game.writes_enabled', true);
         config()->set('database.connections.game.readonly', false);
+        $this->createGameConnectionTable();
     }
 
     /**
@@ -56,6 +58,27 @@ final class AuctionBidTest extends TestCase
         $this->assertSame(150, $bid->amount_credits);
         $this->assertSame('bidder001', $listing->refresh()->highest_bidder_account_id);
         $this->assertSame($bid->getKey(), $listing->highest_bid_id);
+    }
+
+    /**
+     * Confirms a bidder who is in the game is refused before any Credits are held.
+     */
+    public function test_bidder_in_the_game_is_refused_and_keeps_credits(): void
+    {
+        $listing = $this->auction('seller09');
+        $this->wallet('bidder009', 500);
+        $this->setConnectStatus('bidder009', 1);
+
+        try {
+            $this->placeBid('bidder009', $listing, 150, '3f1c8f8e-7a52-4b0e-8d07-6e0f6a1d2c33');
+            $this->fail('A bidder who is in the game must not have Credits held.');
+        } catch (MarketListingRejected $exception) {
+            $this->assertSame(MarketListingBlockReason::BuyerInGame, $exception->reason);
+        }
+
+        $this->assertSame(500, $this->balance('bidder009'));
+        $this->assertSame(0, AuctionBid::query()->count());
+        $this->assertNull($listing->refresh()->highest_bidder_account_id);
     }
 
     /**
@@ -356,5 +379,36 @@ final class AuctionBidTest extends TestCase
             vip: false,
             password: 'secret1',
         );
+    }
+
+    /**
+     * Creates an isolated game database holding only the account connection table.
+     *
+     * Accounts without a row have never entered the game, so they may buy.
+     */
+    private function createGameConnectionTable(): void
+    {
+        config()->set('database.connections.game', [
+            'driver' => 'sqlite',
+            'database' => ':memory:',
+            'prefix' => '',
+            'foreign_key_constraints' => true,
+            'readonly' => false,
+        ]);
+        $database = $this->app->make(DatabaseManager::class);
+        $database->purge('game');
+        $database->connection('game')
+            ->statement('CREATE TABLE MEMB_STAT (memb___id TEXT PRIMARY KEY, ConnectStat INTEGER NULL)');
+    }
+
+    /**
+     * Records the game server's connection status for one account.
+     */
+    private function setConnectStatus(string $accountId, int $connectStatus): void
+    {
+        $this->app->make(DatabaseManager::class)
+            ->connection('game')
+            ->table('MEMB_STAT')
+            ->insert(['memb___id' => $accountId, 'ConnectStat' => $connectStatus]);
     }
 }

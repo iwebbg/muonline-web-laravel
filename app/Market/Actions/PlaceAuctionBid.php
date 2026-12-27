@@ -7,6 +7,7 @@ use App\Economy\Exceptions\WalletAdjustmentRejected;
 use App\Economy\WalletAdjustmentBlockReason;
 use App\Economy\WalletCurrency;
 use App\Economy\WalletTransactionType;
+use App\Game\Contracts\OnlineAccountRepository;
 use App\Market\Exceptions\MarketListingRejected;
 use App\Market\MarketListingBlockReason;
 use App\Market\MarketListingStatus;
@@ -27,10 +28,13 @@ final readonly class PlaceAuctionBid
      */
     public function __construct(
         private AdjustWalletBalance $adjustWalletBalance,
+        private OnlineAccountRepository $onlineAccountRepository,
     ) {}
 
     /**
      * Debits the new leader and releases the previous leader in one transaction.
+     *
+     * A bidder who is in the game is refused before any Credits are held.
      *
      * @throws MarketListingRejected When bidding, balance or replay checks fail.
      */
@@ -54,6 +58,10 @@ final readonly class PlaceAuctionBid
 
         if (! $writesEnabled || $connectionReadOnly) {
             throw new MarketListingRejected(MarketListingBlockReason::WritesDisabled);
+        }
+
+        if ($this->onlineAccountRepository->isInGame($bidderAccountId)) {
+            throw new MarketListingRejected(MarketListingBlockReason::BuyerInGame);
         }
 
         try {

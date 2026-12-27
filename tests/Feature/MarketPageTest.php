@@ -9,6 +9,7 @@ use App\Models\AuctionBid;
 use App\Models\GameServer;
 use App\Models\MarketListing;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
@@ -91,6 +92,58 @@ final class MarketPageTest extends TestCase
             ->assertSee(route('account.dashboard', ['tab' => 'vaults']), false)
             ->assertSee('Owned Market Item')
             ->assertDontSee('Other Private History');
+    }
+
+    /**
+     * Confirms a buyer who is in the game sees why buying is off and gets a disabled button.
+     */
+    public function test_in_game_buyer_sees_logout_notice_and_disabled_buy_button(): void
+    {
+        config()->set('game.writes_enabled', true);
+        config()->set('database.connections.game.readonly', false);
+        $this->createGameConnectionTable(['buyer' => 1]);
+        MarketListing::factory()->create([
+            'seller_account_id' => 'seller',
+            'item_snapshot' => ['name' => 'Online Buyer Pants'],
+        ]);
+
+        $response = $this
+            ->actingAs($this->account('buyer'))
+            ->get('/market');
+
+        $response
+            ->assertOk()
+            ->assertSee('You are online in the game. Log out of the game to buy from the market.');
+        $this->assertMatchesRegularExpression(
+            '/<button type="submit" class="button button-primary w-full" disabled>\s*'.preg_quote(__('ui.market.buy_now'), '/').'/',
+            $response->getContent(),
+        );
+    }
+
+    /**
+     * Confirms an offline buyer keeps an enabled buy button without the logout notice.
+     */
+    public function test_offline_buyer_sees_enabled_buy_button(): void
+    {
+        config()->set('game.writes_enabled', true);
+        config()->set('database.connections.game.readonly', false);
+        $this->createGameConnectionTable(['buyer' => 0]);
+        MarketListing::factory()->create([
+            'seller_account_id' => 'seller',
+            'item_snapshot' => ['name' => 'Offline Buyer Pants'],
+        ]);
+
+        $response = $this
+            ->actingAs($this->account('buyer'))
+            ->get('/market');
+
+        $response
+            ->assertOk()
+            ->assertDontSee('You are online in the game.');
+        $this->assertMatchesRegularExpression(
+            '/<button type="submit" class="button button-primary w-full" >\s*'.preg_quote(__('ui.market.buy_now'), '/').'/',
+            $response->getContent(),
+        );
     }
 
     /**
@@ -349,5 +402,29 @@ final class MarketPageTest extends TestCase
             vip: false,
             password: 'secret1',
         );
+    }
+
+    /**
+     * Creates an isolated game database with the given account connection statuses.
+     *
+     * @param  array<string, int>  $connectStatuses
+     */
+    private function createGameConnectionTable(array $connectStatuses): void
+    {
+        config()->set('database.connections.game', [
+            'driver' => 'sqlite',
+            'database' => ':memory:',
+            'prefix' => '',
+            'foreign_key_constraints' => true,
+            'readonly' => false,
+        ]);
+        $database = $this->app->make(DatabaseManager::class);
+        $database->purge('game');
+        $connection = $database->connection('game');
+        $connection->statement('CREATE TABLE MEMB_STAT (memb___id TEXT PRIMARY KEY, ConnectStat INTEGER NULL)');
+
+        foreach ($connectStatuses as $accountId => $connectStatus) {
+            $connection->table('MEMB_STAT')->insert(['memb___id' => $accountId, 'ConnectStat' => $connectStatus]);
+        }
     }
 }
