@@ -6,6 +6,7 @@ use App\Game\Contracts\CharacterResetRepository;
 use App\Game\Data\AccountCharacter;
 use App\Game\GameAccountWriteStatus;
 use App\Game\Versions\Contracts\GameVersionProfile;
+use App\Game\Versions\Version1_0M\CharacterHomeTown1_0M;
 use App\Reset\Actions\PreviewCharacterReset;
 use App\Reset\CharacterResetResult;
 use App\Reset\Exceptions\CharacterResetRejected;
@@ -33,6 +34,9 @@ final readonly class SqlServer1_0MCharacterResetRepository implements CharacterR
 
     /**
      * Rechecks ownership, online state and resources before one atomic game write.
+     *
+     * The same write moves the character to its home town, as the in-game
+     * /reset does, so a level-one character is never left in a high-level map.
      */
     public function reset(
         string $accountId,
@@ -97,12 +101,16 @@ final readonly class SqlServer1_0MCharacterResetRepository implements CharacterR
                 resultingPoints: $preview->resultingPoints,
                 baseStats: $baseStats,
             );
+            $homeTown = CharacterHomeTown1_0M::forClassCode($character->classCode);
             $updates = [
                 'cLevel' => $afterSnapshot['level'],
                 'Experience' => 0,
                 'LevelUpPoint' => $afterSnapshot['points'],
                 'Money' => $afterSnapshot['zen'],
                 'Resets' => $afterSnapshot['resets'],
+                'MapNumber' => $homeTown->map,
+                'MapPosX' => $homeTown->x,
+                'MapPosY' => $homeTown->y,
             ];
 
             if ($baseStats !== null) {

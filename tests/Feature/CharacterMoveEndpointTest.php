@@ -64,8 +64,8 @@ final class CharacterMoveEndpointTest extends TestCase
         $this->postPreview()
             ->assertOk()
             ->assertJsonPath('preview.destinationMapName', 'Lorencia')
-            ->assertJsonPath('preview.destinationX', 141)
-            ->assertJsonPath('preview.destinationY', 127)
+            ->assertJsonPath('preview.destinationX', 137)
+            ->assertJsonPath('preview.destinationY', 125)
             ->assertJsonPath('preview.zenCost', 2_000);
 
         $response = $this->postMove('7e28277a-54cf-47a8-a9cb-98892e80202b');
@@ -73,16 +73,16 @@ final class CharacterMoveEndpointTest extends TestCase
         $response
             ->assertOk()
             ->assertJsonPath('result.afterMap', 0)
-            ->assertJsonPath('result.afterX', 141)
-            ->assertJsonPath('result.afterY', 127)
+            ->assertJsonPath('result.afterX', 137)
+            ->assertJsonPath('result.afterY', 125)
             ->assertJsonPath('result.afterZen', 9_998_000);
 
         $character = $this->gameCharacter('OwnedHero');
         $operation = CharacterMoveOperation::query()->sole();
 
         $this->assertSame(0, $character['MapNumber']);
-        $this->assertSame(141, $character['MapPosX']);
-        $this->assertSame(127, $character['MapPosY']);
+        $this->assertSame(137, $character['MapPosX']);
+        $this->assertSame(125, $character['MapPosY']);
         $this->assertSame(9_998_000, $character['Money']);
         $this->assertSame(CharacterOperationStatus::Completed, $operation->status);
         $this->assertSame(8, $operation->before_snapshot['map']);

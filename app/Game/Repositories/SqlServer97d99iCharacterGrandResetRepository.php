@@ -7,6 +7,7 @@ use App\Game\Contracts\CharacterGrandResetRepository;
 use App\Game\Data\AccountCharacter;
 use App\Game\GameAccountConnectionState;
 use App\Game\GameAccountWriteStatus;
+use App\Game\Versions\Version97d99i\CharacterHomeTown;
 use App\GrandReset\Actions\PreviewCharacterGrandReset;
 use App\GrandReset\CharacterGrandResetResult;
 use App\GrandReset\Exceptions\CharacterGrandResetRejected;
@@ -30,6 +31,9 @@ final readonly class SqlServer97d99iCharacterGrandResetRepository implements Cha
 
     /**
      * Rechecks every mutable requirement before one atomic grand-reset write.
+     *
+     * The same write moves the character to its home town, as the in-game
+     * /reset does, so a level-one character is never left in a high-level map.
      */
     public function grandReset(
         string $accountId,
@@ -74,6 +78,7 @@ final readonly class SqlServer97d99iCharacterGrandResetRepository implements Cha
                 );
             }
 
+            $homeTown = CharacterHomeTown::forClassCode($character->classCode);
             $updatedRows = $connection
                 ->table('Character')
                 ->where('AccountID', $accountId)
@@ -89,6 +94,9 @@ final readonly class SqlServer97d99iCharacterGrandResetRepository implements Cha
                     'Dexterity' => $preview->resultingStats->agility,
                     'Vitality' => $preview->resultingStats->vitality,
                     'Energy' => $preview->resultingStats->energy,
+                    'MapNumber' => $homeTown->map,
+                    'MapPosX' => $homeTown->x,
+                    'MapPosY' => $homeTown->y,
                 ]);
 
             if ($updatedRows !== 1) {

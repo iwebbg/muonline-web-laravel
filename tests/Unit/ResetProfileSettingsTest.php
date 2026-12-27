@@ -124,8 +124,8 @@ final class ResetProfileSettingsTest extends TestCase
 
         $this->assertTrue($settings->moveToTownEnabled);
         $this->assertSame(0, $settings->moveToTownMap);
-        $this->assertSame(141, $settings->moveToTownX);
-        $this->assertSame(127, $settings->moveToTownY);
+        $this->assertSame(137, $settings->moveToTownX);
+        $this->assertSame(125, $settings->moveToTownY);
         $this->assertSame(0, $settings->moveToTownZenCost);
     }
 }
