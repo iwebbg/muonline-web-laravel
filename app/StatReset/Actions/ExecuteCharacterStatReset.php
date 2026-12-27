@@ -60,7 +60,12 @@ final readonly class ExecuteCharacterStatReset
                 'required_resets' => $settings->statResetRequiredResets,
                 'zen_cost' => $settings->statResetZenCost,
                 'profile_revision' => $this->resetProfileReader->revision(),
-                'refund_policy' => 'allocated_points_above_class_base',
+                'refund_policy' => $settings->statResetPointsFromResets
+                    ? 'points_from_resets_and_level'
+                    : 'allocated_points_above_class_base',
+                'points_per_reset' => $settings->pointsPerReset,
+                'reset_points_per_grand_reset' => $settings->resetPointsPerGrandReset,
+                'level_up_points_per_level' => $settings->levelUpPointsPerLevel,
             ],
         ]);
 

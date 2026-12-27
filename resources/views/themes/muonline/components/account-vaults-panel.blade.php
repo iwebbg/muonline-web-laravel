@@ -76,10 +76,11 @@
                         </div>
                         <div class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3" x-show="resetPreviewConfiguration.webStorageItems.length > 0">
                             <template x-for="storedItem in resetPreviewConfiguration.webStorageItems" :key="storedItem.publicId">
-                                <button type="button" class="warehouse-action-card" @click="openWebStorageItemActions(storedItem)">
+                                <button type="button" class="warehouse-action-card" :disabled="storedItem.withdrawUrl === null" @click="storedItem.withdrawUrl !== null && openWebStorageItemActions(storedItem)">
                                     <x-item-image source-expression="storedItem.item.image" label-expression="storedItem.item.name" class="size-14" />
                                     <span class="min-w-0 text-left">
                                         <strong class="block truncate" :class="`item-name-${itemNameTone(storedItem.item)}`" x-text="itemTitle(storedItem.item)"></strong>
+                                        <span class="mt-1 block text-xs text-amber-100" role="status" x-show="storedItem.pendingNotice" x-text="storedItem.pendingNotice"></span>
                                     </span>
                                     <x-item-tooltip item="storedItem.item" />
                                 </button>

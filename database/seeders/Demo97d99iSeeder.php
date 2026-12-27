@@ -222,7 +222,7 @@ final class Demo97d99iSeeder extends Seeder
     {
         return [
             $this->wingOffer('a4a7ea61-dbc6-4e6b-bd85-1bc47b59a0a9', 'dw_sm', 'SM Wings', 'A full option wings for SM', '12:4', 'Heaven Wings 2', '/images/items/97d_99i/12004.gif', 5, 3, 11, 27),
-            $this->wingOffer('78db6353-493e-42b2-9f54-f40d65ff6f1a', 'dk_bk', 'BK Wings', 'A full option wings for BK', '12:5', 'Satan Wings 2', '/images/items/97d_99i/12005.gif', 3, 3, 11, 31),
+            $this->wingOffer('78db6353-493e-42b2-9f54-f40d65ff6f1a', 'dk_bk', 'BK Wings', 'A full option wings for BK', '12:5', 'Satan Wings 2', '/images/items/97d_99i/12005.gif', 3, 4, 11, 31),
             $this->wingOffer('758d7a17-51e2-4286-9c15-c6780fb50f58', 'elf_me', 'ME Wings', 'A full option wings for ME', '12:3', 'Fairy Wings 2', '/images/items/97d_99i/12003.gif', 5, 3, 0, 31),
             $this->wingOffer('7c44a706-ebcc-421b-9e4f-da1e2360ada3', 'mg', 'MG Wings', 'A full option wings for MG', '12:6', 'MG Wings', '/images/items/97d_99i/12006.gif', 4, 2, 11, 31),
             $this->setBox(

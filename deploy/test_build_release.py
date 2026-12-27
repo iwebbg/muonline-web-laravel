@@ -22,6 +22,27 @@ class ReleaseArchiveTest(unittest.TestCase):
             with self.subTest(filename=filename):
                 self.assertFalse(RELEASE.permitted(Path(filename)))
 
+    def test_skipped_themes_are_rejected_and_other_themes_kept(self):
+        """Leave the Devias and Noria theme folders out while keeping the rest of the themes."""
+        for filename in (
+            'resources/views/themes/devias/layouts/app.blade.php',
+            'resources/views/themes/noria/home.blade.php',
+            'public/themes/devias/hero.webp',
+            'public/themes/noria/logo.png',
+        ):
+            with self.subTest(filename=filename):
+                self.assertFalse(RELEASE.permitted(Path(filename)))
+        for filename in (
+            'resources/views/themes/muonline/home.blade.php',
+            'resources/views/themes/aether/home.blade.php',
+            'resources/views/themes/README.md',
+            'public/themes/aether/hero.webp',
+            'resources/css/themes/devias.css',
+            'resources/css/themes/noria.css',
+        ):
+            with self.subTest(filename=filename):
+                self.assertTrue(RELEASE.permitted(Path(filename)))
+
     def test_packaging_excludes_storage_and_preserves_runtime_artifacts(self):
         """Keep build-time storage out of ZIPs while hashing the exact resulting bytes."""
         with tempfile.TemporaryDirectory() as temporary:

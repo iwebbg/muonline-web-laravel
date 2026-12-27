@@ -7,6 +7,7 @@ use App\Economy\Exceptions\WalletAdjustmentRejected;
 use App\Economy\WalletAdjustmentBlockReason;
 use App\Economy\WalletCurrency;
 use App\Economy\WalletTransactionType;
+use App\Game\Contracts\OnlineAccountRepository;
 use App\Market\Exceptions\MarketListingRejected;
 use App\Market\MarketListingBlockReason;
 use App\Market\MarketListingStatus;
@@ -27,10 +28,14 @@ final readonly class PurchaseMarketListing
     public function __construct(
         private AdjustWalletBalance $adjustWalletBalance,
         private SynchronizeMarketListing $synchronizeMarketListing,
+        private OnlineAccountRepository $onlineAccountRepository,
     ) {}
 
     /**
      * Purchases one listing exactly once and attempts immediate warehouse delivery.
+     *
+     * A buyer who is in the game is refused before any Credits move: the game
+     * server would hold the item back until they log out.
      *
      * @throws MarketListingRejected When availability, balance or replay checks fail.
      */
@@ -53,6 +58,10 @@ final readonly class PurchaseMarketListing
 
         if (! $writesEnabled || $connectionReadOnly) {
             throw new MarketListingRejected(MarketListingBlockReason::WritesDisabled);
+        }
+
+        if ($this->onlineAccountRepository->isInGame($buyerAccountId)) {
+            throw new MarketListingRejected(MarketListingBlockReason::BuyerInGame);
         }
 
         try {

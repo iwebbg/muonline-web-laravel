@@ -33,6 +33,28 @@ final class CharacterStatResetPreviewTest extends TestCase
     }
 
     /**
+     * Confirms the recalculation option sets the free points from resets, grand resets and level.
+     */
+    public function test_points_can_be_recalculated_from_resets_and_level(): void
+    {
+        $settings = new ResetProfileSettings(...[
+            ...get_object_vars(ResetProfileSettings::defaults()),
+            'pointsPerReset' => 500,
+            'resetPointsPerGrandReset' => 1_000,
+            'statResetPointsFromResets' => true,
+            'levelUpPointsPerLevel' => 7,
+        ]);
+
+        $preview = $this->preview(settings: $settings);
+
+        $expectedPoints = (500 * 20) + (1_000 * 4) + (399 * 7);
+        $this->assertTrue($preview->eligible);
+        $this->assertSame($expectedPoints, $preview->resultingPoints);
+        $this->assertSame($expectedPoints - 1_200, $preview->refundedPoints);
+        $this->assertSame(28, $preview->resultingStats->strength);
+    }
+
+    /**
      * Confirms offline and progression requirements are reported together.
      */
     public function test_mutable_requirements_block_an_ineligible_character(): void
@@ -88,15 +110,17 @@ final class CharacterStatResetPreviewTest extends TestCase
     /**
      * Builds one preview from explicit portable fixtures.
      */
-    private function preview(?AccountCharacter $character = null): CharacterStatResetPreview
-    {
+    private function preview(
+        ?AccountCharacter $character = null,
+        ?ResetProfileSettings $settings = null,
+    ): CharacterStatResetPreview {
         $action = new PreviewCharacterStatReset(
             new Version97d99iProfile,
         );
 
         return $action->handle(
             character: $character ?? $this->character(),
-            settings: ResetProfileSettings::defaults(),
+            settings: $settings ?? ResetProfileSettings::defaults(),
         );
     }
 

@@ -29,8 +29,8 @@ final class CharacterMovePreviewTest extends TestCase
         $this->assertSame('Tarkan', $preview->currentMapName);
         $this->assertSame('Lorencia', $preview->destinationMapName);
         $this->assertSame(0, $preview->destinationMap);
-        $this->assertSame(141, $preview->destinationX);
-        $this->assertSame(127, $preview->destinationY);
+        $this->assertSame(137, $preview->destinationX);
+        $this->assertSame(125, $preview->destinationY);
         $this->assertSame(10_000_000, $preview->resultingZen);
     }
 

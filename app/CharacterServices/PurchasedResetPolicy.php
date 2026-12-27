@@ -73,9 +73,9 @@ final readonly class PurchasedResetPolicy
     /**
      * Calculates the free points after a paid package of resets.
      *
-     * Cleared stats give back every point, so the last reset sets the total. Kept stats still hold the
-     * points already spent, so each reset of the package adds its points to the free points the character
-     * has, as one ordinary reset after another would.
+     * Cleared stats give back every point the resets have earned, so the last reset sets the total. Kept
+     * stats still hold the points already spent, so each reset of the package adds the points of one reset
+     * to the free points the character has, as one ordinary reset after another would.
      */
     public function pointsAfterPurchase(
         int $currentPoints,
@@ -89,13 +89,10 @@ final readonly class PurchasedResetPolicy
             return $this->pointsFor($resultingResets, $grandResets);
         }
 
-        $resultingPoints = $currentPoints;
+        $pointsAddedByOneReset = $this->pointsMode->pointsAddedByOneReset($this->pointsPerReset)
+            + ($this->resetPointsPerGrandReset * max(0, $grandResets));
 
-        for ($resetNumber = $currentResets + 1; $resetNumber <= $resultingResets; $resetNumber++) {
-            $resultingPoints += $this->pointsFor($resetNumber, $grandResets);
-        }
-
-        return $resultingPoints;
+        return $currentPoints + ($pointsAddedByOneReset * $resetCount);
     }
 
     /**

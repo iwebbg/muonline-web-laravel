@@ -392,6 +392,74 @@ final class MarketEscrowTest extends TestCase
     }
 
     /**
+     * Confirms game delivery treats Satan Wings 2 (12:5) as 3x4, so the cell
+     * under its fourth row is not offered as free warehouse space.
+     *
+     * The vault holds the wings at slot 76 (column 4, row 9) and a 1x1
+     * Transform Ring in every cell outside the wings' 3x4 footprint. Slot 100
+     * (column 4, row 12) is covered only by the fourth row of the wings, so a
+     * 3x3 catalog size would wrongly place the delivered ring there.
+     */
+    public function test_adapter_does_not_deliver_under_the_fourth_row_of_satan_wings_2(): void
+    {
+        $database = $this->configurePortableGameSchema(slot: 0);
+        $codec = $this->app->make(ItemCodec97d99i::class);
+        $wingsSlot = 76;
+        $wingsFootprint = [76, 77, 78, 84, 85, 86, 92, 93, 94, 100, 101, 102];
+        $warehouse = str_repeat("\xFF", 1200);
+        $wings = $this->createItem($codec, group: 12, index: 5, serial: 1);
+        $warehouse = substr_replace($warehouse, $wings, $wingsSlot * 10, 10);
+
+        for ($slot = 0; $slot < 120; $slot++) {
+            if (in_array($slot, $wingsFootprint, true)) {
+                continue;
+            }
+
+            $ring = $this->createItem($codec, group: 13, index: 10, serial: 100 + $slot);
+            $warehouse = substr_replace($warehouse, $ring, $slot * 10, 10);
+        }
+
+        $database->connection('game')
+            ->table('warehouse')
+            ->where('AccountID', 'seller05')
+            ->update(['Items' => $warehouse]);
+        $repository = $this->repository($database);
+        $deliveredRing = $this->createItem($codec, group: 13, index: 10, serial: 9999);
+
+        try {
+            $repository->deposit('seller05', $deliveredRing, 1, 1);
+            $this->fail('A vault whose only open cells lie under 3x4 wings must reject delivery.');
+        } catch (MarketListingRejected $exception) {
+            $this->assertSame(MarketListingBlockReason::StorageFull, $exception->reason);
+        }
+
+        $afterDelivery = $database->connection('game')
+            ->table('warehouse')
+            ->value('Items');
+
+        $this->assertSame(str_repeat("\xFF", 10), substr($afterDelivery, 100 * 10, 10));
+    }
+
+    /**
+     * Creates one plain 97d+99i item with a distinct serial for vault fixtures.
+     */
+    private function createItem(ItemCodec97d99i $codec, int $group, int $index, int $serial): string
+    {
+        return $codec->create(
+            group: $group,
+            index: $index,
+            level: 0,
+            durability: 255,
+            optionLevel: 0,
+            hasSkill: false,
+            hasLuck: false,
+            excellentMask: 0,
+            ancientOption: 0,
+            serial: $serial,
+        );
+    }
+
+    /**
      * Confirms SQL Server receives arbitrary item bytes as hexadecimal varbinary input.
      */
     public function test_sql_server_binary_writes_do_not_bind_item_bytes_as_text(): void

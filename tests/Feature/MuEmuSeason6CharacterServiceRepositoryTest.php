@@ -54,6 +54,9 @@ final class MuEmuSeason6CharacterServiceRepositoryTest extends TestCase
                 Vitality INTEGER NULL,
                 Energy INTEGER NULL,
                 Leadership INTEGER NULL,
+                MapNumber INTEGER NULL,
+                MapPosX INTEGER NULL,
+                MapPosY INTEGER NULL,
                 Money INTEGER NULL,
                 ResetCount INTEGER NULL,
                 MasterResetCount INTEGER NULL

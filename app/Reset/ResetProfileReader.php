@@ -80,6 +80,8 @@ final class ResetProfileReader
             vipBaseZenCost: $profile->vip_base_zen_cost,
             grandResetVipRequiredLevel: $profile->grand_reset_vip_required_level,
             grandResetVipBaseZenCost: $profile->grand_reset_vip_base_zen_cost,
+            statResetPointsFromResets: $profile->stat_reset_points_from_resets,
+            levelUpPointsPerLevel: $profile->level_up_points_per_level,
         );
     }
 

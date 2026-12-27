@@ -8,6 +8,7 @@ use App\Game\Contracts\AccountReadRepository;
 use App\Game\Contracts\CharacterEditRepository;
 use App\Game\Contracts\CharacterGrandResetRepository;
 use App\Game\Contracts\CharacterResetRepository;
+use App\Game\Contracts\CharacterServiceRepository;
 use App\Game\Contracts\CharacterStatAllocationRepository;
 use App\Game\Contracts\CharacterStatResetRepository;
 use App\Game\Data\AccountCharacter;
@@ -47,6 +48,8 @@ final class ResetBonusAndVipRulesTest extends TestCase
 
     private const HERO = 'Hero';
 
+    private const TARKAN_MAP = 8;
+
     /**
      * Creates one disposable table set holding the columns of every supported schema.
      */
@@ -64,7 +67,7 @@ final class ResetBonusAndVipRulesTest extends TestCase
                 AccountID TEXT NOT NULL, Name TEXT PRIMARY KEY, CharacterIndex INTEGER NULL,
                 Class INTEGER NULL, cLevel INTEGER NULL, Experience INTEGER NULL, LevelUpPoint INTEGER NULL,
                 Strength INTEGER NULL, Dexterity INTEGER NULL, Vitality INTEGER NULL, Energy INTEGER NULL,
-                Leadership INTEGER NULL, Money INTEGER NULL, MapNumber INTEGER NULL,
+                Leadership INTEGER NULL, Money INTEGER NULL, MapNumber INTEGER NULL, MapPosX INTEGER NULL, MapPosY INTEGER NULL,
                 PkLevel INTEGER NULL, PkCount INTEGER NULL, PkTime INTEGER NULL,
                 Resets INTEGER NULL, GrandResets INTEGER NULL, ResetCount INTEGER NULL, MasterResetCount INTEGER NULL,
                 IsVip INTEGER NOT NULL DEFAULT 0, VipExpirationTime INTEGER NOT NULL DEFAULT 0
@@ -115,7 +118,7 @@ final class ResetBonusAndVipRulesTest extends TestCase
             yield "{$name}: one grand reset" => [$profileClass, PointsMode::Cumulative, 10_000, 49, 1, 60_000];
             yield "{$name}: three grand resets" => [$profileClass, PointsMode::Cumulative, 10_000, 49, 3, 80_000];
             yield "{$name}: bonus off" => [$profileClass, PointsMode::Cumulative, 0, 49, 3, 50_000];
-            yield "{$name}: fixed points with bonus" => [$profileClass, PointsMode::Fixed, 10_000, 49, 3, 31_000];
+            yield "{$name}: fixed points with bonus" => [$profileClass, PointsMode::Fixed, 10_000, 49, 3, 80_000];
             yield "{$name}: hundredth reset" => [$profileClass, PointsMode::Cumulative, 10_000, 99, 0, 100_000];
         }
     }
@@ -391,6 +394,110 @@ final class ResetBonusAndVipRulesTest extends TestCase
     }
 
     /**
+     * Confirms a reset moves the hero from Tarkan to its home town, as the in-game /reset does.
+     *
+     * @param  class-string<GameVersionProfile>  $profileClass
+     * @param  array{int, int, int}  $expectedPosition
+     */
+    #[DataProvider('homeTownCases')]
+    public function test_reset_moves_the_hero_to_its_home_town(
+        string $profileClass,
+        int $classCode,
+        array $expectedPosition,
+    ): void {
+        $this->useProfile($profileClass);
+        $this->insertHero(classCode: $classCode);
+
+        $this->app->make(CharacterResetRepository::class)->reset(self::ACCOUNT, self::HERO, $this->settings());
+
+        $this->assertSame($expectedPosition, $this->heroPosition());
+    }
+
+    /**
+     * Confirms a grand reset moves the hero from Tarkan to its home town.
+     *
+     * @param  class-string<GameVersionProfile>  $profileClass
+     * @param  array{int, int, int}  $expectedPosition
+     */
+    #[DataProvider('homeTownCases')]
+    public function test_grand_reset_moves_the_hero_to_its_home_town(
+        string $profileClass,
+        int $classCode,
+        array $expectedPosition,
+    ): void {
+        $this->useProfile($profileClass);
+        $this->insertHero(resets: 103, classCode: $classCode);
+
+        $this->app->make(CharacterGrandResetRepository::class)->grandReset(self::ACCOUNT, self::HERO, $this->settings());
+
+        $this->assertSame($expectedPosition, $this->heroPosition());
+    }
+
+    /**
+     * Confirms a paid reset package moves the hero from Tarkan to its home town.
+     *
+     * @param  class-string<GameVersionProfile>  $profileClass
+     * @param  array{int, int, int}  $expectedPosition
+     */
+    #[DataProvider('paidHomeTownCases')]
+    public function test_paid_resets_move_the_hero_to_its_home_town(
+        string $profileClass,
+        int $classCode,
+        array $expectedPosition,
+    ): void {
+        $this->useProfile($profileClass);
+        $this->insertHero(classCode: $classCode);
+
+        $this->app->make(CharacterServiceRepository::class)->purchaseResets(
+            self::ACCOUNT,
+            self::HERO,
+            1,
+            PurchasedResetPolicy::fromResetSettings($this->settings()),
+        );
+
+        $this->assertSame($expectedPosition, $this->heroPosition());
+    }
+
+    /**
+     * Returns elves (Noria), summoners (Elbeland) and a knight (Lorencia) for every adapter.
+     *
+     * @return iterable<string, array{class-string, int, array{int, int, int}}>
+     */
+    public static function homeTownCases(): iterable
+    {
+        foreach (self::profiles() as $name => [$profileClass]) {
+            yield "{$name}: Fairy Elf goes to Noria" => [$profileClass, 32, [3, 175, 112]];
+            yield "{$name}: Muse Elf goes to Noria" => [$profileClass, 33, [3, 175, 112]];
+            yield "{$name}: Blade Knight goes to Lorencia" => [$profileClass, 17, [0, 137, 125]];
+        }
+
+        foreach (['MuEMU S6' => MuEmuSeason6Profile::class, 'MUDevs S21' => MuDevsSeason21Profile::class] as $name => $profileClass) {
+            yield "{$name}: Summoner goes to Elbeland" => [$profileClass, 80, [51, 52, 225]];
+            yield "{$name}: Bloody Summoner goes to Elbeland" => [$profileClass, 81, [51, 52, 225]];
+            yield "{$name}: Rage Fighter goes to Lorencia" => [$profileClass, 96, [0, 137, 125]];
+        }
+    }
+
+    /**
+     * Returns the home town cases whose adapter sells resets without an operation journal.
+     *
+     * MUDevs S21 paid resets need a journaled operation and are covered by
+     * MuDevsSeason21PaidProgressionTest.
+     *
+     * @return iterable<string, array{class-string, int, array{int, int, int}}>
+     */
+    public static function paidHomeTownCases(): iterable
+    {
+        foreach (self::homeTownCases() as $name => $case) {
+            if ($case[0] === MuDevsSeason21Profile::class) {
+                continue;
+            }
+
+            yield $name => $case;
+        }
+    }
+
+    /**
      * Returns every supported adapter.
      *
      * @return array<string, array{class-string}>
@@ -446,16 +553,34 @@ final class ResetBonusAndVipRulesTest extends TestCase
     /**
      * Inserts one offline knight with its counters in both naming styles.
      */
-    private function insertHero(int $level = 400, int $resets = 4, int $grandResets = 0, int $points = 9): void
-    {
+    private function insertHero(
+        int $level = 400,
+        int $resets = 4,
+        int $grandResets = 0,
+        int $points = 9,
+        int $classCode = 17,
+    ): void {
         $this->game()->table('Character')->insert([
-            'AccountID' => self::ACCOUNT, 'Name' => self::HERO, 'CharacterIndex' => 1, 'Class' => 17,
+            'AccountID' => self::ACCOUNT, 'Name' => self::HERO, 'CharacterIndex' => 1, 'Class' => $classCode,
             'cLevel' => $level, 'Experience' => 5, 'LevelUpPoint' => $points,
             'Strength' => 1_000, 'Dexterity' => 1_000, 'Vitality' => 1_000, 'Energy' => 1_000, 'Leadership' => 0,
-            'Money' => 100_000_000, 'MapNumber' => 0, 'PkLevel' => 3, 'PkCount' => 0, 'PkTime' => 0,
+            'Money' => 100_000_000, 'MapNumber' => self::TARKAN_MAP, 'MapPosX' => 200, 'MapPosY' => 60,
+            'PkLevel' => 3, 'PkCount' => 0, 'PkTime' => 0,
             'Resets' => $resets, 'GrandResets' => $grandResets,
             'ResetCount' => $resets, 'MasterResetCount' => $grandResets,
         ]);
+    }
+
+    /**
+     * Reads the hero's raw map and cell as [MapNumber, MapPosX, MapPosY].
+     *
+     * @return array{int, int, int}
+     */
+    private function heroPosition(): array
+    {
+        $row = $this->game()->table('Character')->where('Name', self::HERO)->first();
+
+        return [(int) $row->MapNumber, (int) $row->MapPosX, (int) $row->MapPosY];
     }
 
     /**
