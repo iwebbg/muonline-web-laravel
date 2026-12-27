@@ -329,6 +329,7 @@ return [
         ],
     ],
     'web_storage' => [
+        'account_in_game' => 'You are online in the game. Log out of the game to move items between your game vault and the web vault.',
         'title' => 'Web storage · MuOnline Web',
         'kicker' => 'Extra vault',
         'heading' => 'Web storage',
@@ -368,6 +369,7 @@ return [
         ],
     ],
     'jewel_bank' => [
+        'account_in_game' => 'You are online in the game. Log out of the game to deposit or withdraw jewels.',
         'title' => 'Jewel Bank · MuOnline Web',
         'kicker' => 'Jewels',
         'heading' => 'Jewel Bank',
@@ -428,6 +430,7 @@ return [
         ],
     ],
     'zen_bank' => [
+        'account_in_game' => 'You are online in the game. Log out of the game to deposit or withdraw Zen.',
         'title' => 'Zen Bank · MuOnline Web',
         'kicker' => 'Account Zen',
         'heading' => 'Zen Bank',

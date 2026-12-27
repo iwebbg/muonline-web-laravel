@@ -6,6 +6,7 @@ use App\Auth\GameAccount;
 use App\Game\Contracts\AccountReadRepository;
 use App\Game\Contracts\ItemEscrowRepository;
 use App\Game\Contracts\ItemStorageRepository;
+use App\Game\Contracts\OnlineAccountRepository;
 use App\Game\Data\AccountCharacter;
 use App\Game\Data\AccountItemStorage;
 use App\Game\Data\CharacterItemStorage;
@@ -35,7 +36,7 @@ final class WebStorageTest extends TestCase
     private string $itemBinary;
 
     /**
-     * Enables mocked game writes and prepares one valid 97d+99i item blob.
+     * Enables mocked game writes, marks every account offline and prepares one valid 97d+99i item blob.
      */
     protected function setUp(): void
     {
@@ -43,6 +44,9 @@ final class WebStorageTest extends TestCase
 
         config()->set('game.writes_enabled', true);
         config()->set('database.connections.game.readonly', false);
+        $this->mock(OnlineAccountRepository::class)
+            ->shouldReceive('isInGame')
+            ->andReturn(false);
         $this->itemBinary = "\x00\x00\x20\x01\x02\x03\x04\x00\x00\x00";
     }
 
@@ -167,6 +171,32 @@ final class WebStorageTest extends TestCase
         $this->assertSame(WebStorageItemStatus::Withdrawn, $withdrawn->status);
         $this->assertNull($withdrawn->escrow_key);
         $this->assertNotNull($withdrawn->withdrawn_at);
+    }
+
+    /**
+     * Confirms a player in the game is refused and the item stays available in the web vault.
+     */
+    public function test_withdrawal_is_refused_while_the_owner_is_in_the_game(): void
+    {
+        $item = WebStorageItem::factory()->create(['account_id' => 'online05']);
+        $this->mock(OnlineAccountRepository::class)
+            ->shouldReceive('isInGame')
+            ->once()
+            ->with('online05')
+            ->andReturn(true);
+        $this->mock(ItemEscrowRepository::class)->shouldNotReceive('deposit');
+
+        try {
+            $this->app->make(WithdrawWebStorageItem::class)->execute(
+                accountId: 'online05',
+                itemId: (int) $item->getKey(),
+            );
+            $this->fail('A player in the game must not start a withdrawal.');
+        } catch (WebStorageRejected $exception) {
+            $this->assertSame(WebStorageBlockReason::CharacterOnline, $exception->reason);
+        }
+
+        $this->assertSame(WebStorageItemStatus::Available, $item->refresh()->status);
     }
 
     /**

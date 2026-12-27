@@ -7,6 +7,7 @@ use App\Game\Contracts\AccountReadRepository;
 use App\Game\Contracts\CharacterInventoryEscrowRepository;
 use App\Game\Contracts\ItemEscrowRepository;
 use App\Game\Contracts\ItemStorageRepository;
+use App\Game\Contracts\OnlineAccountRepository;
 use App\Game\Data\AccountCharacter;
 use App\Game\Data\AccountItemStorage;
 use App\Game\Data\CharacterItemStorage;
@@ -38,7 +39,7 @@ final class JewelBankTest extends TestCase
     private string $jewelBinary;
 
     /**
-     * Enables mocked game writes and prepares one Jewel of Bless item blob.
+     * Enables mocked game writes, marks every account offline and prepares one Jewel of Bless item blob.
      */
     protected function setUp(): void
     {
@@ -46,6 +47,9 @@ final class JewelBankTest extends TestCase
 
         config()->set('game.writes_enabled', true);
         config()->set('database.connections.game.readonly', false);
+        $this->mock(OnlineAccountRepository::class)
+            ->shouldReceive('isInGame')
+            ->andReturn(false);
         $this->jewelBinary = "\xCD\x00\x20\x01\x02\x03\x04\x80\x00\x00";
     }
 
@@ -353,6 +357,85 @@ final class JewelBankTest extends TestCase
         $this->assertSame(WebStorageItemStatus::Available, $thirdItem->refresh()->status);
         $this->assertSame(ItemStorageLocation::Warehouse, $secondItem->withdrawal_location);
         $this->assertNull($secondItem->withdrawal_character_name);
+    }
+
+    /**
+     * Confirms a player in the game cannot withdraw jewels and keeps every one in the bank.
+     */
+    public function test_grouped_withdrawal_is_refused_while_the_owner_is_in_the_game(): void
+    {
+        $item = WebStorageItem::factory()->jewelBank()->create([
+            'account_id' => 'online09',
+            'item_binary' => $this->jewelBinary,
+            'item_fingerprint' => hash('sha256', $this->jewelBinary),
+            'escrow_key' => hash('sha256', $this->jewelBinary),
+            'item_snapshot' => $this->item($this->jewelBinary, 2)->toArray(),
+        ]);
+        $this->mock(OnlineAccountRepository::class)
+            ->shouldReceive('isInGame')
+            ->with('online09')
+            ->andReturn(true);
+        $this->mock(ItemEscrowRepository::class)->shouldNotReceive('deposit');
+
+        $response = $this
+            ->actingAs($this->account('online09'))
+            ->from(route('account.jewel-bank.index'))
+            ->post(route('account.jewel-bank.withdrawals.store'), [
+                'jewel_code' => '14:13',
+                'jewel_level' => 0,
+                'quantity' => 1,
+                'destination_location' => 'warehouse',
+            ]);
+
+        $response->assertRedirect(route('account.jewel-bank.index'));
+        $response->assertSessionHasErrors(['jewelBank' => __('ui.web_storage.errors.character_online')]);
+        $this->assertSame(WebStorageItemStatus::Available, $item->refresh()->status);
+    }
+
+    /**
+     * Confirms a player in the game sees why the jewel bank is locked and gets disabled buttons.
+     */
+    public function test_page_shows_in_game_notice_and_disables_jewel_buttons(): void
+    {
+        WebStorageItem::factory()->jewelBank()->create([
+            'account_id' => 'online03',
+            'item_binary' => $this->jewelBinary,
+            'item_fingerprint' => hash('sha256', $this->jewelBinary),
+            'escrow_key' => hash('sha256', $this->jewelBinary),
+            'item_snapshot' => $this->item($this->jewelBinary, 5)->toArray(),
+        ]);
+        $this->mock(OnlineAccountRepository::class)
+            ->shouldReceive('isInGame')
+            ->with('online03')
+            ->andReturn(true);
+        $this->mock(AccountReadRepository::class)
+            ->shouldReceive('charactersFor')
+            ->with('online03')
+            ->andReturn([$this->character()]);
+        $this->mock(ItemStorageRepository::class)
+            ->shouldReceive('forAccount')
+            ->with('online03')
+            ->andReturn(new AccountItemStorage(
+                character: new CharacterItemStorage('', [], []),
+                warehouseZen: 0,
+                vaults: [new WarehouseVault(1, true, [$this->item($this->jewelBinary, 7)])],
+            ));
+
+        $response = $this
+            ->actingAs($this->account('online03'))
+            ->get(route('account.jewel-bank.index'));
+
+        $response
+            ->assertOk()
+            ->assertSee('You are online in the game. Log out of the game to deposit or withdraw jewels.');
+        $this->assertMatchesRegularExpression(
+            '/@click="withdrawModalOpen = true" disabled>/',
+            $response->getContent(),
+        );
+        $this->assertMatchesRegularExpression(
+            '/<button type="submit" class="button button-primary w-full" disabled>\s*'.preg_quote(__('ui.jewel_bank.deposit_one'), '/').'/',
+            $response->getContent(),
+        );
     }
 
     /**

@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Auth\GameAccount;
 use App\Game\Contracts\AccountReadRepository;
+use App\Game\Contracts\OnlineAccountRepository;
 use App\Game\Contracts\ZenBankRepository;
 use App\Game\Data\AccountCharacter;
 use App\Game\Repositories\SqlServer97d99iZenBankRepository;
@@ -237,6 +238,37 @@ final class ZenBankTest extends TestCase
             ->assertSee('aria-haspopup="dialog"', false)
             ->assertSee('zenBankPanel(', false)
             ->assertDontSee('hiddenzen');
+    }
+
+    /**
+     * Confirms a player in the game sees why Zen transfers are locked and gets disabled buttons.
+     */
+    public function test_page_shows_in_game_notice_and_disables_transfers(): void
+    {
+        $this->mock(OnlineAccountRepository::class)
+            ->shouldReceive('isInGame')
+            ->with('onlinezen')
+            ->andReturn(true);
+        $this->mock(AccountReadRepository::class)
+            ->shouldReceive('charactersFor')
+            ->with('onlinezen')
+            ->andReturn([$this->character()]);
+        $this->mock(ZenBankRepository::class)
+            ->shouldReceive('currentBalance')
+            ->with('onlinezen')
+            ->andReturn(12_000_000);
+
+        $response = $this
+            ->actingAs($this->account('onlinezen'))
+            ->get(route('account.zen-bank.index'));
+
+        $response
+            ->assertOk()
+            ->assertSee('You are online in the game. Log out of the game to deposit or withdraw Zen.');
+        $this->assertSame(
+            2,
+            preg_match_all('/aria-controls="zen-(deposit|withdrawal)-dialog"\s*disabled/', $response->getContent()),
+        );
     }
 
     /**

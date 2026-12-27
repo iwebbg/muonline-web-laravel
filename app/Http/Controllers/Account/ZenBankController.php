@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Account;
 
 use App\Auth\GameAccount;
+use App\Game\AccountInGameCheck;
 use App\Game\Contracts\AccountReadRepository;
 use App\Game\Contracts\ZenBankRepository;
 use App\Http\Controllers\Controller;
@@ -29,6 +30,7 @@ final class ZenBankController extends Controller
     public function __construct(
         private readonly AccountReadRepository $accountReadRepository,
         private readonly ZenBankRepository $zenBankRepository,
+        private readonly AccountInGameCheck $accountInGameCheck,
     ) {}
 
     /**
@@ -59,6 +61,7 @@ final class ZenBankController extends Controller
             'withdrawalIdempotencyKey' => (string) Str::uuid(),
             'gameWritesEnabled' => (bool) config('game.writes_enabled', false)
                 && ! (bool) config('database.connections.game.readonly', true),
+            'accountInGame' => $this->accountInGameCheck->isInGame($account->username),
         ]);
     }
 

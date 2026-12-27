@@ -329,6 +329,7 @@ return [
         ],
     ],
     'web_storage' => [
+        'account_in_game' => 'В момента си в играта. Излез от играта, за да местиш предмети между сандъка в играта и уеб сандъка.',
         'title' => 'Web storage · MuOnline Web',
         'kicker' => 'Допълнителен склад',
         'heading' => 'Web storage',
@@ -368,6 +369,7 @@ return [
         ],
     ],
     'jewel_bank' => [
+        'account_in_game' => 'В момента си в играта. Излез от играта, за да внасяш или теглиш бижута.',
         'title' => 'Jewel Bank · MuOnline Web',
         'kicker' => 'Бижута',
         'heading' => 'Jewel Bank',
@@ -428,6 +430,7 @@ return [
         ],
     ],
     'zen_bank' => [
+        'account_in_game' => 'В момента си в играта. Излез от играта, за да внасяш или теглиш Zen.',
         'title' => 'Zen Bank · MuOnline Web',
         'kicker' => 'Zen в акаунта',
         'heading' => 'Zen Bank',
