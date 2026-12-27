@@ -14,6 +14,7 @@ use App\Models\EconomySetting;
 use App\Models\ModuleProfile;
 use App\Models\WebStorageItem;
 use App\Modules\ServerModule;
+use App\WebStorage\WebStorageItemStatus;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
@@ -437,6 +438,42 @@ final class AccountDashboardTest extends TestCase
             '/initialCharacter.{0,80}OwnedKnight/',
             $response->getContent(),
         );
+    }
+
+    /**
+     * Confirms a withdrawal held back while the account was in the game is shown with its logout notice.
+     */
+    public function test_dashboard_shows_withdrawal_waiting_for_game_logout(): void
+    {
+        $gameConnection = $this->app->make(DatabaseManager::class)->connection('game');
+
+        $gameConnection->table('MEMB_STAT')->insert([
+            'memb___id' => 'owner',
+            'ConnectStat' => 1,
+        ]);
+        $gameConnection->table('Character')->insert(
+            $this->characterRecord('owner', 'OwnedKnight'),
+        );
+        $waitingItem = WebStorageItem::factory()->create([
+            'account_id' => 'owner',
+            'status' => WebStorageItemStatus::WithdrawalPending,
+            'last_sync_error' => 'character_online',
+            'item_snapshot' => [
+                ...WebStorageItem::factory()->make()->item_snapshot,
+                'name' => 'Waiting Dragon Pants',
+            ],
+        ]);
+
+        $response = $this
+            ->actingAs($this->account('owner'))
+            ->get('/account?character=OwnedKnight&tab=vaults');
+
+        $response
+            ->assertOk()
+            ->assertSee('Waiting Dragon Pants')
+            ->assertSee($waitingItem->public_id)
+            ->assertSee('Waiting: log out of the game to receive this item in your vault.')
+            ->assertDontSee(route('account.web-storage.destroy', $waitingItem));
     }
 
     /**

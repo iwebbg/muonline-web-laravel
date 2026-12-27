@@ -75,21 +75,20 @@ final class PreviewCharacterReset
     /**
      * Calculates the free points after the reset.
      *
-     * Cleared stats give back every point, so the reset sets the total. Kept stats still hold the points
-     * already spent, so the reset adds to the free points the character has, as the game server's own
-     * reset does; replacing them would take away points the player has not spent yet.
+     * Cleared stats give back every point the resets have earned, so the reset sets the total: points per
+     * reset × reset number, as the in-game /reset does. Kept stats still hold the points already spent, so
+     * the reset adds the points of this one reset to the free points the character has; replacing them
+     * would take away points the player has not spent yet.
      */
     private function resultingPoints(
         AccountCharacter $character,
         ResetProfileSettings $settings,
         int $resultingResets,
     ): int {
-        $resetPoints = $settings->pointsFor($resultingResets, $character->grandResets);
-
         if ($settings->clearStats) {
-            return $resetPoints;
+            return $settings->pointsFor($resultingResets, $character->grandResets);
         }
 
-        return $character->points + $resetPoints;
+        return $character->points + $settings->pointsAddedByOneReset($character->grandResets);
     }
 }

@@ -18,6 +18,7 @@ use App\Game\Operations\CharacterOperationStatus;
 use App\Game\Versions\CharacterClassDefinition;
 use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Http\AccountPanelConfiguration;
+use App\Market\MarketListingBlockReason;
 use App\Models\CharacterServiceOperation;
 use App\Models\VipEntitlement;
 use App\Models\VipPlan;
@@ -185,17 +186,16 @@ final class AccountDashboardController extends Controller
             $storedItems = WebStorageItem::query()
                 ->where('account_id', $account->username)
                 ->where('storage_context', WebStorageContext::WebVault)
-                ->where('status', WebStorageItemStatus::Available)
+                ->whereIn('status', [
+                    WebStorageItemStatus::Available,
+                    WebStorageItemStatus::WithdrawalPending,
+                ])
                 ->latest('id')
                 ->limit(100)
                 ->get();
 
             foreach ($storedItems as $storedItem) {
-                $webStorageItems[] = [
-                    'publicId' => $storedItem->public_id,
-                    'item' => $storedItem->item_snapshot,
-                    'withdrawUrl' => route('account.web-storage.destroy', $storedItem),
-                ];
+                $webStorageItems[] = $this->webStorageItemForPanel($storedItem);
             }
         }
 
@@ -301,5 +301,38 @@ final class AccountDashboardController extends Controller
             'characterResetPurchaseIdempotencyKey' => (string) Str::uuid(),
             'characterLevelUpPointsPurchaseIdempotencyKey' => (string) Str::uuid(),
         ]);
+    }
+
+    /**
+     * Shapes one web vault item for the account panel.
+     *
+     * A withdrawal that is still waiting has no action and carries a notice, so
+     * the player knows the item is safe. The game server holds it back while the
+     * account is in the game.
+     *
+     * @return array{publicId: string, item: array<string, mixed>, withdrawUrl: string|null, pendingNotice: string|null}
+     */
+    private function webStorageItemForPanel(WebStorageItem $storedItem): array
+    {
+        if ($storedItem->status !== WebStorageItemStatus::WithdrawalPending) {
+            return [
+                'publicId' => $storedItem->public_id,
+                'item' => $storedItem->item_snapshot,
+                'withdrawUrl' => route('account.web-storage.destroy', $storedItem),
+                'pendingNotice' => null,
+            ];
+        }
+
+        $waitsForLogout = $storedItem->last_sync_error === MarketListingBlockReason::CharacterOnline->value;
+        $pendingNotice = $waitsForLogout
+            ? __('ui.web_storage.withdrawal_waiting_for_logout')
+            : __('ui.web_storage.withdraw_pending');
+
+        return [
+            'publicId' => $storedItem->public_id,
+            'item' => $storedItem->item_snapshot,
+            'withdrawUrl' => null,
+            'pendingNotice' => $pendingNotice,
+        ];
     }
 }

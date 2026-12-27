@@ -2,6 +2,7 @@
 
 namespace App\Game\Repositories;
 
+use App\Game\CharacterHomeTown;
 use App\Game\Contracts\CharacterGrandResetRepository;
 use App\Game\Data\AccountCharacter;
 use App\Game\GameAccountWriteStatus;
@@ -28,6 +29,9 @@ final readonly class SqlServer1_0MCharacterGrandResetRepository implements Chara
 
     /**
      * Rechecks every mutable requirement before one atomic grand-reset write.
+     *
+     * The same write moves the character to its home town, as the in-game
+     * /reset does, so a level-one character is never left in a high-level map.
      */
     public function grandReset(
         string $accountId,
@@ -91,6 +95,7 @@ final readonly class SqlServer1_0MCharacterGrandResetRepository implements Chara
                     'Dexterity' => $preview->resultingStats->agility,
                     'Vitality' => $preview->resultingStats->vitality,
                     'Energy' => $preview->resultingStats->energy,
+                    ...CharacterHomeTown::columnsForClassCode($character->classCode),
                 ]);
 
             if ($updatedRows !== 1) {

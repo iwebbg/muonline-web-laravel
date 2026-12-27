@@ -88,11 +88,14 @@
                                     @if ($isLeading)
                                         <p class="mt-4 text-sm text-emerald-100">{{ __('ui.market.bid_leading_help') }}</p>
                                     @else
+                                        @if ($buyerInGame)
+                                            <p class="mt-4 text-xs text-amber-100" role="status">{{ __('ui.market.buyer_in_game') }}</p>
+                                        @endif
                                         <form method="POST" action="{{ route('market.listings.bids.store', $listing) }}" class="mt-4 grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
                                             @csrf
                                             <input type="hidden" name="idempotency_key" value="{{ $currentBidIdempotencyKeys[$listing->getKey()] }}">
                                             <input type="number" name="amount_credits" min="{{ $nextBid }}" value="{{ $nextBid }}" required>
-                                            <button type="submit" class="button button-primary" @disabled(! $gameWritesEnabled)>{{ __('ui.market.bid_again') }}</button>
+                                            <button type="submit" class="button button-primary" @disabled(! $gameWritesEnabled || $buyerInGame)>{{ __('ui.market.bid_again') }}</button>
                                         </form>
                                     @endif
                                 </div>
@@ -193,19 +196,25 @@
                         </div>
                         @auth
                             @if ($listing->seller_account_id !== $currentAccountId && $listing->sale_type === \App\Market\MarketSaleType::Fixed)
+                                @if ($buyerInGame)
+                                    <p class="mt-4 text-xs text-amber-100" role="status">{{ __('ui.market.buyer_in_game') }}</p>
+                                @endif
                                 <form method="POST" action="{{ route('market.listings.purchase', $listing) }}" class="mt-4">
                                     @csrf
                                     <input type="hidden" name="idempotency_key" value="{{ $purchaseIdempotencyKeys[$listing->getKey()] }}">
-                                    <button type="submit" class="button button-primary w-full" @disabled(! $gameWritesEnabled)>
+                                    <button type="submit" class="button button-primary w-full" @disabled(! $gameWritesEnabled || $buyerInGame)>
                                         {{ __('ui.market.buy_now') }}
                                     </button>
                                 </form>
                             @elseif ($listing->seller_account_id !== $currentAccountId)
+                                @if ($buyerInGame)
+                                    <p class="mt-4 text-xs text-amber-100" role="status">{{ __('ui.market.buyer_in_game') }}</p>
+                                @endif
                                 <form method="POST" action="{{ route('market.listings.bids.store', $listing) }}" class="mt-4 grid grid-cols-[1fr_auto] gap-2">
                                     @csrf
                                     <input type="hidden" name="idempotency_key" value="{{ $bidIdempotencyKeys[$listing->getKey()] }}">
                                     <input type="number" name="amount_credits" min="{{ ($listing->highest_bid_credits ?? ($listing->minimum_bid_credits - $listing->bid_increment_credits)) + $listing->bid_increment_credits }}" value="{{ ($listing->highest_bid_credits ?? ($listing->minimum_bid_credits - $listing->bid_increment_credits)) + $listing->bid_increment_credits }}" required>
-                                    <button type="submit" class="button button-primary" @disabled(! $gameWritesEnabled)>{{ __('ui.market.place_bid') }}</button>
+                                    <button type="submit" class="button button-primary" @disabled(! $gameWritesEnabled || $buyerInGame)>{{ __('ui.market.place_bid') }}</button>
                                 </form>
                             @else
                                 <p class="mt-4 text-center text-xs uppercase tracking-[0.14em] text-steel">{{ __('ui.market.your_listing') }}</p>

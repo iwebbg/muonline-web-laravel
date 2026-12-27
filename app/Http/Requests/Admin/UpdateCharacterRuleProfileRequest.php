@@ -98,6 +98,8 @@ final class UpdateCharacterRuleProfileRequest extends FormRequest
                 'statResetRequiredLevel' => ['required', 'integer', 'min:1', 'max:400'],
                 'statResetRequiredResets' => ['required', 'integer', 'min:0', 'max:'.$current->maximumResets],
                 'statResetZenCost' => ['required', 'integer', 'min:0', 'max:2000000000'],
+                'statResetPointsFromResets' => ['required', 'boolean'],
+                'levelUpPointsPerLevel' => ['required', 'integer', 'min:0', 'max:100'],
             ],
             'pk-clear' => [
                 'pkClearEnabled' => ['required', 'boolean'],
@@ -170,6 +172,8 @@ final class UpdateCharacterRuleProfileRequest extends FormRequest
             vipBaseZenCost: $this->submittedOptionalInteger($validated, 'vipBaseZenCost', $current->vipBaseZenCost),
             grandResetVipRequiredLevel: $this->submittedOptionalInteger($validated, 'grandResetVipRequiredLevel', $current->grandResetVipRequiredLevel),
             grandResetVipBaseZenCost: $this->submittedOptionalInteger($validated, 'grandResetVipBaseZenCost', $current->grandResetVipBaseZenCost),
+            statResetPointsFromResets: $profile === 'stat-reset' ? (bool) $validated['statResetPointsFromResets'] : $current->statResetPointsFromResets,
+            levelUpPointsPerLevel: $profile === 'stat-reset' ? (int) $validated['levelUpPointsPerLevel'] : $current->levelUpPointsPerLevel,
         );
     }
 

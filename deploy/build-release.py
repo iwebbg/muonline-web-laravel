@@ -15,6 +15,10 @@ import zipfile
 
 PROJECT = Path(__file__).resolve().parents[1]
 DIRECTORIES = {'app', 'bootstrap', 'config', 'database', 'docker', 'lang', 'public', 'resources', 'routes'}
+# Themes kept in the repository but left out of releases. The site discovers themes from
+# their view folders and falls back to the default theme, so a missing theme is safe.
+# Their CSS entry points stay because the production Vite build still compiles them.
+SKIPPED_THEMES = {'devias', 'noria'}
 ROOT_FILES = {'artisan', 'composer.json', 'composer.lock', 'package.json', 'package-lock.json', 'vite.config.js', '.env.example', '.dockerignore', 'LICENSE', 'README.md'}
 
 
@@ -23,10 +27,21 @@ def command(arguments, **options):
     return subprocess.run(arguments, check=True, **options)
 
 
+def is_skipped_theme(parts):
+    """Report whether a path belongs to the views or public assets of a skipped theme."""
+    if parts[:3] == ('resources', 'views', 'themes') and len(parts) > 3:
+        return parts[3] in SKIPPED_THEMES
+    if parts[:2] == ('public', 'themes') and len(parts) > 2:
+        return parts[2] in SKIPPED_THEMES
+    return False
+
+
 def permitted(relative):
-    """Allow runtime source and templates while rejecting local state and secrets."""
+    """Allow runtime source and templates while rejecting local state, secrets and skipped themes."""
     parts = relative.parts
     if not parts or (parts[0] not in DIRECTORIES and relative.as_posix() not in ROOT_FILES):
+        return False
+    if is_skipped_theme(parts):
         return False
     if any(part in {'.git', 'node_modules', 'vendor', '__pycache__'} for part in parts):
         return False
