@@ -259,6 +259,11 @@ return [
         'exact_end' => 'Точен час на приключване',
         'escrowed' => 'В escrow',
         'buy_now' => 'Купи сега',
+        'purchase_confirmation_kicker' => 'Покупка от маркета',
+        'purchase_confirmation_heading' => 'Потвърди покупката',
+        'purchase_confirmation_body' => 'Ще купиш този предмет за :price Credits. Кредитите се теглят веднага и покупката не може да се отмени.',
+        'purchase_confirmation_submit' => 'Купи за :price Credits',
+        'purchase_confirmation_cancel' => 'Отказ',
         'your_listing' => 'Твоя обява',
         'no_listings' => 'Все още няма активни обяви.',
         'no_matching_listings' => 'Няма предмети, които отговарят на тези филтри.',
@@ -324,6 +329,7 @@ return [
         ],
     ],
     'web_storage' => [
+        'account_in_game' => 'В момента си в играта. Излез от играта, за да местиш предмети между сандъка в играта и уеб сандъка.',
         'title' => 'Web storage · MuOnline Web',
         'kicker' => 'Допълнителен склад',
         'heading' => 'Web storage',
@@ -363,6 +369,7 @@ return [
         ],
     ],
     'jewel_bank' => [
+        'account_in_game' => 'В момента си в играта. Излез от играта, за да внасяш или теглиш бижута.',
         'title' => 'Jewel Bank · MuOnline Web',
         'kicker' => 'Бижута',
         'heading' => 'Jewel Bank',
@@ -423,6 +430,7 @@ return [
         ],
     ],
     'zen_bank' => [
+        'account_in_game' => 'В момента си в играта. Излез от играта, за да внасяш или теглиш Zen.',
         'title' => 'Zen Bank · MuOnline Web',
         'kicker' => 'Zen в акаунта',
         'heading' => 'Zen Bank',

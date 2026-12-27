@@ -199,13 +199,53 @@
                                 @if ($buyerInGame)
                                     <p class="mt-4 text-xs text-amber-100" role="status">{{ __('ui.market.buyer_in_game') }}</p>
                                 @endif
-                                <form method="POST" action="{{ route('market.listings.purchase', $listing) }}" class="mt-4">
-                                    @csrf
-                                    <input type="hidden" name="idempotency_key" value="{{ $purchaseIdempotencyKeys[$listing->getKey()] }}">
-                                    <button type="submit" class="button button-primary w-full" @disabled(! $gameWritesEnabled || $buyerInGame)>
+                                @php($purchaseTitleId = 'market-purchase-title-'.$listing->getKey())
+                                @php($purchasePrice = number_format($listing->price_credits))
+                                <div class="mt-4" x-data="{ purchaseConfirmationOpen: false, purchaseSubmitting: false }">
+                                    <button type="button" class="button button-primary w-full" @click="purchaseConfirmationOpen = true" @disabled(! $gameWritesEnabled || $buyerInGame)>
                                         {{ __('ui.market.buy_now') }}
                                     </button>
-                                </form>
+
+                                    <template x-teleport="body">
+                                        <div
+                                            class="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto bg-black/85 p-4 backdrop-blur-sm sm:p-6"
+                                            x-show="purchaseConfirmationOpen"
+                                            x-transition.opacity
+                                            x-cloak
+                                            @click.self="purchaseConfirmationOpen = false"
+                                            @keydown.escape.window="purchaseConfirmationOpen = false"
+                                        >
+                                            <section class="panel-card w-full max-w-lg p-6 shadow-2xl shadow-black/70" role="alertdialog" aria-modal="true" aria-labelledby="{{ $purchaseTitleId }}">
+                                                <div class="flex items-start justify-between gap-5 border-b border-white/8 pb-5">
+                                                    <div>
+                                                        <p class="kicker">{{ __('ui.market.purchase_confirmation_kicker') }}</p>
+                                                        <h2 id="{{ $purchaseTitleId }}" class="mt-2 text-2xl font-semibold text-white">{{ __('ui.market.purchase_confirmation_heading') }}</h2>
+                                                    </div>
+                                                    <button type="button" class="icon-button" aria-label="{{ __('ui.market.purchase_confirmation_cancel') }}" @click="purchaseConfirmationOpen = false">×</button>
+                                                </div>
+
+                                                <div class="mt-6 flex items-center gap-4 rounded-2xl border border-white/8 bg-black/25 p-4">
+                                                    <x-item-image :src="$item['image'] ?? null" :alt="$item['name'] ?? __('ui.market.unknown_item')" class="size-20 object-contain" loading="lazy" />
+                                                    <div>
+                                                        <strong class="text-lg" :class="`item-name-${itemNameTone(item)}`" x-text="itemTitle(item)">{{ $item['name'] ?? __('ui.market.unknown_item') }}</strong>
+                                                        <p class="mt-1 text-xl font-bold text-gold">{{ $purchasePrice }} Credits</p>
+                                                    </div>
+                                                </div>
+
+                                                <p class="mt-5 text-sm leading-6 text-silver">{{ __('ui.market.purchase_confirmation_body', ['price' => $purchasePrice]) }}</p>
+
+                                                <form method="POST" action="{{ route('market.listings.purchase', $listing) }}" class="mt-6 grid gap-3 sm:grid-cols-2" @submit="purchaseSubmitting = true">
+                                                    @csrf
+                                                    <input type="hidden" name="idempotency_key" value="{{ $purchaseIdempotencyKeys[$listing->getKey()] }}">
+                                                    <button type="button" class="button button-ghost w-full" @click="purchaseConfirmationOpen = false">{{ __('ui.market.purchase_confirmation_cancel') }}</button>
+                                                    <button type="submit" class="button button-primary w-full" :disabled="purchaseSubmitting || @js(! $gameWritesEnabled || $buyerInGame)" @disabled(! $gameWritesEnabled || $buyerInGame)>
+                                                        {{ __('ui.market.purchase_confirmation_submit', ['price' => $purchasePrice]) }}
+                                                    </button>
+                                                </form>
+                                            </section>
+                                        </div>
+                                    </template>
+                                </div>
                             @elseif ($listing->seller_account_id !== $currentAccountId)
                                 @if ($buyerInGame)
                                     <p class="mt-4 text-xs text-amber-100" role="status">{{ __('ui.market.buyer_in_game') }}</p>

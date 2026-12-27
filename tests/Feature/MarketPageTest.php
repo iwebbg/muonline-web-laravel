@@ -115,7 +115,7 @@ final class MarketPageTest extends TestCase
             ->assertOk()
             ->assertSee('You are online in the game. Log out of the game to buy from the market.');
         $this->assertMatchesRegularExpression(
-            '/<button type="submit" class="button button-primary w-full" disabled>\s*'.preg_quote(__('ui.market.buy_now'), '/').'/',
+            '/<button type="button" class="button button-primary w-full" @click="purchaseConfirmationOpen = true" disabled>\s*'.preg_quote(__('ui.market.buy_now'), '/').'/',
             $response->getContent(),
         );
     }
@@ -141,7 +141,37 @@ final class MarketPageTest extends TestCase
             ->assertOk()
             ->assertDontSee('You are online in the game.');
         $this->assertMatchesRegularExpression(
-            '/<button type="submit" class="button button-primary w-full" >\s*'.preg_quote(__('ui.market.buy_now'), '/').'/',
+            '/<button type="button" class="button button-primary w-full" @click="purchaseConfirmationOpen = true" >\s*'.preg_quote(__('ui.market.buy_now'), '/').'/',
+            $response->getContent(),
+        );
+    }
+
+    /**
+     * Confirms Buy now only opens a confirmation dialog and the purchase form lives inside it.
+     */
+    public function test_buy_now_asks_for_confirmation_before_purchasing(): void
+    {
+        config()->set('game.writes_enabled', true);
+        config()->set('database.connections.game.readonly', false);
+        $this->createGameConnectionTable(['buyer' => 0]);
+        $listing = MarketListing::factory()->create([
+            'seller_account_id' => 'seller',
+            'price_credits' => 12500,
+            'item_snapshot' => ['name' => 'Confirmed Purchase Pants'],
+        ]);
+
+        $response = $this
+            ->actingAs($this->account('buyer'))
+            ->get('/market');
+
+        $response
+            ->assertOk()
+            ->assertSee('Confirm purchase')
+            ->assertSee('You are about to buy this item for 12,500 Credits. The Credits are taken right away and the purchase cannot be undone.')
+            ->assertSee('Buy for 12,500 Credits')
+            ->assertDontSee('<button type="submit" class="button button-primary w-full" >', false);
+        $this->assertMatchesRegularExpression(
+            '/x-show="purchaseConfirmationOpen".*?<form method="POST" action="'.preg_quote(route('market.listings.purchase', $listing), '/').'"/s',
             $response->getContent(),
         );
     }

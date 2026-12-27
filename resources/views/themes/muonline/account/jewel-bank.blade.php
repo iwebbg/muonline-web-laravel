@@ -16,6 +16,8 @@
             error-key="jewelBank"
             :writes-enabled="$gameWritesEnabled"
             :writes-disabled-message="__('ui.web_storage.writes_disabled')"
+            :account-in-game="$accountInGame"
+            :in-game-message="__('ui.jewel_bank.account_in_game')"
         />
 
         <section class="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
@@ -59,7 +61,7 @@
                             <span class="shrink-0 rounded-full border border-emerald-300/20 bg-emerald-300/8 px-2.5 py-1 text-xs font-semibold text-emerald-200">×{{ $quantity }}</span>
                         </div>
 
-                        <button type="button" class="button button-primary mt-5 w-full" @click="withdrawModalOpen = true" @disabled(! $gameWritesEnabled)>
+                        <button type="button" class="button button-primary mt-5 w-full" @click="withdrawModalOpen = true" @disabled(! $gameWritesEnabled || $accountInGame)>
                             {{ $quantity === 1 ? __('ui.jewel_bank.withdraw_one') : __('ui.jewel_bank.withdraw_quantity') }}
                         </button>
 
@@ -217,7 +219,7 @@
                                 <input type="hidden" name="jewel_level" value="{{ $item->level ?? 0 }}">
                                 <input type="hidden" name="quantity" value="1">
                                 <input type="hidden" name="idempotency_key" value="{{ $eligibleJewelGroup['idempotencyKey'] }}">
-                                <button type="submit" class="button button-primary w-full" @disabled(! $gameWritesEnabled || ! is_string($selectedCharacter))>
+                                <button type="submit" class="button button-primary w-full" @disabled(! $gameWritesEnabled || $accountInGame || ! is_string($selectedCharacter))>
                                     {{ __('ui.jewel_bank.deposit_one') }}
                                 </button>
                             </form>
@@ -226,7 +228,7 @@
                                 type="button"
                                 class="button button-primary mt-4 w-full"
                                 @click="depositModalOpen = true"
-                                @disabled(! $gameWritesEnabled || ! is_string($selectedCharacter))
+                                @disabled(! $gameWritesEnabled || $accountInGame || ! is_string($selectedCharacter))
                             >
                                 {{ __('ui.jewel_bank.deposit_quantity') }}
                             </button>

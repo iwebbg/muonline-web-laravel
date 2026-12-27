@@ -32,6 +32,10 @@
                 <div class="grid content-start gap-4">
                     <p class="text-sm leading-6 text-silver">{{ __('ui.account.item_actions_help') }}</p>
 
+                    <p class="rounded-xl border border-amber-300/20 bg-amber-300/8 p-4 text-sm text-amber-100" role="status" x-show="selectedItemLocation === 'warehouse' && selectedCharacter?.online === true" x-cloak>
+                        {{ __('ui.web_storage.account_in_game') }}
+                    </p>
+
                     <p class="rounded-xl border border-amber-300/20 bg-amber-300/8 p-4 text-sm text-amber-100" x-show="selectedItemLocation === 'warehouse' && selectedCharacter === undefined">
                         {{ __('ui.account.item_actions_character_required') }}
                     </p>
@@ -71,7 +75,7 @@
                         <p class="mt-3 text-xs leading-5 text-steel" x-show="itemSaleType === 'auction'">
                             {{ __('ui.market.auction_settlement_help') }}
                         </p>
-                        <button type="submit" class="button button-primary mt-4 w-full" :disabled="!resetPreviewConfiguration.writesEnabled || selectedActionItem?.transferable === false">{{ __('ui.account.item_sell_market') }}</button>
+                        <button type="submit" class="button button-primary mt-4 w-full" :disabled="!resetPreviewConfiguration.writesEnabled || selectedCharacter?.online === true || selectedActionItem?.transferable === false">{{ __('ui.account.item_sell_market') }}</button>
                     </form>
 
                     <form method="POST" :action="resetPreviewConfiguration.webStorageStoreUrl" x-show="selectedItemLocation === 'warehouse' && selectedCharacter !== undefined && resetPreviewConfiguration.webStorageEnabled">
@@ -80,7 +84,7 @@
                         <input type="hidden" name="vault" :value="selectedVaultNumber">
                         <input type="hidden" name="slot" :value="selectedActionItem?.slot">
                         <input type="hidden" name="idempotency_key" :value="itemActionIdempotencyKey">
-                        <button type="submit" class="button button-ghost w-full" :disabled="!resetPreviewConfiguration.writesEnabled || selectedActionItem?.transferable === false">{{ __('ui.web_storage.store') }}</button>
+                        <button type="submit" class="button button-ghost w-full" :disabled="!resetPreviewConfiguration.writesEnabled || selectedCharacter?.online === true || selectedActionItem?.transferable === false">{{ __('ui.web_storage.store') }}</button>
                     </form>
 
                     <form method="POST" :action="selectedWebStorageItem?.withdrawUrl" x-show="selectedItemLocation === 'web'">
