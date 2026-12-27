@@ -7,6 +7,7 @@ use App\CharacterServices\CharacterServiceResult;
 use App\CharacterServices\CharacterServiceType;
 use App\CharacterServices\Exceptions\CharacterServiceRejected;
 use App\CharacterServices\PurchasedResetPolicy;
+use App\Game\CharacterHomeTown;
 use App\Game\Contracts\JournaledCharacterServiceRepository;
 use App\Game\GameAccountWriteStatus;
 use App\Game\Versions\Contracts\GameVersionProfile;
@@ -200,7 +201,13 @@ final readonly class SqlServerMuDevsSeason21CharacterServiceRepository implement
         if ($points < 0 || $points > self::MAXIMUM_COUNTER) {
             throw new CharacterServiceRejected(CharacterServiceBlockReason::PointLimitExceeded);
         }
-        $updates = ['cLevel' => 1, 'Experience' => 0, 'ResetCount' => $resets, 'LevelUpPoint' => $points];
+        $updates = [
+            'cLevel' => 1,
+            'Experience' => 0,
+            'ResetCount' => $resets,
+            'LevelUpPoint' => $points,
+            ...CharacterHomeTown::columnsForClassCode((int) $character->Class),
+        ];
         if ($policy->clearStats) {
             $base = $this->versionProfile->baseStatsForClass((int) $character->Class)->toArray();
             foreach ($this->versionProfile->statsForClass((int) $character->Class) as $definition) {

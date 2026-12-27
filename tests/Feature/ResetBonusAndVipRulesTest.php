@@ -439,7 +439,7 @@ final class ResetBonusAndVipRulesTest extends TestCase
      * @param  class-string<GameVersionProfile>  $profileClass
      * @param  array{int, int, int}  $expectedPosition
      */
-    #[DataProvider('homeTownCases')]
+    #[DataProvider('paidHomeTownCases')]
     public function test_paid_resets_move_the_hero_to_its_home_town(
         string $profileClass,
         int $classCode,
@@ -459,22 +459,41 @@ final class ResetBonusAndVipRulesTest extends TestCase
     }
 
     /**
-     * Returns an elf (Noria) and a knight (Lorencia) for every classic adapter.
+     * Returns elves (Noria), summoners (Elbeland) and a knight (Lorencia) for every adapter.
      *
      * @return iterable<string, array{class-string, int, array{int, int, int}}>
      */
     public static function homeTownCases(): iterable
     {
-        $classicProfiles = [
-            '97d99i' => Version97d99iProfile::class,
-            'interweb' => Interweb97d99iProfile::class,
-            '1.0M' => Version1_0MProfile::class,
-        ];
-
-        foreach ($classicProfiles as $name => $profileClass) {
+        foreach (self::profiles() as $name => [$profileClass]) {
             yield "{$name}: Fairy Elf goes to Noria" => [$profileClass, 32, [3, 175, 112]];
             yield "{$name}: Muse Elf goes to Noria" => [$profileClass, 33, [3, 175, 112]];
             yield "{$name}: Blade Knight goes to Lorencia" => [$profileClass, 17, [0, 137, 125]];
+        }
+
+        foreach (['MuEMU S6' => MuEmuSeason6Profile::class, 'MUDevs S21' => MuDevsSeason21Profile::class] as $name => $profileClass) {
+            yield "{$name}: Summoner goes to Elbeland" => [$profileClass, 80, [51, 52, 225]];
+            yield "{$name}: Bloody Summoner goes to Elbeland" => [$profileClass, 81, [51, 52, 225]];
+            yield "{$name}: Rage Fighter goes to Lorencia" => [$profileClass, 96, [0, 137, 125]];
+        }
+    }
+
+    /**
+     * Returns the home town cases whose adapter sells resets without an operation journal.
+     *
+     * MUDevs S21 paid resets need a journaled operation and are covered by
+     * MuDevsSeason21PaidProgressionTest.
+     *
+     * @return iterable<string, array{class-string, int, array{int, int, int}}>
+     */
+    public static function paidHomeTownCases(): iterable
+    {
+        foreach (self::homeTownCases() as $name => $case) {
+            if ($case[0] === MuDevsSeason21Profile::class) {
+                continue;
+            }
+
+            yield $name => $case;
         }
     }
 

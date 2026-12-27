@@ -2,6 +2,7 @@
 
 namespace App\Game\Repositories;
 
+use App\Game\CharacterHomeTown;
 use App\Game\CharacterVipStatus;
 use App\Game\Contracts\CharacterResetRepository;
 use App\Game\Data\AccountCharacter;
@@ -9,7 +10,6 @@ use App\Game\GameAccountConnectionState;
 use App\Game\GameAccountWriteStatus;
 use App\Game\Versions\Version97d99i\CharacterBaseStats;
 use App\Game\Versions\Version97d99i\CharacterBaseStatsMapper;
-use App\Game\Versions\Version97d99i\CharacterHomeTown;
 use App\Reset\Actions\PreviewCharacterReset;
 use App\Reset\CharacterResetResult;
 use App\Reset\Exceptions\CharacterResetRejected;
@@ -99,16 +99,13 @@ final readonly class SqlServer97d99iCharacterResetRepository implements Characte
                 resultingPoints: $preview->resultingPoints,
                 baseStats: $baseStats,
             );
-            $homeTown = CharacterHomeTown::forClassCode($character->classCode);
             $updates = [
                 'cLevel' => $afterSnapshot['level'],
                 'Experience' => 0,
                 'LevelUpPoint' => $afterSnapshot['points'],
                 'Money' => $afterSnapshot['zen'],
                 'Resets' => $afterSnapshot['resets'],
-                'MapNumber' => $homeTown->map,
-                'MapPosX' => $homeTown->x,
-                'MapPosY' => $homeTown->y,
+                ...CharacterHomeTown::columnsForClassCode($character->classCode),
             ];
 
             if ($baseStats !== null) {

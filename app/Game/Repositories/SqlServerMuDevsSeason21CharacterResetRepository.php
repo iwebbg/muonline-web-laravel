@@ -3,6 +3,7 @@
 namespace App\Game\Repositories;
 
 use App\Game\AccountVipStatus;
+use App\Game\CharacterHomeTown;
 use App\Game\Contracts\CharacterResetRepository;
 use App\Game\Data\AccountCharacter;
 use App\Game\GameAccountWriteStatus;
@@ -34,6 +35,9 @@ final readonly class SqlServerMuDevsSeason21CharacterResetRepository implements 
 
     /**
      * Rechecks ownership, online state and resources before one atomic game write.
+     *
+     * The same write moves the character to its home town, as the in-game
+     * /reset does, so a level-one character is never left in a high-level map.
      */
     public function reset(
         string $accountId,
@@ -105,6 +109,7 @@ final readonly class SqlServerMuDevsSeason21CharacterResetRepository implements 
                 'LevelUpPoint' => $afterSnapshot['points'],
                 'Money' => $afterSnapshot['zen'],
                 'ResetCount' => $afterSnapshot['resets'],
+                ...CharacterHomeTown::columnsForClassCode($character->classCode),
             ];
 
             if ($baseStats !== null) {

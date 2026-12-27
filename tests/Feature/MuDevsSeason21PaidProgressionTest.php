@@ -273,6 +273,22 @@ final class MuDevsSeason21PaidProgressionTest extends TestCase
     }
 
     /**
+     * Confirms a paid reset moves the Dark Lord to Lorencia, as the in-game /reset does.
+     */
+    public function test_paid_resets_move_the_hero_to_its_home_town(): void
+    {
+        $this->seedPurchase();
+        $this->game()->table('Character')->update(['MapNumber' => 8, 'MapPosX' => 200, 'MapPosY' => 60]);
+        $policy = new PurchasedResetPolicy(999, true, PointsMode::Cumulative, 1_000, InventoryPolicy::KeepAll);
+
+        $this->app->make(SqlServerMuDevsSeason21CharacterServiceRepository::class)
+            ->applyPurchaseForOperation('owner', 'Hero', CharacterServiceType::ResetPurchase, 1, $policy, self::KEY);
+
+        $after = $this->game()->table('Character')->first();
+        self::assertSame([0, 137, 125], [(int) $after->MapNumber, (int) $after->MapPosX, (int) $after->MapPosY]);
+    }
+
+    /**
      * Refuses changed native payloads even when callers reuse a completed operation identity.
      */
     public function test_native_receipt_rejects_conflicting_amount_or_owner(): void

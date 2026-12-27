@@ -6,6 +6,7 @@ use App\CharacterServices\CharacterServiceBlockReason;
 use App\CharacterServices\CharacterServiceResult;
 use App\CharacterServices\Exceptions\CharacterServiceRejected;
 use App\CharacterServices\PurchasedResetPolicy;
+use App\Game\CharacterHomeTown;
 use App\Game\Contracts\CharacterServiceRepository;
 use App\Game\Contracts\ClassChangePreflightRepository;
 use App\Game\GameAccountWriteStatus;
@@ -211,7 +212,7 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
                 'Experience' => 0,
                 'LevelUpPoint' => $resultingPoints,
                 $resetColumn => $resultingResets,
-                ...$this->homeTownUpdates((int) $character->Class),
+                ...CharacterHomeTown::columnsForClassCode((int) $character->Class),
             ];
             $afterStats = $this->statsFromRow($character);
 
@@ -537,18 +538,5 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
     protected function grandResetColumn(): string
     {
         return 'GrandResets';
-    }
-
-    /**
-     * Returns the map columns that move a reset character to its home town.
-     *
-     * Versions with a verified home town cell override this; the default keeps
-     * the character's current position.
-     *
-     * @return array<string, int>
-     */
-    protected function homeTownUpdates(int $classCode): array
-    {
-        return [];
     }
 }

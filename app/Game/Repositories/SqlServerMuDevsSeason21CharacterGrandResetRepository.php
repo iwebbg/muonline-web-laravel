@@ -3,6 +3,7 @@
 namespace App\Game\Repositories;
 
 use App\Game\AccountVipStatus;
+use App\Game\CharacterHomeTown;
 use App\Game\Contracts\CharacterGrandResetRepository;
 use App\Game\Data\AccountCharacter;
 use App\Game\GameAccountWriteStatus;
@@ -31,6 +32,9 @@ final readonly class SqlServerMuDevsSeason21CharacterGrandResetRepository implem
 
     /**
      * Rechecks every mutable requirement before one atomic grand-reset write.
+     *
+     * The same write moves the character to its home town, as the in-game
+     * /reset does, so a level-one character is never left in a high-level map.
      */
     public function grandReset(
         string $accountId,
@@ -87,6 +91,7 @@ final readonly class SqlServerMuDevsSeason21CharacterGrandResetRepository implem
                 'MasterResetCount' => $preview->resultingGrandResets,
                 'Money' => $preview->resultingZen,
                 'LevelUpPoint' => $preview->resultingPoints,
+                ...CharacterHomeTown::columnsForClassCode($character->classCode),
             ];
 
             foreach ($this->versionProfile->statsForClass($character->classCode) as $stat) {
