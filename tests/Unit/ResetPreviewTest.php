@@ -122,7 +122,7 @@ final class ResetPreviewTest extends TestCase
         $clearedStats = new ResetProfileSettings(...[...get_object_vars($keptStats), 'clearStats' => true]);
 
         $this->assertSame(1_884, (new PreviewCharacterReset)->handle($character, $keptStats)->resultingPoints);
-        $this->assertSame(650, (new PreviewCharacterReset)->handle($character, $clearedStats)->resultingPoints);
+        $this->assertSame(650 * 5, (new PreviewCharacterReset)->handle($character, $clearedStats)->resultingPoints);
     }
 
     /**

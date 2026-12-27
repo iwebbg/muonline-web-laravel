@@ -116,7 +116,7 @@ final class MuDevsSeason21NativeCharacterOperationsTest extends TestCase
     public static function nativeOperations(): iterable
     {
         yield 'reset' => ['reset', ['ResetCount' => 101, 'cLevel' => 1, 'Leadership' => 25]];
-        yield 'paid reset' => ['paid-reset', ['ResetCount' => 105, 'cLevel' => 1, 'Leadership' => 25, 'LevelUpPoint' => 500]];
+        yield 'paid reset' => ['paid-reset', ['ResetCount' => 105, 'cLevel' => 1, 'Leadership' => 25, 'LevelUpPoint' => 500 * 105]];
         yield 'paid points' => ['paid-points', ['LevelUpPoint' => 1100]];
         yield 'grand reset' => ['grand-reset', ['MasterResetCount' => 3, 'ResetCount' => 0, 'Leadership' => 25]];
         yield 'allocation' => ['allocate', ['Leadership' => 1510, 'LevelUpPoint' => 90]];

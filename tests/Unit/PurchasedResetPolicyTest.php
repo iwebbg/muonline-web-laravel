@@ -47,11 +47,11 @@ final class PurchasedResetPolicyTest extends TestCase
 
         $restored = PurchasedResetPolicy::fromSnapshot($policy->toSnapshot());
 
-        $this->assertSame(30_500, $restored->pointsFor(7, grandResets: 3));
+        $this->assertSame((7 * 500) + 30_000, $restored->pointsFor(7, grandResets: 3));
     }
 
     /**
-     * Confirms kept stats add every reset of the package to the free points, and cleared stats set the total.
+     * Confirms kept stats add the points of one reset per reset bought, and cleared stats set the linear total.
      */
     public function test_purchase_adds_points_only_when_stats_are_kept(): void
     {
@@ -66,7 +66,7 @@ final class PurchasedResetPolicyTest extends TestCase
         $clearedStats = new PurchasedResetPolicy(...[...get_object_vars($keptStats), 'clearStats' => true]);
 
         $this->assertSame(
-            7 + 500 + 600 + 700 + (3 * 1_000),
+            7 + (3 * (100 + 1_000)),
             $keptStats->pointsAfterPurchase(currentPoints: 7, currentResets: 4, resetCount: 3, grandResets: 1),
         );
         $this->assertSame(

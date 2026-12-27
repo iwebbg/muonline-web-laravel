@@ -25,9 +25,9 @@ final class ResetProfileSettingsTest extends TestCase
     }
 
     /**
-     * Confirms that fixed policies return the configured values for every reset.
+     * Confirms a fixed policy keeps its cost and earns the same points for every reset.
      */
-    public function test_fixed_policy_keeps_cost_and_points_constant(): void
+    public function test_fixed_policy_keeps_cost_constant_and_points_linear(): void
     {
         $settings = new ResetProfileSettings(
             enabled: true,
@@ -44,7 +44,8 @@ final class ResetProfileSettingsTest extends TestCase
         );
 
         $this->assertSame(25_000_000, $settings->zenCostFor(20, vipActive: false));
-        $this->assertSame(650, $settings->pointsFor(20, grandResets: 0));
+        $this->assertSame(650 * 20, $settings->pointsFor(20, grandResets: 0));
+        $this->assertSame(650, $settings->pointsAddedByOneReset(grandResets: 0));
     }
 
     /**

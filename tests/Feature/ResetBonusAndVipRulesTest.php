@@ -118,7 +118,7 @@ final class ResetBonusAndVipRulesTest extends TestCase
             yield "{$name}: one grand reset" => [$profileClass, PointsMode::Cumulative, 10_000, 49, 1, 60_000];
             yield "{$name}: three grand resets" => [$profileClass, PointsMode::Cumulative, 10_000, 49, 3, 80_000];
             yield "{$name}: bonus off" => [$profileClass, PointsMode::Cumulative, 0, 49, 3, 50_000];
-            yield "{$name}: fixed points with bonus" => [$profileClass, PointsMode::Fixed, 10_000, 49, 3, 31_000];
+            yield "{$name}: fixed points with bonus" => [$profileClass, PointsMode::Fixed, 10_000, 49, 3, 80_000];
             yield "{$name}: hundredth reset" => [$profileClass, PointsMode::Cumulative, 10_000, 99, 0, 100_000];
         }
     }

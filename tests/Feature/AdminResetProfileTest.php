@@ -112,11 +112,15 @@ final class AdminResetProfileTest extends TestCase
             'statResetRequiredLevel' => 200,
             'statResetRequiredResets' => 25,
             'statResetZenCost' => 7_000_000,
+            'statResetPointsFromResets' => true,
+            'levelUpPointsPerLevel' => 7,
         ])->assertOk();
 
         $profile->refresh();
         $this->assertFalse($profile->stat_reset_enabled);
         $this->assertSame(7_000_000, $profile->stat_reset_zen_cost);
+        $this->assertTrue($profile->stat_reset_points_from_resets);
+        $this->assertSame(7, $profile->level_up_points_per_level);
         $this->assertSame(100, $profile->pk_clear_required_level);
     }
 

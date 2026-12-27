@@ -49,6 +49,11 @@ final readonly class PreviewCharacterStatReset
 
         $resultingPoints = $character->points + $refundedPoints;
 
+        if ($settings->statResetPointsFromResets && $refundedPoints > 0) {
+            $resultingPoints = $this->pointsFromResetsAndLevel($character, $settings);
+            $refundedPoints = $resultingPoints - $character->points;
+        }
+
         if (! $settings->statResetEnabled) {
             $blockReasons[] = StatResetBlockReason::ProfileDisabled;
         }
@@ -92,5 +97,24 @@ final readonly class PreviewCharacterStatReset
             currentStats: $currentStats,
             resultingStats: $resultingStats,
         );
+    }
+
+    /**
+     * Recalculates every free point the character should hold with base stats.
+     *
+     * Matches the in-game reset with cleared stats: the points earned by its
+     * resets (points per reset × resets, plus the lasting grand-reset bonus)
+     * and the points of every level after level 1.
+     */
+    private function pointsFromResetsAndLevel(
+        AccountCharacter $character,
+        ResetProfileSettings $settings,
+    ): int {
+        $resetPoints = $character->resets > 0
+            ? $settings->pointsFor($character->resets, $character->grandResets)
+            : 0;
+        $levelPoints = max(0, $character->level - 1) * $settings->levelUpPointsPerLevel;
+
+        return $resetPoints + $levelPoints;
     }
 }

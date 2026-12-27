@@ -16,6 +16,10 @@ final readonly class ResetProfileSettings
      * A null VIP value means the ordinary level or price also applies to active VIP characters.
      *
      * @param  int  $resetPointsPerGrandReset  Extra points every reset grants for each grand reset the character has.
+     * @param  bool  $statResetPointsFromResets  When on, a stat reset sets the free points from the
+     *                                           reset formula and the level instead of refunding the points spent on stats.
+     * @param  int  $levelUpPointsPerLevel  Points the game server gives per level after level 1, used
+     *                                      by a stat reset that recalculates points from resets.
      */
     public function __construct(
         public bool $enabled,
@@ -63,6 +67,8 @@ final readonly class ResetProfileSettings
         public ?int $vipBaseZenCost = null,
         public ?int $grandResetVipRequiredLevel = null,
         public ?int $grandResetVipBaseZenCost = null,
+        public bool $statResetPointsFromResets = false,
+        public int $levelUpPointsPerLevel = 5,
     ) {}
 
     /**
@@ -116,6 +122,8 @@ final readonly class ResetProfileSettings
             vipBaseZenCost: null,
             grandResetVipRequiredLevel: null,
             grandResetVipBaseZenCost: null,
+            statResetPointsFromResets: false,
+            levelUpPointsPerLevel: 5,
         );
     }
 
@@ -218,11 +226,22 @@ final readonly class ResetProfileSettings
     }
 
     /**
-     * Calculates the level-up points after a reset, including the lasting grand-reset bonus.
+     * Returns the free points of a character whose stats were cleared at this reset number.
+     *
+     * Every reset up to this one gives back its points, plus the lasting grand-reset bonus.
      */
     public function pointsFor(int $resetNumber, int $grandResets): int
     {
         return $this->pointsMode->pointsFor($resetNumber, $this->pointsPerReset)
+            + $this->grandResetBonusPointsFor($grandResets);
+    }
+
+    /**
+     * Returns the points one reset adds to a character that keeps its stats.
+     */
+    public function pointsAddedByOneReset(int $grandResets): int
+    {
+        return $this->pointsMode->pointsAddedByOneReset($this->pointsPerReset)
             + $this->grandResetBonusPointsFor($grandResets);
     }
 
@@ -287,6 +306,8 @@ final readonly class ResetProfileSettings
             'vipBaseZenCost' => $this->vipBaseZenCost,
             'grandResetVipRequiredLevel' => $this->grandResetVipRequiredLevel,
             'grandResetVipBaseZenCost' => $this->grandResetVipBaseZenCost,
+            'statResetPointsFromResets' => $this->statResetPointsFromResets,
+            'levelUpPointsPerLevel' => $this->levelUpPointsPerLevel,
         ];
     }
 
@@ -343,6 +364,8 @@ final readonly class ResetProfileSettings
             'vip_base_zen_cost' => $this->vipBaseZenCost,
             'grand_reset_vip_required_level' => $this->grandResetVipRequiredLevel,
             'grand_reset_vip_base_zen_cost' => $this->grandResetVipBaseZenCost,
+            'stat_reset_points_from_resets' => $this->statResetPointsFromResets,
+            'level_up_points_per_level' => $this->levelUpPointsPerLevel,
         ];
     }
 }

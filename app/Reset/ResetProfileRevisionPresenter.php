@@ -42,6 +42,8 @@ final class ResetProfileRevisionPresenter
         'statResetRequiredLevel' => 'stat_reset_required_level',
         'statResetRequiredResets' => 'stat_reset_required_resets',
         'statResetZenCost' => 'stat_reset_zen_cost',
+        'statResetPointsFromResets' => 'stat_reset_points_from_resets',
+        'levelUpPointsPerLevel' => 'level_up_points_per_level',
         'pkClearEnabled' => 'pk_clear_enabled',
         'pkClearRequiredLevel' => 'pk_clear_required_level',
         'pkClearBaseZenCost' => 'pk_clear_base_zen_cost',
