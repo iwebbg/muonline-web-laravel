@@ -27,6 +27,7 @@ use Illuminate\Database\Eloquent\Model;
     'hosting_banner_enabled',
     'web_client_url',
     'launch_at',
+    'terms_of_sale_page_id',
     'revision',
     'updated_by_administrator_id',
 ])]
@@ -45,6 +46,7 @@ final class WebsiteSetting extends Model
             'require_email_verification' => 'boolean',
             'hosting_banner_enabled' => 'boolean',
             'launch_at' => 'immutable_datetime',
+            'terms_of_sale_page_id' => 'integer',
         ];
     }
 }

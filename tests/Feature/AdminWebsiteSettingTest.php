@@ -6,6 +6,7 @@ use App\Admin\Audit\AuditLogReader;
 use App\Admin\Authorization\AdministratorPermission;
 use App\Models\Administrator;
 use App\Models\GameServer;
+use App\Models\NewsPost;
 use App\Models\WebsiteSetting;
 use App\Models\WebsiteSettingRevision;
 use App\Themes\ThemeManager;
@@ -93,6 +94,67 @@ final class AdminWebsiteSettingTest extends TestCase
             ->assertRedirect()->assertSessionHasNoErrors();
         $this->assertFalse($settings->fresh()->registration_enabled);
         $this->assertTrue($settings->fresh()->require_email_verification);
+    }
+
+    /**
+     * Saves the chosen Terms of Sale page by id, shows it in the history and links it in the footer.
+     */
+    public function test_terms_of_sale_page_is_saved_by_id_with_revision_history(): void
+    {
+        $administrator = Administrator::factory()->create();
+        $page = NewsPost::factory()->page()->published()->create([
+            'slug' => 'terms-of-sale',
+            'title_en' => 'Terms of Sale',
+        ]);
+
+        $this->actingAs($administrator, 'admin')
+            ->get(route('admin.website-settings.edit'))
+            ->assertOk()
+            ->assertSee('name="terms_of_sale_page_id"', false)
+            ->assertSee('Terms of Sale · /pages/terms-of-sale');
+        $this->put(route('admin.website-settings.update'), [
+            ...$this->settingsPayload(),
+            'terms_of_sale_page_id' => (string) $page->getKey(),
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertSame($page->getKey(), WebsiteSetting::query()->sole()->terms_of_sale_page_id);
+        $revision = WebsiteSettingRevision::query()->sole();
+        $this->assertNull($revision->before_snapshot['terms_of_sale_page_id']);
+        $this->assertSame($page->getKey(), $revision->after_snapshot['terms_of_sale_page_id']);
+        $this->get(route('admin.website-settings.edit'))
+            ->assertOk()
+            ->assertSee('Terms of Sale page')
+            ->assertSee('#'.$page->getKey().' · Terms of Sale');
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('href="'.route('pages.show', 'terms-of-sale').'"', false);
+
+        $this->put(route('admin.website-settings.update'), [...$this->settingsPayload(), 'revision' => 1])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame($page->getKey(), WebsiteSetting::query()->sole()->terms_of_sale_page_id);
+    }
+
+    /**
+     * Rejects a Terms of Sale choice that is a news post, a draft page or an unknown id.
+     */
+    public function test_terms_of_sale_page_must_be_a_published_page(): void
+    {
+        $administrator = Administrator::factory()->create();
+        $newsPost = NewsPost::factory()->published()->create();
+        $draftPage = NewsPost::factory()->page()->create();
+
+        foreach ([$newsPost->getKey(), $draftPage->getKey(), 999_999, 'terms-of-sale'] as $invalidPageId) {
+            $this->actingAs($administrator, 'admin')
+                ->put(route('admin.website-settings.update'), [
+                    ...$this->settingsPayload(),
+                    'terms_of_sale_page_id' => (string) $invalidPageId,
+                ])->assertSessionHasErrors('terms_of_sale_page_id');
+        }
+
+        $this->assertDatabaseCount('website_settings', 0);
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('Terms of Sale');
     }
 
     /**

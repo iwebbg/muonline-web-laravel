@@ -66,6 +66,29 @@ final class NewsPageTest extends TestCase
     }
 
     /**
+     * Confirms addresses in an article body become links while its excerpt in the list stays plain text.
+     */
+    public function test_article_body_links_addresses_and_list_excerpt_stays_plain(): void
+    {
+        NewsPost::factory()->published()->create([
+            'slug' => 'patch-notes',
+            'title_en' => 'Patch notes',
+            'excerpt_en' => 'Download https://example.com/patch today.',
+            'body_en' => "New client: https://example.com/patch?v=2&os=win.\n<script>alert(1)</script>",
+        ]);
+
+        $this->get(route('news.show', 'patch-notes'))
+            ->assertOk()
+            ->assertSee('<a href="https://example.com/patch?v=2&amp;os=win" rel="noopener noreferrer nofollow" target="_blank">', false)
+            ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
+            ->assertDontSee('<script>alert(1)</script>', false);
+        $this->get(route('news.index'))
+            ->assertOk()
+            ->assertSee('Download https://example.com/patch today.')
+            ->assertDontSee('<a href="https://example.com/patch"', false);
+    }
+
+    /**
      * Confirms only currently published articles appear in public routes.
      */
     public function test_public_news_hides_drafts_and_future_articles(): void

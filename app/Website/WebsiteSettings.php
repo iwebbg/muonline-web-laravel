@@ -33,6 +33,7 @@ final readonly class WebsiteSettings
         public bool $hostingBannerEnabled = true,
         public ?string $webClientUrl = null,
         public ?CarbonImmutable $launchAt = null,
+        public ?int $termsOfSalePageId = null,
     ) {}
 
     /**
@@ -85,6 +86,7 @@ final readonly class WebsiteSettings
             hostingBannerEnabled: $setting->hosting_banner_enabled ?? true,
             webClientUrl: self::nullable($setting->web_client_url),
             launchAt: $setting->launch_at,
+            termsOfSalePageId: $setting->terms_of_sale_page_id,
         );
     }
 
@@ -162,7 +164,7 @@ final readonly class WebsiteSettings
     /**
      * Converts the typed values into application-owned persistence columns.
      *
-     * @return array<string, string|bool|null>
+     * @return array<string, string|int|bool|null>
      */
     public function toPersistenceArray(): array
     {
@@ -185,6 +187,7 @@ final readonly class WebsiteSettings
             'hosting_banner_enabled' => $this->hostingBannerEnabled,
             'web_client_url' => $this->webClientUrl,
             'launch_at' => $this->launchAt?->utc()->format('Y-m-d H:i:s'),
+            'terms_of_sale_page_id' => $this->termsOfSalePageId,
         ];
     }
 

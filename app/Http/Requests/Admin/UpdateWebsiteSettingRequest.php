@@ -3,6 +3,8 @@
 namespace App\Http\Requests\Admin;
 
 use App\Admin\Authorization\AdministratorPermission;
+use App\Content\NewsPostStatus;
+use App\Content\NewsPostType;
 use App\Content\PublicationTime;
 use App\Models\Administrator;
 use App\Themes\ThemeManager;
@@ -43,6 +45,15 @@ final class UpdateWebsiteSettingRequest extends FormRequest
             'hosting_banner_enabled' => ['sometimes', 'boolean'],
             'web_client_url' => ['sometimes', 'nullable', 'string', 'max:255', 'url:https'],
             'launch_at' => ['sometimes', 'nullable', 'date_format:Y-m-d\TH:i'],
+            'terms_of_sale_page_id' => [
+                'sometimes',
+                'nullable',
+                'integer',
+                Rule::exists('news_posts', 'id')
+                    ->where('type', NewsPostType::Page->value)
+                    ->where('status', NewsPostStatus::Published->value)
+                    ->whereNull('deleted_at'),
+            ],
             'brand_title' => ['nullable', 'string', 'max:80'],
             'brand_subtitle' => ['nullable', 'string', 'max:120'],
             'home_title_en' => ['nullable', 'string', 'max:160'],
@@ -93,6 +104,9 @@ final class UpdateWebsiteSettingRequest extends FormRequest
             launchAt: $this->has('launch_at')
                 ? $this->launchAt()
                 : $currentSettings->launchAt,
+            termsOfSalePageId: $this->has('terms_of_sale_page_id')
+                ? $this->termsOfSalePageId()
+                : $currentSettings->termsOfSalePageId,
         );
     }
 
@@ -102,6 +116,20 @@ final class UpdateWebsiteSettingRequest extends FormRequest
     public function expectedRevision(): int
     {
         return $this->integer('revision');
+    }
+
+    /**
+     * Returns the chosen Terms of Sale page id, or null when the select was left empty.
+     */
+    private function termsOfSalePageId(): ?int
+    {
+        $pageId = $this->validated('terms_of_sale_page_id');
+
+        if ($pageId === null || $pageId === '') {
+            return null;
+        }
+
+        return (int) $pageId;
     }
 
     /**
