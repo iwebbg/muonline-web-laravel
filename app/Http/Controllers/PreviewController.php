@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Auth\GameAccount;
 use App\Content\EventGuideLinks;
 use App\Content\NewsPostStatus;
 use App\Content\NewsPostType;
@@ -14,6 +15,7 @@ use App\Game\Rankings\WeeklyContestBoard;
 use App\HallOfFame\HallOfFameBoard;
 use App\Models\NewsPost;
 use App\Models\SocialLink;
+use App\Polls\PollBoard;
 use App\Referrals\InviteProgram;
 use App\Servers\GameServerDirectory;
 use DateTimeImmutable;
@@ -42,6 +44,7 @@ class PreviewController extends Controller
         private readonly EventGuideLinks $eventGuideLinks,
         private readonly InviteProgram $inviteProgram,
         private readonly WeeklyContestBoard $weeklyContestBoard,
+        private readonly PollBoard $pollBoard,
     ) {}
 
     /**
@@ -99,6 +102,7 @@ class PreviewController extends Controller
             'hallOfFame' => $this->hallOfFameSummary(),
             'inviteProgram' => $this->inviteProgram->homeSummary(),
             'weeklyContest' => $this->weeklyContestBoard->homeSummary(),
+            'pollCard' => $this->pollBoard->cardFor($this->signedInAccount()),
         ]);
     }
 
@@ -171,5 +175,15 @@ class PreviewController extends Controller
             'eventServerNow' => $serverNow->format(DATE_ATOM),
             'eventTimezone' => $eventTimezone->getName(),
         ];
+    }
+
+    /**
+     * Returns the signed-in game account, or null for a guest.
+     */
+    private function signedInAccount(): ?GameAccount
+    {
+        $account = auth('web')->user();
+
+        return $account instanceof GameAccount ? $account : null;
     }
 }

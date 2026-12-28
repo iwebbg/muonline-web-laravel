@@ -85,6 +85,10 @@
             <x-account-battle-core-panel :snapshot="$battleCore" />
         @endif
 
+        @if ($pollCard !== null)
+            <x-poll-card :poll="$pollCard" class="mt-6" />
+        @endif
+
         @if ($nativeIdentityServices)
             <p class="panel-card mt-6 p-4 text-sm text-silver">{{ __('ui.account.native_identity_help') }}</p>
         @endif
