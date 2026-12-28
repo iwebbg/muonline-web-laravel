@@ -320,6 +320,12 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(5)->by($limiterKey);
         });
 
+        RateLimiter::for('poll-vote', function (Request $request): Limit {
+            $accountId = (string) ($request->user()?->getAuthIdentifier() ?? 'guest');
+
+            return Limit::perMinute(10)->by(Str::transliterate($accountId.'|'.$request->ip()));
+        });
+
         RateLimiter::for('vote-claim', function (Request $request): Limit {
             $accountId = (string) ($request->user()?->getAuthIdentifier() ?? 'guest');
             $limiterKey = Str::transliterate($accountId.'|'.$request->ip());

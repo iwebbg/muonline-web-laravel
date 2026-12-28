@@ -285,6 +285,12 @@
         </section>
     </div>
 
+    @if ($pollCard !== null)
+        <div class="shell py-10">
+            <x-poll-card :poll="$pollCard" />
+        </div>
+    @endif
+
     @if ($weeklyContest !== [])
         <x-weekly-contest-home :events="$weeklyContest" />
     @endif
