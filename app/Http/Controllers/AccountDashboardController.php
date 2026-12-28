@@ -27,6 +27,7 @@ use App\Models\VipPurchase;
 use App\Models\WebStorageItem;
 use App\Modules\ModuleManager;
 use App\Modules\ServerModule;
+use App\Polls\PollBoard;
 use App\Shop\EconomySettingReader;
 use App\WebStorage\WebStorageContext;
 use App\WebStorage\WebStorageItemStatus;
@@ -54,6 +55,7 @@ final class AccountDashboardController extends Controller
         private readonly GensMembershipRepository $gensMembershipRepository,
         private readonly LuckyCoinBalanceRepository $luckyCoinBalanceRepository,
         private readonly AccountCreditsBalanceReader $creditsBalanceReader,
+        private readonly PollBoard $pollBoard,
         private readonly AccountInGameCheck $accountInGameCheck,
         private readonly ?GameCurrencyBalanceRepository $currencyBalanceRepository = null,
         private readonly ?BattleCoreReadRepository $battleCoreReadRepository = null,
@@ -278,6 +280,7 @@ final class AccountDashboardController extends Controller
 
         return view('account.dashboard', [
             'account' => $account,
+            'pollCard' => $this->pollBoard->cardFor($account),
             'characters' => $characters,
             'walletBalance' => $walletBalance,
             'luckyCoinBalance' => $luckyCoinBalance,
