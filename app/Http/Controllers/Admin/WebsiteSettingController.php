@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Content\NewsPostStatus;
+use App\Content\NewsPostType;
 use App\Exceptions\WebsiteSettingRevisionConflict;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateWebsiteSettingRequest;
 use App\Models\Administrator;
+use App\Models\NewsPost;
 use App\Models\SocialLink;
 use App\Models\WebsiteSettingRevision;
 use App\Themes\ThemeManager;
@@ -50,6 +53,11 @@ final class WebsiteSettingController extends Controller
                 : Storage::disk('public')->url($settings->ogImagePath),
             'recentRevisions' => $revisionPresenter->present($recentRevisions),
             'availableThemes' => $themes->available(),
+            'termsOfSalePages' => NewsPost::query()
+                ->where('type', NewsPostType::Page)
+                ->where('status', NewsPostStatus::Published)
+                ->orderBy('title_en')
+                ->get(['id', 'slug', 'title_en', 'title_bg']),
         ]);
     }
 

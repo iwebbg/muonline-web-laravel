@@ -4,8 +4,10 @@ namespace Tests\Feature;
 
 use App\Auth\GameAccount;
 use App\Models\AccountWallet;
+use App\Models\CreditPackage;
 use App\Models\WalletTransaction;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Tests\Support\InteractsWithTermsOfSale;
 use Tests\TestCase;
 
 /**
@@ -13,6 +15,7 @@ use Tests\TestCase;
  */
 final class AccountCreditPageTest extends TestCase
 {
+    use InteractsWithTermsOfSale;
     use LazilyRefreshDatabase;
 
     /**
@@ -63,6 +66,46 @@ final class AccountCreditPageTest extends TestCase
             ->assertDontSee('<script>alert("private-wallet")</script>', false)
             ->assertSee('&lt;script&gt;', false)
             ->assertDontSee('Other account private transaction');
+    }
+
+    /**
+     * Confirms the purchase form asks for the consent and links the selected Terms of Sale page.
+     */
+    public function test_purchase_form_requires_consent_linked_to_terms_of_sale(): void
+    {
+        config()->set('services.payments.revolut_tag', ['enabled' => true, 'tag' => '@server']);
+        $this->publishTermsOfSale();
+        CreditPackage::factory()->create();
+
+        $response = $this
+            ->actingAs($this->account('owner'))
+            ->get(route('account.credits.index'));
+
+        $response
+            ->assertOk()
+            ->assertSee('name="immediate_delivery_consent" value="1"', false)
+            ->assertSee('I want the credits delivered immediately and I accept that once delivery starts I lose my 14-day right of withdrawal (')
+            ->assertSee('<a href="'.route('pages.show', 'terms-of-sale').'"', false)
+            ->assertDontSee('the Terms of Sale have not been published');
+    }
+
+    /**
+     * Confirms the page explains that buying is off while no Terms of Sale page is selected.
+     */
+    public function test_purchase_form_is_hidden_without_terms_of_sale(): void
+    {
+        config()->set('services.payments.revolut_tag', ['enabled' => true, 'tag' => '@server']);
+        CreditPackage::factory()->create();
+
+        $response = $this
+            ->actingAs($this->account('owner'))
+            ->get(route('account.credits.index'));
+
+        $response
+            ->assertOk()
+            ->assertSee('Credit purchases are not available yet because the Terms of Sale have not been published.')
+            ->assertDontSee('name="immediate_delivery_consent"', false)
+            ->assertDontSee('name="provider"', false);
     }
 
     /**

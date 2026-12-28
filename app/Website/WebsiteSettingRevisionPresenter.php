@@ -2,6 +2,7 @@
 
 namespace App\Website;
 
+use App\Models\NewsPost;
 use App\Models\WebsiteSettingRevision;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
@@ -31,6 +32,7 @@ final class WebsiteSettingRevisionPresenter
         'hosting_banner_enabled' => 'website_hosting_banner_enabled',
         'web_client_url' => 'website_web_client_url',
         'launch_at' => 'website_launch_at',
+        'terms_of_sale_page_id' => 'website_terms_of_sale_page',
     ];
 
     /** @var list<string> */
@@ -123,10 +125,28 @@ final class WebsiteSettingRevisionPresenter
                 ->format('Y-m-d H:i');
         }
 
+        if ($field === 'terms_of_sale_page_id' && is_int($value)) {
+            return $this->pageLabel($value);
+        }
+
         if (in_array($field, self::ASSET_FIELDS, true) && is_string($value)) {
             return basename($value);
         }
 
         return (string) $value;
+    }
+
+    /**
+     * Names a page by its id and current title, keeping the id when the page is gone.
+     */
+    private function pageLabel(int $pageId): string
+    {
+        $page = NewsPost::withTrashed()->find($pageId);
+
+        if (! $page instanceof NewsPost) {
+            return '#'.$pageId;
+        }
+
+        return '#'.$pageId.' · '.$page->localizedTitle(app()->getLocale());
     }
 }

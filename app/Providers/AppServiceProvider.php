@@ -47,6 +47,7 @@ use App\Installation\SqlServerGameDatabaseInstaller;
 use App\Modules\ModuleManager;
 use App\Servers\CurrentGameServer;
 use App\Themes\ThemeManager;
+use App\Website\TermsOfSalePage;
 use App\Website\VisitorAnalytics;
 use App\Website\WebsiteSettings;
 use App\Website\WebsiteSettingsManager;
@@ -226,6 +227,7 @@ class AppServiceProvider extends ServiceProvider
                 }
 
                 $view->with('visitorAnalytics', VisitorAnalytics::fromConfiguration());
+                $view->with('termsOfSaleUrl', $this->app->make(TermsOfSalePage::class)->url());
                 $view->with(
                     'websiteLogoUrl',
                     $websiteSettings->logoPath === null

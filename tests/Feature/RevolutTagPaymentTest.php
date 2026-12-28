@@ -21,11 +21,13 @@ use App\Payments\PaymentProvider;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\TestWith;
+use Tests\Support\InteractsWithTermsOfSale;
 use Tests\TestCase;
 
 /** Verifies manual transfer instructions, review authorization and exactly-once Credits. */
 final class RevolutTagPaymentTest extends TestCase
 {
+    use InteractsWithTermsOfSale;
     use LazilyRefreshDatabase;
 
     /** Keeps the manual provider hidden unless both configuration values are valid. */
@@ -50,10 +52,11 @@ final class RevolutTagPaymentTest extends TestCase
         $this->app->instance(GameVersionProfile::class, new $profileClass);
         config()->set('services.payments.revolut_tag', ['enabled' => true, 'tag' => '@server']);
         Http::preventStrayRequests();
+        $this->publishTermsOfSale();
         $package = CreditPackage::factory()->create(['credits' => 1200, 'price_minor' => 999, 'currency' => 'EUR']);
         $this->actingAs($this->account())->withSession(['_token' => 'payment-token']);
         $response = $this->post(route('account.credit-packages.purchase', $package), [
-            '_token' => 'payment-token', 'provider' => 'revolut_tag',
+            '_token' => 'payment-token', 'provider' => 'revolut_tag', 'immediate_delivery_consent' => '1',
         ]);
         $payment = CreditPayment::query()->sole();
         $response->assertRedirect(route('account.revolut-tag.show', $payment));

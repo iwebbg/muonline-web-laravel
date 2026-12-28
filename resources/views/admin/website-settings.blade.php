@@ -74,6 +74,16 @@
                                 <input type="datetime-local" name="launch_at" value="{{ old('launch_at', $settings->launchAt !== null ? $publicationTime->forAdministratorInput($settings->launchAt) : '') }}">
                                 <small>{{ __('ui.admin.website_launch_at_help', ['timezone' => config('game.content_timezone')]) }}</small>
                             </label>
+                            <label class="field-group">
+                                <span>{{ __('ui.admin.website_terms_of_sale_page') }}</span>
+                                <select name="terms_of_sale_page_id">
+                                    <option value="">{{ __('ui.admin.website_terms_of_sale_page_none') }}</option>
+                                    @foreach ($termsOfSalePages as $termsOfSalePage)
+                                        <option value="{{ $termsOfSalePage->getKey() }}" @selected((string) old('terms_of_sale_page_id', $settings->termsOfSalePageId) === (string) $termsOfSalePage->getKey())>{{ $termsOfSalePage->localizedTitle(app()->getLocale()) }} · /pages/{{ $termsOfSalePage->slug }}</option>
+                                    @endforeach
+                                </select>
+                                <small>{{ __('ui.admin.website_terms_of_sale_page_help') }}</small>
+                            </label>
                         </div>
                     </section>
 
