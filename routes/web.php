@@ -69,6 +69,7 @@ use App\Http\Controllers\Admin\ModerationController;
 use App\Http\Controllers\Admin\ModuleProfileController;
 use App\Http\Controllers\Admin\MuDevsSeason21WarehouseController;
 use App\Http\Controllers\Admin\NewsPostController as AdminNewsPostController;
+use App\Http\Controllers\Admin\PollController as AdminPollController;
 use App\Http\Controllers\Admin\ShopOfferController as AdminShopOfferController;
 use App\Http\Controllers\Admin\ShopRewardGrantController;
 use App\Http\Controllers\Admin\SocialLinkController;
@@ -95,6 +96,7 @@ use App\Http\Controllers\MarketingUnsubscribeController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\PaymentWebhookController;
+use App\Http\Controllers\PollVoteController;
 use App\Http\Controllers\PreviewController;
 use App\Http\Controllers\RankingsController;
 use App\Http\Controllers\ReadinessController;
@@ -249,6 +251,9 @@ Route::middleware('guest')->group(function (): void {
 Route::middleware(['auth', 'demo:account'])->group(function (): void {
     Route::get('/account', AccountDashboardController::class)
         ->name('account.dashboard');
+    Route::post('/polls/{poll}/votes', PollVoteController::class)
+        ->middleware(['demo:blocked', 'throttle:poll-vote'])
+        ->name('polls.votes.store');
     Route::get('/account/credits', CreditController::class)
         ->middleware('module.enabled:'.ServerModule::Credits->value)
         ->name('account.credits.index');
@@ -655,6 +660,18 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                     ->name('news-posts.update');
                 Route::delete('/content/news/{newsPost}', [AdminNewsPostController::class, 'destroy'])
                     ->name('news-posts.destroy');
+                Route::get('/content/polls', [AdminPollController::class, 'index'])
+                    ->name('polls.index');
+                Route::post('/content/polls', [AdminPollController::class, 'store'])
+                    ->name('polls.store');
+                Route::get('/content/polls/{poll}/edit', [AdminPollController::class, 'edit'])
+                    ->name('polls.edit');
+                Route::put('/content/polls/{poll}', [AdminPollController::class, 'update'])
+                    ->name('polls.update');
+                Route::post('/content/polls/{poll}/close', [AdminPollController::class, 'close'])
+                    ->name('polls.close');
+                Route::get('/content/polls/{poll}/results', [AdminPollController::class, 'results'])
+                    ->name('polls.results');
                 Route::get('/content/downloads', [AdminDownloadController::class, 'index'])
                     ->name('downloads.index');
                 Route::post('/content/downloads', [AdminDownloadController::class, 'store'])
