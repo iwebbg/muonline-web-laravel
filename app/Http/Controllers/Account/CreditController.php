@@ -21,6 +21,7 @@ use App\Models\WalletTransaction;
 use App\Payments\CreditPackageStatus;
 use App\Payments\PaymentGatewayManager;
 use App\Shop\EconomySettingReader;
+use App\Website\TermsOfSalePage;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -42,6 +43,7 @@ final class CreditController extends Controller
         ItemExchangeMatcher $itemExchangeMatcher,
         CreditExchangeOfferPresenter $offerPresenter,
         AccountCreditsBalanceReader $creditsBalanceReader,
+        TermsOfSalePage $termsOfSalePage,
     ): View {
         $account = $request->user();
 
@@ -116,6 +118,7 @@ final class CreditController extends Controller
             'transactions' => $transactions,
             'packages' => CreditPackage::query()->where('status', CreditPackageStatus::Published)->orderBy('sort_order')->get(),
             'providers' => $gateways->enabledProviders(),
+            'termsOfSaleUrl' => $termsOfSalePage->url(),
             'payments' => CreditPayment::query()->where('account_id', $account->username)->latest('id')->limit(10)->get(),
             'economySettings' => $economySettings,
             'exchangeOffers' => $presentedExchangeOffers,

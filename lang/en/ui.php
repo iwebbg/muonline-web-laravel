@@ -475,6 +475,18 @@ return [
             'idempotency_conflict' => 'This confirmation key was already used for another transfer.',
         ],
     ],
+    'credit_receipt' => [
+        'mail_subject' => 'Your credits have been delivered',
+        'mail_heading' => 'Your credits have been delivered',
+        'mail_intro' => 'Thank you for your purchase. The credits below have been added to your account.',
+        'package' => 'Package',
+        'credits' => 'Credits',
+        'price' => 'Price',
+        'date' => 'Date',
+        'payment_id' => 'Payment ID',
+        'consent_intro' => 'When you bought the credits you confirmed:',
+        'terms_link' => 'Terms of Sale:',
+    ],
     'polls' => [
         'kicker' => 'Community poll',
         'ends_at' => 'Voting ends :time',
@@ -500,6 +512,7 @@ return [
         ],
     ],
     'footer' => [
+        'terms_of_sale' => 'Terms of Sale',
         'created_by' => 'Website created by',
         'legal_navigation' => 'Legal information',
         'cookies' => 'Cookies',
@@ -880,6 +893,10 @@ return [
         'delivery_pending' => 'Delivery is still pending. Your selected item remains safe in Rewards.',
     ],
     'account' => [
+        'credits_immediate_delivery_consent' => 'I want the credits delivered immediately and I accept that once delivery starts I lose my 14-day right of withdrawal (:terms).',
+        'credits_terms_of_sale' => 'Terms of Sale',
+        'credits_terms_unavailable' => 'Credit purchases are not available yet because the Terms of Sale have not been published. Please try again later.',
+        'credits_consent_required' => 'To buy credits, confirm that you want them delivered immediately and accept the Terms of Sale.',
         'battle_core_heading' => 'Inter-server participation',
         'pending_purchases_heading' => 'Unfinished character purchases',
         'pending_purchases_help' => 'Resume the original purchase to confirm its saved result. The same purchase is charged and applied once. Resolve it before starting another purchase for this character.',
@@ -1901,6 +1918,9 @@ return [
         ],
     ],
     'admin' => [
+        'website_terms_of_sale_page' => 'Terms of Sale page',
+        'website_terms_of_sale_page_none' => 'No page selected',
+        'website_terms_of_sale_page_help' => 'A published page with your Terms of Sale. Credit purchases are refused until one is selected, and the footer links to it.',
         'polls_nav' => 'Polls',
         'polls_title' => 'Polls',
         'polls_heading' => 'Account polls',

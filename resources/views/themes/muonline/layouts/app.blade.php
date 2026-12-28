@@ -188,6 +188,9 @@
                     <a href="{{ route('pages.show', 'cookies') }}" class="transition hover:text-gold">{{ __('ui.footer.cookies') }}</a>
                     <a href="{{ route('pages.show', 'privacy-policy') }}" class="transition hover:text-gold">{{ __('ui.footer.privacy') }}</a>
                     <a href="{{ route('pages.show', 'terms-of-use') }}" class="transition hover:text-gold">{{ __('ui.footer.terms') }}</a>
+                    @if ($termsOfSaleUrl ?? null)
+                        <a href="{{ $termsOfSaleUrl }}" class="transition hover:text-gold">{{ __('ui.footer.terms_of_sale') }}</a>
+                    @endif
                     @if ($visitorAnalytics->isConfigured())
                         <button type="button" class="transition hover:text-gold" x-on:click="openCookieNotice">{{ __('ui.footer.cookie_settings') }}</button>
                     @endif

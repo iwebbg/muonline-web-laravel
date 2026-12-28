@@ -15,7 +15,7 @@
         </header>
 
         <div class="panel-card mt-8 p-6 text-base leading-8 text-silver sm:p-9">
-            {!! nl2br(e($page->localizedBody(app()->getLocale()))) !!}
+            {!! nl2br(\App\Content\TextLinkifier::linkify(e($page->localizedBody(app()->getLocale())))) !!}
         </div>
     </article>
 @endsection

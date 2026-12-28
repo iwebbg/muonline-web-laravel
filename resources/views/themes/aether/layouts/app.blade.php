@@ -271,6 +271,9 @@
                     <a href="{{ route('pages.show', 'cookies') }}">{{ __('ui.footer.cookies') }}</a>
                     <a href="{{ route('pages.show', 'privacy-policy') }}">{{ __('ui.footer.privacy') }}</a>
                     <a href="{{ route('pages.show', 'terms-of-use') }}">{{ __('ui.footer.terms') }}</a>
+                    @if ($termsOfSaleUrl ?? null)
+                        <a href="{{ $termsOfSaleUrl }}">{{ __('ui.footer.terms_of_sale') }}</a>
+                    @endif
                     @if ($visitorAnalytics->isConfigured())
                         <button type="button" class="text-left" x-on:click="openCookieNotice">{{ __('ui.footer.cookie_settings') }}</button>
                     @endif

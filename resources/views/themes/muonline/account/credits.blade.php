@@ -34,6 +34,8 @@
                 <p class="mt-3 max-w-2xl text-sm leading-6 text-silver">{{ __('ui.account.credits_purchase_help') }}</p>
                 @if ($providers === [])
                     <p class="mt-5 rounded-xl border border-white/8 bg-black/20 p-4 text-sm text-steel">{{ __('ui.account.credits_no_providers') }}</p>
+                @elseif ($termsOfSaleUrl === null)
+                    <p class="mt-5 rounded-xl border border-amber-300/20 bg-amber-300/8 p-4 text-sm text-amber-100" role="status">{{ __('ui.account.credits_terms_unavailable') }}</p>
                 @else
                     <div class="mt-5 grid gap-4 sm:grid-cols-2">
                         @forelse ($packages as $package)
@@ -41,9 +43,15 @@
                                 <h3 class="text-lg font-semibold text-white">{{ $package->localizedTitle() }}</h3>
                                 <p class="mt-3 font-display text-3xl text-gold">{{ number_format($package->credits) }} Credits</p>
                                 <p class="mt-1 text-sm text-silver">{{ number_format($package->price_minor / 100, 2) }} {{ $package->currency }}</p>
-                                <form method="POST" action="{{ route('account.credit-packages.purchase', $package) }}" class="mt-5 flex gap-3">@csrf
-                                    <select name="provider" class="min-w-0 flex-1" required>@foreach ($providers as $provider)<option value="{{ $provider->value }}">{{ $provider->label() }}</option>@endforeach</select>
-                                    <button class="button button-primary">{{ __('ui.account.credits_buy') }}</button>
+                                <form method="POST" action="{{ route('account.credit-packages.purchase', $package) }}" class="mt-5 grid gap-3">@csrf
+                                    <div class="flex gap-3">
+                                        <select name="provider" class="min-w-0 flex-1" required>@foreach ($providers as $provider)<option value="{{ $provider->value }}">{{ $provider->label() }}</option>@endforeach</select>
+                                        <button class="button button-primary">{{ __('ui.account.credits_buy') }}</button>
+                                    </div>
+                                    <label class="flex items-start gap-3 text-xs leading-5 text-silver">
+                                        <input type="checkbox" name="immediate_delivery_consent" value="1" class="mt-0.5 shrink-0" required>
+                                        <span>{!! __('ui.account.credits_immediate_delivery_consent', ['terms' => '<a href="'.e($termsOfSaleUrl).'" class="text-gold underline hover:text-amber-200" target="_blank" rel="noopener">'.e(__('ui.account.credits_terms_of_sale')).'</a>']) !!}</span>
+                                    </label>
                                 </form>
                             </article>
                         @empty

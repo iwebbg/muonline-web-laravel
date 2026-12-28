@@ -7,6 +7,7 @@ use App\Models\CreditPackage;
 use App\Models\CreditPayment;
 use App\Payments\CreditPackageStatus;
 use App\Payments\CreditPaymentStatus;
+use App\Payments\Data\CreditPurchaseConsent;
 use App\Payments\PaymentGatewayManager;
 use App\Payments\PaymentProvider;
 use Illuminate\Support\Str;
@@ -17,7 +18,10 @@ final readonly class CreateCreditCheckout
 {
     public function __construct(private PaymentGatewayManager $gateways) {}
 
-    public function execute(GameAccount $account, CreditPackage $package, PaymentProvider $provider): CreditPayment
+    /**
+     * Creates the pending payment with the buyer's consent and opens the provider checkout.
+     */
+    public function execute(GameAccount $account, CreditPackage $package, PaymentProvider $provider, CreditPurchaseConsent $consent): CreditPayment
     {
         if ($package->status !== CreditPackageStatus::Published) {
             throw new RuntimeException('The Credits package is not available.');
@@ -38,6 +42,7 @@ final readonly class CreateCreditCheckout
             'credits' => $package->credits,
             'amount_minor' => $package->price_minor,
             'currency' => $package->currency,
+            ...$consent->toPaymentAttributes(),
         ]);
 
         try {

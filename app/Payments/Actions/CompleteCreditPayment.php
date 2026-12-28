@@ -7,10 +7,16 @@ use App\Economy\WalletCurrency;
 use App\Economy\WalletTransactionType;
 use App\Models\CreditPayment;
 use App\Payments\CreditPaymentStatus;
+use App\Payments\SendCreditPaymentConfirmation;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
-/** Reconciles a verified provider result and credits the wallet exactly once. */
+/**
+ * Reconciles a verified provider result and credits the wallet exactly once.
+ *
+ * The first credit also queues the buyer's confirmation e-mail, after the
+ * transaction commits.
+ */
 final readonly class CompleteCreditPayment
 {
     /** Receives the shared audited wallet adjustment boundary. */
@@ -56,6 +62,7 @@ final readonly class CompleteCreditPayment
                 'paid_at' => now(),
                 'credited_at' => now(),
             ]);
+            SendCreditPaymentConfirmation::dispatch((int) $locked->getKey())->afterCommit();
 
             return $locked->refresh();
         }, attempts: 3);
