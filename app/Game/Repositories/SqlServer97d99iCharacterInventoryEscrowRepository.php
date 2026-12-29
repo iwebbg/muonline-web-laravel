@@ -84,6 +84,7 @@ final readonly class SqlServer97d99iCharacterInventoryEscrowRepository implement
                 $binaryOffset,
                 ItemCodec97d99i::SLOT_BYTES,
             );
+            $this->assertInventoryBytes($inventory, $updatedInventory);
             $this->updateInventory(
                 connection: $connection,
                 accountId: $accountId,
@@ -152,12 +153,15 @@ final readonly class SqlServer97d99iCharacterInventoryEscrowRepository implement
                 throw new MarketListingRejected(MarketListingBlockReason::ItemChanged);
             }
 
+            $updatedInventory = $inventory;
+
             foreach ($expectedItems as $expectedItem) {
                 $binaryOffset = (self::EQUIPMENT_SLOTS + $expectedItem->slot) * ItemCodec97d99i::SLOT_BYTES;
-                $inventory = substr_replace($inventory, $this->emptySlot(), $binaryOffset, ItemCodec97d99i::SLOT_BYTES);
+                $updatedInventory = substr_replace($updatedInventory, $this->emptySlot(), $binaryOffset, ItemCodec97d99i::SLOT_BYTES);
             }
 
-            $this->updateInventory($connection, $accountId, $characterName, $inventory);
+            $this->assertInventoryBytes($inventory, $updatedInventory);
+            $this->updateInventory($connection, $accountId, $characterName, $updatedInventory);
 
             return MarketEscrowResult::Extracted;
         }, attempts: 3);
@@ -173,6 +177,10 @@ final readonly class SqlServer97d99iCharacterInventoryEscrowRepository implement
         int $width,
         int $height,
     ): MarketEscrowResult {
+        if (strlen($itemBinary) !== ItemCodec97d99i::SLOT_BYTES) {
+            throw new MarketListingRejected(MarketListingBlockReason::InvalidItemBytes);
+        }
+
         $connection = $this->database->connection('game');
 
         return $connection->transaction(function () use (
@@ -213,6 +221,7 @@ final readonly class SqlServer97d99iCharacterInventoryEscrowRepository implement
                 $binaryOffset,
                 ItemCodec97d99i::SLOT_BYTES,
             );
+            $this->assertInventoryBytes($inventory, $updatedInventory);
             $this->updateInventory(
                 connection: $connection,
                 accountId: $accountId,
@@ -400,6 +409,18 @@ final readonly class SqlServer97d99iCharacterInventoryEscrowRepository implement
         }
 
         throw new UnexpectedValueException('The game database returned an unsupported inventory value.');
+    }
+
+    /**
+     * Rejects an inventory write that would change the blob size or leave the bag incomplete.
+     */
+    private function assertInventoryBytes(string $originalInventory, string $updatedInventory): void
+    {
+        $minimumBytes = (self::EQUIPMENT_SLOTS + self::INVENTORY_SLOTS) * ItemCodec97d99i::SLOT_BYTES;
+
+        if (strlen($updatedInventory) !== strlen($originalInventory) || strlen($updatedInventory) < $minimumBytes) {
+            throw new MarketListingRejected(MarketListingBlockReason::InvalidItemBytes);
+        }
     }
 
     /**
