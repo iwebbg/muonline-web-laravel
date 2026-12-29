@@ -22,4 +22,5 @@ enum MarketListingBlockReason: string
     case AuctionUnavailable = 'auction_unavailable';
     case BidTooLow = 'bid_too_low';
     case IdempotencyConflict = 'idempotency_conflict';
+    case InvalidItemBytes = 'invalid_item_bytes';
 }

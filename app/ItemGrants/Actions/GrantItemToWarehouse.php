@@ -132,28 +132,37 @@ final readonly class GrantItemToWarehouse
             throw $exception;
         }
 
-        return $this->deliver($operation->refresh(), $definition->width, $definition->height);
+        return $this->deliver($operation->refresh(), $itemBinary, $definition->width, $definition->height);
     }
 
     /**
      * Delivers the exact reserved item bytes and commits the audit result.
+     *
+     * The bytes come from the codec call that created them rather than from a second
+     * database read, and are compared with the stored copy kept for the audit.
      */
     private function deliver(
         ItemGrantOperation $operation,
+        string $itemBinary,
         int $width,
         int $height,
     ): ItemGrantResult {
-        if (! is_string($operation->item_binary) || $operation->serial === null) {
+        $storedItemBinary = $operation->item_binary;
+
+        if ($itemBinary === ''
+            || ! is_string($storedItemBinary)
+            || ! hash_equals($itemBinary, $storedItemBinary)
+            || $operation->serial === null) {
             $this->markFailed($operation, 'missing_item_bytes');
 
-            throw new ItemGrantRejected(ItemGrantBlockReason::PreviousFailure, 409);
+            throw new ItemGrantRejected(ItemGrantBlockReason::InvalidItemBytes, 409);
         }
 
         try {
             $this->itemEscrowCoordinator->depositWarehouse(
                 repository: $this->itemEscrowRepository,
                 accountId: $operation->account_id,
-                itemBinary: $operation->item_binary,
+                itemBinary: $itemBinary,
                 width: $width,
                 height: $height,
                 operationKey: 'grant:'.$operation->idempotency_key,
@@ -232,6 +241,7 @@ final readonly class GrantItemToWarehouse
             MarketListingBlockReason::CharacterOnline => ItemGrantBlockReason::AccountOnline,
             MarketListingBlockReason::WarehouseNotFound => ItemGrantBlockReason::WarehouseNotFound,
             MarketListingBlockReason::StorageFull => ItemGrantBlockReason::WarehouseFull,
+            MarketListingBlockReason::InvalidItemBytes => ItemGrantBlockReason::InvalidItemBytes,
             default => ItemGrantBlockReason::PreviousFailure,
         };
     }
