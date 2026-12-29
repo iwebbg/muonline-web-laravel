@@ -41,6 +41,11 @@
                         <div class="flex flex-wrap gap-3">
                             <a href="{{ route('admin.polls.results', $poll) }}" class="button button-ghost">{{ __('ui.admin.poll_results') }}</a>
                             <a href="{{ route('admin.polls.edit', $poll) }}" class="button button-ghost">{{ __('ui.admin.poll_edit') }}</a>
+                            <form method="POST" action="{{ route('admin.polls.destroy', $poll) }}" onsubmit="return confirm(@js(__('ui.admin.poll_delete_confirm', ['count' => number_format($poll->votes_count)])))">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="button button-ghost text-red-200">{{ __('ui.admin.poll_delete') }}</button>
+                            </form>
                         </div>
                     </article>
                 @empty
