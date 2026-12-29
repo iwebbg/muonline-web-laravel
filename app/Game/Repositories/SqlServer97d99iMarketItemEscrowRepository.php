@@ -84,6 +84,7 @@ final readonly class SqlServer97d99iMarketItemEscrowRepository implements Market
                 $slot * ItemCodec97d99i::SLOT_BYTES,
                 ItemCodec97d99i::SLOT_BYTES,
             );
+            $this->assertWarehouseBytes($updatedBinary);
             $this->updateWarehouseBinary(
                 connection: $connection,
                 accountId: $accountId,
@@ -104,6 +105,7 @@ final readonly class SqlServer97d99iMarketItemEscrowRepository implements Market
         int $width,
         int $height,
     ): MarketEscrowResult {
+        $this->assertItemBytes($itemBinary);
         $connection = $this->database->connection('game');
 
         return $connection->transaction(function () use (
@@ -139,6 +141,7 @@ final readonly class SqlServer97d99iMarketItemEscrowRepository implements Market
                 $freeSlot * ItemCodec97d99i::SLOT_BYTES,
                 ItemCodec97d99i::SLOT_BYTES,
             );
+            $this->assertWarehouseBytes($updatedBinary);
             $this->updateWarehouseBinary(
                 connection: $connection,
                 accountId: $accountId,
@@ -148,6 +151,26 @@ final readonly class SqlServer97d99iMarketItemEscrowRepository implements Market
 
             return MarketEscrowResult::Deposited;
         }, attempts: 3);
+    }
+
+    /**
+     * Rejects item bytes that do not fill exactly one warehouse slot, before anything is read or written.
+     */
+    private function assertItemBytes(string $itemBinary): void
+    {
+        if (strlen($itemBinary) !== ItemCodec97d99i::SLOT_BYTES) {
+            throw new MarketListingRejected(MarketListingBlockReason::InvalidItemBytes);
+        }
+    }
+
+    /**
+     * Rejects a warehouse blob that is not exactly 120 slots, so a malformed write never reaches the game.
+     */
+    private function assertWarehouseBytes(string $warehouseBinary): void
+    {
+        if (strlen($warehouseBinary) !== self::WAREHOUSE_SLOTS * ItemCodec97d99i::SLOT_BYTES) {
+            throw new MarketListingRejected(MarketListingBlockReason::InvalidItemBytes);
+        }
     }
 
     /**

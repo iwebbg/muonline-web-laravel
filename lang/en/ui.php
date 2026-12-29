@@ -320,6 +320,7 @@ return [
             'item_not_found' => 'The selected item is no longer in that warehouse slot.',
             'item_changed' => 'The warehouse slot changed before escrow could verify it.',
             'unsupported_item' => 'This item requires native state that is not supported by web transfers yet.',
+            'invalid_item_bytes' => 'The item data or the storage size is invalid, so nothing was written.',
             'storage_full' => 'The active warehouse has no rectangle large enough to return this item.',
             'listing_unavailable' => 'This listing is no longer available for that operation.',
             'own_listing' => 'You cannot purchase your own listing.',
@@ -364,6 +365,7 @@ return [
             'item_not_found' => 'The item is no longer in that warehouse slot.',
             'item_changed' => 'The warehouse item changed before it could be verified.',
             'unsupported_item' => 'This item requires native state that is not supported by web transfers yet.',
+            'invalid_item_bytes' => 'The item data or the storage size is invalid, so nothing was written.',
             'storage_full' => 'The active warehouse has no free rectangle for this item.',
             'item_unavailable' => 'This stored item is unavailable for that operation.',
             'insufficient_quantity' => 'The selected storage no longer contains that many jewels.',
@@ -2459,6 +2461,7 @@ return [
             'idempotency_conflict' => 'This confirmation identifier belongs to another item grant.',
             'operation_in_progress' => 'This item grant is already in progress and must be reviewed.',
             'previous_failure' => 'This item grant previously failed. Review the audit entry before retrying.',
+            'invalid_item_bytes' => 'The item bytes or the warehouse size are invalid, so nothing was written. Review the audit entry.',
         ],
         'module_labels' => [
             'registration' => 'Account registration',

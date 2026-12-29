@@ -17,7 +17,7 @@ use RuntimeException;
 final class SqlServerBinary implements CastsAttributes
 {
     /**
-     * Returns the exact bytes supplied by the database driver.
+     * Returns the exact bytes supplied by the database driver, also when read more than once.
      *
      * @param  array<string, mixed>  $attributes
      */
@@ -28,6 +28,13 @@ final class SqlServerBinary implements CastsAttributes
         }
 
         if (is_resource($value)) {
+            // Eloquent keeps the driver's stream and calls this cast on every read of the
+            // attribute. Without the rewind a second read starts at the end of the stream and
+            // returns an empty string, which reached the warehouse as an empty item.
+            if (stream_get_meta_data($value)['seekable']) {
+                rewind($value);
+            }
+
             $bytes = stream_get_contents($value);
 
             if ($bytes === false) {

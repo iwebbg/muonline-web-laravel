@@ -16,4 +16,5 @@ enum ItemGrantBlockReason: string
     case IdempotencyConflict = 'idempotency_conflict';
     case OperationInProgress = 'operation_in_progress';
     case PreviousFailure = 'previous_failure';
+    case InvalidItemBytes = 'invalid_item_bytes';
 }
