@@ -23,12 +23,18 @@ class ReleaseArchiveTest(unittest.TestCase):
                 self.assertFalse(RELEASE.permitted(Path(filename)))
 
     def test_skipped_themes_are_rejected_and_other_themes_kept(self):
-        """Leave the Devias and Noria theme folders out while keeping the rest of the themes."""
+        """Leave the Devias, Noria and Noria colour variant theme folders out while keeping the rest of the themes."""
         for filename in (
             'resources/views/themes/devias/layouts/app.blade.php',
             'resources/views/themes/noria/home.blade.php',
             'public/themes/devias/hero.webp',
             'public/themes/noria/logo.png',
+            'resources/views/themes/noria-blue/.gitkeep',
+            'resources/views/themes/noria-red/.gitkeep',
+            'resources/views/themes/noria-orange/.gitkeep',
+            'public/themes/noria-blue/hero.webp',
+            'public/themes/noria-red/crest.svg',
+            'public/themes/noria-orange/frame.svg',
         ):
             with self.subTest(filename=filename):
                 self.assertFalse(RELEASE.permitted(Path(filename)))
@@ -39,6 +45,7 @@ class ReleaseArchiveTest(unittest.TestCase):
             'public/themes/aether/hero.webp',
             'resources/css/themes/devias.css',
             'resources/css/themes/noria.css',
+            'resources/css/themes/noria-blue.css',
         ):
             with self.subTest(filename=filename):
                 self.assertTrue(RELEASE.permitted(Path(filename)))

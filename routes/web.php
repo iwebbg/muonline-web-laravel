@@ -51,6 +51,7 @@ use App\Http\Controllers\Admin\CharacterRuleProfileController;
 use App\Http\Controllers\Admin\CreditExchangeOfferController;
 use App\Http\Controllers\Admin\CreditPackageController;
 use App\Http\Controllers\Admin\CreditPaymentController;
+use App\Http\Controllers\Admin\CreditPaymentReviewController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\DownloadController as AdminDownloadController;
 use App\Http\Controllers\Admin\EconomyRecoveryController;
@@ -586,6 +587,12 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                 Route::post('/economy/credit-purchases/{creditPayment}/revolut-tag-confirmation', App\Http\Controllers\Admin\RevolutTagPaymentController::class)
                     ->middleware('throttle:admin-wallet')
                     ->name('credit-payments.confirm-revolut-tag');
+                Route::post('/economy/credit-purchases/{creditPayment}/approval', [CreditPaymentReviewController::class, 'approve'])
+                    ->middleware('throttle:admin-wallet')
+                    ->name('credit-payments.approve');
+                Route::post('/economy/credit-purchases/{creditPayment}/cancellation', [CreditPaymentReviewController::class, 'cancel'])
+                    ->middleware('throttle:admin-wallet')
+                    ->name('credit-payments.cancel');
                 Route::get('/economy/votes', [VoteSiteController::class, 'index'])
                     ->name('vote-sites.index');
                 Route::get('/economy/votes/history', [AdminVoteClaimController::class, 'index'])

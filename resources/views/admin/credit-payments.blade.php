@@ -115,21 +115,47 @@
                                         </td>
                                         <td class="whitespace-nowrap px-5 py-4 text-steel">{{ $payment->created_at?->format('Y-m-d H:i') }}</td>
                                     </tr>
-                                    @if ($payment->provider === \App\Payments\PaymentProvider::RevolutTag && in_array($payment->status, [\App\Payments\CreditPaymentStatus::Pending, \App\Payments\CreditPaymentStatus::Cancelled], true))
+                                    @php($isRevolutTag = $payment->provider === \App\Payments\PaymentProvider::RevolutTag)
+                                    @php($isApprovable = $payment->credited_at === null && in_array($payment->status, \App\Payments\Actions\ApproveCreditPaymentManually::APPROVABLE_STATUSES, true))
+                                    @php($isCancellable = $payment->credited_at === null && $payment->status === \App\Payments\CreditPaymentStatus::Pending)
+                                    @if (($isRevolutTag && in_array($payment->status, [\App\Payments\CreditPaymentStatus::Pending, \App\Payments\CreditPaymentStatus::Cancelled], true)) || (! $isRevolutTag && $isApprovable) || $isCancellable)
                                         <tr>
                                             <td colspan="7" class="px-5 pb-5">
-                                                <form method="POST" action="{{ route('admin.credit-payments.confirm-revolut-tag', $payment) }}" class="flex flex-wrap items-end gap-4 rounded-xl border border-gold/20 p-4">
-                                                    @csrf
-                                                    <label class="field-group">
-                                                        <span>{{ __('ui.revolut_tag.transfer_reference') }}</span>
-                                                        <input name="reference" required maxlength="128" pattern="[a-zA-Z0-9_-]+">
-                                                    </label>
-                                                    <label class="flex max-w-xl items-start gap-3 text-sm text-silver">
-                                                        <input type="checkbox" name="received" value="1" required class="mt-1">
-                                                        <span>{{ __('ui.revolut_tag.receipt_check', ['amount' => number_format($payment->amount_minor / 100, 2), 'currency' => $payment->currency, 'account' => $payment->account_id, 'tag' => $payment->provider_payload['recipient_tag'] ?? '']) }}</span>
-                                                    </label>
-                                                    <button type="submit" class="button button-primary">{{ __('ui.revolut_tag.approve') }}</button>
-                                                </form>
+                                                <div class="flex flex-wrap items-end gap-4 rounded-xl border border-gold/20 p-4">
+                                                    @if ($isRevolutTag && in_array($payment->status, [\App\Payments\CreditPaymentStatus::Pending, \App\Payments\CreditPaymentStatus::Cancelled], true))
+                                                        <form method="POST" action="{{ route('admin.credit-payments.confirm-revolut-tag', $payment) }}" class="flex flex-wrap items-end gap-4">
+                                                            @csrf
+                                                            <label class="field-group">
+                                                                <span>{{ __('ui.revolut_tag.transfer_reference') }}</span>
+                                                                <input name="reference" required maxlength="128" pattern="[a-zA-Z0-9_-]+">
+                                                            </label>
+                                                            <label class="flex max-w-xl items-start gap-3 text-sm text-silver">
+                                                                <input type="checkbox" name="received" value="1" required class="mt-1">
+                                                                <span>{{ __('ui.revolut_tag.receipt_check', ['amount' => number_format($payment->amount_minor / 100, 2), 'currency' => $payment->currency, 'account' => $payment->account_id, 'tag' => $payment->provider_payload['recipient_tag'] ?? '']) }}</span>
+                                                            </label>
+                                                            <button type="submit" class="button button-primary">{{ __('ui.revolut_tag.approve') }}</button>
+                                                        </form>
+                                                    @elseif (! $isRevolutTag && $isApprovable)
+                                                        <form method="POST" action="{{ route('admin.credit-payments.approve', $payment) }}" class="flex flex-wrap items-end gap-4" onsubmit="return confirm(@js(__('ui.admin.credit_payment_approve_confirm', ['credits' => number_format($payment->credits), 'account' => $payment->account_id])))">
+                                                            @csrf
+                                                            <label class="field-group">
+                                                                <span>{{ __('ui.admin.credit_payment_approval_reference') }}</span>
+                                                                <input name="reference" required maxlength="128" pattern="[a-zA-Z0-9_.:\-]+" value="{{ $payment->provider_transaction_id }}">
+                                                            </label>
+                                                            <label class="flex max-w-xl items-start gap-3 text-sm text-silver">
+                                                                <input type="checkbox" name="verified" value="1" required class="mt-1">
+                                                                <span>{{ __('ui.admin.credit_payment_approval_check', ['amount' => number_format($payment->amount_minor / 100, 2), 'currency' => $payment->currency, 'provider' => $payment->provider->label(), 'account' => $payment->account_id]) }}</span>
+                                                            </label>
+                                                            <button type="submit" class="button button-primary">{{ __('ui.admin.credit_payment_approve') }}</button>
+                                                        </form>
+                                                    @endif
+                                                    @if ($isCancellable)
+                                                        <form method="POST" action="{{ route('admin.credit-payments.cancel', $payment) }}" class="ml-auto" onsubmit="return confirm(@js(__('ui.admin.credit_payment_cancel_confirm', ['account' => $payment->account_id])))">
+                                                            @csrf
+                                                            <button type="submit" class="button button-ghost">{{ __('ui.admin.credit_payment_cancel') }}</button>
+                                                        </form>
+                                                    @endif
+                                                </div>
                                             </td>
                                         </tr>
                                     @endif

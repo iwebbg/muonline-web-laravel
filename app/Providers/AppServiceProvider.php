@@ -176,6 +176,7 @@ class AppServiceProvider extends ServiceProvider
                 themesPath: (string) config('themes.path'),
                 defaultTheme: (string) config('themes.default'),
                 labels: (array) config('themes.labels', []),
+                parents: (array) config('themes.parents', []),
             ),
         );
         $this->app->bind(

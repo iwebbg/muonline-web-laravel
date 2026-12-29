@@ -1,0 +1,55 @@
+/*
+ * Noria Amber colour variant.
+ *
+ * Loaded after noria.css by the Noria layout when the active theme is
+ * `noria-orange`. It only re-maps the green tokens of noria.css, so the
+ * layout, spacing and components stay identical to Noria. Regenerate the
+ * tones together with noria.css when a green tone is added there.
+ */
+
+.theme-noria.theme-noria-orange {
+    --noria-hero: url('/themes/noria-orange/hero.webp');
+    --noria-frame: url('/themes/noria-orange/frame.svg');
+
+    --color-mist: #ebe7e4;
+    --noria-abyss: #0d0a06;
+    --noria-gem: #e0894e;
+    --noria-gem-deep: #7d471d;
+    --noria-line: #352d24;
+    --noria-panel: #16110b;
+    --noria-panel-raised: #201911;
+    --noria-tone-050a09: #0a0805;
+    --noria-tone-050b0a: #0b0805;
+    --noria-tone-060d0b: #0d0a06;
+    --noria-tone-08110f: #110d08;
+    --noria-tone-081110: #110d08;
+    --noria-tone-0a1411: #140f0a;
+    --noria-tone-0a1613: #16100a;
+    --noria-tone-0a1714: #17110a;
+    --noria-tone-0d1916: #19130d;
+    --noria-tone-0d1d18: #1d150d;
+    --noria-tone-14251f: #251d14;
+    --noria-tone-164012: #402612;
+    --noria-tone-173322: #332517;
+    --noria-tone-1a261f: #26201a;
+    --noria-tone-1a4712: #472912;
+    --noria-tone-1b3a1d: #3a291b;
+    --noria-tone-1c4b11: #4b2a11;
+    --noria-tone-1d5312: #532e12;
+    --noria-tone-1f5f14: #5f3514;
+    --noria-tone-22332c: #332b22;
+    --noria-tone-26684a: #684826;
+    --noria-tone-28711a: #71401a;
+    --noria-tone-2c6b1b: #6b3e1b;
+    --noria-tone-33463e: #463d33;
+    --noria-tone-3b4d44: #4d443b;
+    --noria-tone-3b7e22: #7e4922;
+    --noria-tone-3f8f24: #8f5224;
+    --noria-tone-409660: #966a40;
+    --noria-tone-4a9f2c: #9f5d2c;
+    --noria-tone-4f9c2f: #9c5d2f;
+    --noria-tone-6fc83c: #c8763c;
+    --noria-tone-79c743: #c77943;
+    --noria-tone-a9ee6c: #eea16c;
+    --noria-tone-b8f28a: #f2b48a;
+}

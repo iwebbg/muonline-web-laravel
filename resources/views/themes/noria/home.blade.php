@@ -27,6 +27,13 @@
             }
         }
 
+        /* A Noria colour variant ships recoloured art under its own slug; whatever it lacks comes from Noria. */
+        $noriaAsset = static function (string $file) use ($activeTheme): string {
+            $variantFile = 'themes/'.$activeTheme['slug'].'/'.$file;
+
+            return asset(is_file(public_path($variantFile)) ? $variantFile : 'themes/noria/'.$file);
+        };
+
         /* Class art ships as cut-outs with the theme; a class without one keeps its original portrait. */
         $heroImage = static function (string $portrait): string {
             $cutout = 'themes/noria/heroes/'.str_replace('muonline-web-', '', pathinfo($portrait, PATHINFO_FILENAME)).'.webp';
@@ -215,7 +222,7 @@
             <div class="noria-tables">
                 <div class="noria-panel noria-ranking">
                     <img
-                        src="{{ asset('themes/noria/top-players.webp') }}"
+                        src="{{ $noriaAsset('top-players.webp') }}"
                         alt=""
                         width="1440"
                         height="640"
@@ -266,7 +273,7 @@
 
                 <div class="noria-panel noria-ranking">
                     <img
-                        src="{{ asset('themes/noria/top-guilds.webp') }}"
+                        src="{{ $noriaAsset('top-guilds.webp') }}"
                         alt=""
                         width="1440"
                         height="640"

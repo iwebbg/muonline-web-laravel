@@ -1,0 +1,55 @@
+/*
+ * Noria Sapphire colour variant.
+ *
+ * Loaded after noria.css by the Noria layout when the active theme is
+ * `noria-blue`. It only re-maps the green tokens of noria.css, so the
+ * layout, spacing and components stay identical to Noria. Regenerate the
+ * tones together with noria.css when a green tone is added there.
+ */
+
+.theme-noria.theme-noria-blue {
+    --noria-hero: url('/themes/noria-blue/hero.webp');
+    --noria-frame: url('/themes/noria-blue/frame.svg');
+
+    --color-mist: #e4e8eb;
+    --noria-abyss: #06080d;
+    --noria-gem: #4eaae0;
+    --noria-gem-deep: #1d537d;
+    --noria-line: #242a35;
+    --noria-panel: #0b0e16;
+    --noria-panel-raised: #111620;
+    --noria-tone-050a09: #05070a;
+    --noria-tone-050b0a: #05070b;
+    --noria-tone-060d0b: #06080d;
+    --noria-tone-08110f: #080b11;
+    --noria-tone-081110: #080b11;
+    --noria-tone-0a1411: #0a0d14;
+    --noria-tone-0a1613: #0a0e16;
+    --noria-tone-0a1714: #0a0e17;
+    --noria-tone-0d1916: #0d1119;
+    --noria-tone-0d1d18: #0d121d;
+    --noria-tone-14251f: #141a25;
+    --noria-tone-164012: #122b40;
+    --noria-tone-173322: #172333;
+    --noria-tone-1a261f: #1a1f26;
+    --noria-tone-1a4712: #122f47;
+    --noria-tone-1b3a1d: #1b2a3a;
+    --noria-tone-1c4b11: #11324b;
+    --noria-tone-1d5312: #123653;
+    --noria-tone-1f5f14: #143e5f;
+    --noria-tone-22332c: #222833;
+    --noria-tone-26684a: #263f68;
+    --noria-tone-28711a: #1a4b71;
+    --noria-tone-2c6b1b: #1b496b;
+    --noria-tone-33463e: #333a46;
+    --noria-tone-3b4d44: #3b424d;
+    --noria-tone-3b7e22: #22587e;
+    --noria-tone-3f8f24: #24628f;
+    --noria-tone-409660: #406496;
+    --noria-tone-4a9f2c: #2c6f9f;
+    --noria-tone-4f9c2f: #2f709c;
+    --noria-tone-6fc83c: #3c92c8;
+    --noria-tone-79c743: #4395c7;
+    --noria-tone-a9ee6c: #6cbfee;
+    --noria-tone-b8f28a: #8accf2;
+}
