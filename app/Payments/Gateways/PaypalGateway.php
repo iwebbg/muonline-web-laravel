@@ -39,7 +39,7 @@ final class PaypalGateway implements PaymentGateway
             ]],
             'payment_source' => ['paypal' => ['experience_context' => [
                 'return_url' => route('account.credit-payments.return', [$payment, 'provider' => 'paypal']),
-                'cancel_url' => route('account.credits.index', ['payment' => 'cancelled']),
+                'cancel_url' => route('account.credit-payments.cancel', $payment),
                 'user_action' => 'PAY_NOW',
             ]]],
         ])->throw()->json();
@@ -61,6 +61,9 @@ final class PaypalGateway implements PaymentGateway
 
         return $this->confirmation($payment, is_array($data) ? $data : []);
     }
+
+    /** PayPal has no cancel call for an unapproved order: it cannot be captured without the buyer and expires by itself. */
+    public function cancelCheckout(CreditPayment $payment): void {}
 
     public function verifiedWebhook(Request $request): array
     {

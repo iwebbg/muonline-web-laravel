@@ -6,7 +6,9 @@ use App\Economy\Actions\AdjustWalletBalance;
 use App\Economy\WalletCurrency;
 use App\Economy\WalletTransactionType;
 use App\Models\CreditPayment;
+use App\Payments\CreditPaymentAdminEvent;
 use App\Payments\CreditPaymentStatus;
+use App\Payments\NotifyAdministratorsOfCreditPayment;
 use App\Payments\SendCreditPaymentConfirmation;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
@@ -14,8 +16,9 @@ use RuntimeException;
 /**
  * Reconciles a verified provider result and credits the wallet exactly once.
  *
- * The first credit also queues the buyer's confirmation e-mail, after the
- * transaction commits.
+ * The first credit also queues the buyer's confirmation e-mail and the
+ * administrators' notification, after the transaction commits; the first
+ * refund notifies the administrators too.
  */
 final readonly class CompleteCreditPayment
 {
@@ -33,6 +36,10 @@ final readonly class CompleteCreditPayment
             $locked = CreditPayment::query()->lockForUpdate()->findOrFail($payment->getKey());
 
             if (($confirmation['refunded'] ?? false) === true) {
+                if ($locked->status !== CreditPaymentStatus::Refunded) {
+                    NotifyAdministratorsOfCreditPayment::dispatch((int) $locked->getKey(), CreditPaymentAdminEvent::Refunded)->afterCommit();
+                }
+
                 $locked->update(['status' => CreditPaymentStatus::Refunded, 'refunded_at' => now(), 'provider_payload' => $confirmation['payload'] ?? null]);
 
                 return $locked->refresh();
@@ -63,6 +70,7 @@ final readonly class CompleteCreditPayment
                 'credited_at' => now(),
             ]);
             SendCreditPaymentConfirmation::dispatch((int) $locked->getKey())->afterCommit();
+            NotifyAdministratorsOfCreditPayment::dispatch((int) $locked->getKey(), CreditPaymentAdminEvent::Paid)->afterCommit();
 
             return $locked->refresh();
         }, attempts: 3);

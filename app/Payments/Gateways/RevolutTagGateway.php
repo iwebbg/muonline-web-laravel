@@ -74,6 +74,11 @@ final class RevolutTagGateway implements PaymentGateway
     }
 
     /**
+     * Has nothing to close: the buyer only sends a manual transfer.
+     */
+    public function cancelCheckout(CreditPayment $payment): void {}
+
+    /**
      * Rejects webhook attempts because this provider has no automated confirmation.
      *
      * @return array<string, mixed>

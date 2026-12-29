@@ -17,6 +17,7 @@ use App\Http\Controllers\Account\CharacterStatAllocationController;
 use App\Http\Controllers\Account\CharacterStatResetController;
 use App\Http\Controllers\Account\CreditController;
 use App\Http\Controllers\Account\CreditItemExchangeController;
+use App\Http\Controllers\Account\CreditPaymentCancelController;
 use App\Http\Controllers\Account\CreditPaymentReturnController;
 use App\Http\Controllers\Account\CreditPurchaseController;
 use App\Http\Controllers\Account\GeneratedItemPurchaseController;
@@ -269,6 +270,9 @@ Route::middleware(['auth', 'demo:account'])->group(function (): void {
     Route::get('/account/credits/payments/{creditPayment}/return', CreditPaymentReturnController::class)
         ->middleware(['demo:blocked', 'module.enabled:'.ServerModule::Credits->value, 'throttle:credit-purchase'])
         ->name('account.credit-payments.return');
+    Route::get('/account/credits/payments/{creditPayment}/cancel', CreditPaymentCancelController::class)
+        ->middleware(['demo:blocked', 'module.enabled:'.ServerModule::Credits->value, 'throttle:credit-purchase'])
+        ->name('account.credit-payments.cancel');
     Route::get('/account/credits/payments/{creditPayment}/revolut-tag', RevolutTagPaymentController::class)
         ->middleware('module.enabled:'.ServerModule::Credits->value)
         ->name('account.revolut-tag.show');

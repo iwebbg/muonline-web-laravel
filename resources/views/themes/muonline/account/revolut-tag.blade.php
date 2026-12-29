@@ -23,6 +23,7 @@
                     <p class="mt-3 text-sm leading-6 text-silver">{{ __('ui.revolut_tag.check_details') }}</p>
                 @endif
                 <p class="mt-6 text-sm leading-6 text-steel">{{ __('ui.revolut_tag.pending_notice') }}</p>
+                <a href="{{ route('account.credit-payments.cancel', $payment) }}" onclick="return confirm(@js(__('ui.revolut_tag.cancel_confirm')))" class="button button-ghost mt-7 text-red-200">{{ __('ui.revolut_tag.cancel') }}</a>
             @else
                 <p class="mt-6 text-silver">{{ __('ui.account.credits_statuses.'.$payment->status->value) }}</p>
             @endif
