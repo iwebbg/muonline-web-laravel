@@ -15,6 +15,7 @@ final class ResetProfileRevisionPresenter
         'enabled' => 'enabled',
         'requiredLevel' => 'required_level',
         'vipRequiredLevel' => 'vip_required_level',
+        'resetLevelTiers' => 'reset_level_tiers',
         'maximumResets' => 'maximum_resets',
         'maximumStat' => 'maximum_stat',
         'baseZenCost' => 'base_zen_cost',
@@ -117,8 +118,8 @@ final class ResetProfileRevisionPresenter
         $changes = [];
 
         foreach (self::FIELD_LABELS as $field => $labelKey) {
-            $beforeValue = $beforeSnapshot[$field] ?? null;
-            $afterValue = $afterSnapshot[$field] ?? null;
+            $beforeValue = ($beforeSnapshot[$field] ?? null) === [] ? null : ($beforeSnapshot[$field] ?? null);
+            $afterValue = ($afterSnapshot[$field] ?? null) === [] ? null : ($afterSnapshot[$field] ?? null);
 
             if ($beforeValue === $afterValue) {
                 continue;
@@ -143,6 +144,10 @@ final class ResetProfileRevisionPresenter
             return __('ui.admin.revision_value_not_set');
         }
 
+        if ($field === 'resetLevelTiers' && is_array($value)) {
+            return $this->formatLevelTiers($value);
+        }
+
         if (is_bool($value)) {
             return $value
                 ? __('ui.admin.revision_value_enabled')
@@ -160,5 +165,30 @@ final class ResetProfileRevisionPresenter
         }
 
         return (string) $value;
+    }
+
+    /**
+     * Lists tier rows as "from resets: level / VIP level", or "not set" when there are none.
+     *
+     * @param  array<int, mixed>  $rows
+     */
+    private function formatLevelTiers(array $rows): string
+    {
+        $tiers = ResetLevelTier::listFrom($rows);
+
+        if ($tiers === []) {
+            return __('ui.admin.revision_value_not_set');
+        }
+
+        $labels = array_map(
+            static fn (ResetLevelTier $tier): string => __('ui.admin.reset_level_tier_summary', [
+                'from' => number_format($tier->fromResets),
+                'level' => number_format($tier->level),
+                'vip' => $tier->vipLevel === null ? '—' : number_format($tier->vipLevel),
+            ]),
+            $tiers,
+        );
+
+        return implode('; ', $labels);
     }
 }

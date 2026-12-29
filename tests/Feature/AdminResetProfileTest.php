@@ -9,6 +9,7 @@ use App\Models\ResetProfile;
 use App\Models\ResetProfileRevision;
 use App\Models\ShopOffer;
 use App\Reset\ResetProfileReader;
+use App\Reset\ResetProfileRevisionPresenter;
 use App\Reset\ResetProfileSettings;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -351,6 +352,92 @@ final class AdminResetProfileTest extends TestCase
         $this->get('/admin/character-rules/reset')
             ->assertSee('name="resetPointsPerGrandReset"', false)
             ->assertDontSee('name="vipRequiredLevel"', false);
+    }
+
+    /**
+     * Confirms tier rows are saved with the profile revision, blank rows dropped, and read back.
+     */
+    public function test_reset_level_tiers_are_saved_with_the_revision(): void
+    {
+        $this->actingAs(Administrator::factory()->create(), 'admin');
+
+        $this->putJsonWithCsrf('/admin/character-rules/reset', [
+            ...$this->resetPayload(),
+            'resetLevelTiers' => [
+                ['fromResets' => '0', 'level' => '350', 'vipLevel' => '300'],
+                ['fromResets' => '20', 'level' => '380', 'vipLevel' => '330'],
+                ['fromResets' => '40', 'level' => '400', 'vipLevel' => ''],
+                ['fromResets' => '', 'level' => '', 'vipLevel' => ''],
+            ],
+        ])->assertOk()->assertJsonPath('settings.resetLevelTiers.1.level', 380);
+
+        $settings = $this->app->make(ResetProfileReader::class)->current();
+        $revision = ResetProfileRevision::query()->sole();
+
+        $this->assertSame([350, 380, 400], [
+            $settings->requiredLevelFor(false, 19),
+            $settings->requiredLevelFor(false, 20),
+            $settings->requiredLevelFor(true, 40),
+        ]);
+        $this->assertSame(300, $settings->requiredLevelFor(true, 0));
+        $this->assertCount(3, $revision->after_snapshot['resetLevelTiers']);
+        $this->assertSame([], $revision->before_snapshot['resetLevelTiers']);
+
+        $this->get('/admin/character-rules/reset')
+            ->assertOk()
+            ->assertSee('name="resetLevelTiers[0][fromResets]"', false)
+            ->assertSee('value="380"', false);
+        $tierChange = collect($this->app->make(ResetProfileRevisionPresenter::class)->present(ResetProfileRevision::query()->get())[0]['changes'])
+            ->firstWhere('label', __('ui.admin.reset_level_tiers'));
+        $this->assertSame([__('ui.admin.revision_value_not_set'), '0+: 350 / VIP 300; 20+: 380 / VIP 330; 40+: 400 / VIP —'], [
+            $tierChange['before'],
+            $tierChange['after'],
+        ]);
+
+        $this->putJsonWithCsrf('/admin/character-rules/reset', [
+            ...$this->resetPayload(),
+            'resetLevelTiers' => [['fromResets' => '', 'level' => '', 'vipLevel' => '']],
+        ])->assertOk();
+
+        $settings = $this->app->make(ResetProfileReader::class)->current();
+        $this->assertSame([], $settings->resetLevelTiers);
+        $this->assertSame(400, $settings->requiredLevelFor(false, 40));
+    }
+
+    /**
+     * Confirms tiers that do not start at 0, overlap or go out of range are refused.
+     *
+     * @param  list<array<string, int|string|null>>  $tiers
+     */
+    #[DataProvider('invalidResetLevelTiers')]
+    public function test_invalid_reset_level_tiers_are_rejected(array $tiers, string $errorField): void
+    {
+        $this->actingAs(Administrator::factory()->create(), 'admin');
+
+        $this->putJsonWithCsrf('/admin/character-rules/reset', [
+            ...$this->resetPayload(),
+            'resetLevelTiers' => $tiers,
+        ])->assertUnprocessable()->assertJsonValidationErrors([$errorField]);
+
+        $this->assertDatabaseCount('reset_profiles', 0);
+    }
+
+    /**
+     * Lists tier tables the administrator must not be able to save.
+     *
+     * @return array<string, array{list<array<string, int|string|null>>, string}>
+     */
+    public static function invalidResetLevelTiers(): array
+    {
+        return [
+            'first row above 0' => [[['fromResets' => 1, 'level' => 350]], 'resetLevelTiers.0.fromResets'],
+            'same start twice' => [[['fromResets' => 0, 'level' => 350], ['fromResets' => 0, 'level' => 380]], 'resetLevelTiers.1.fromResets'],
+            'descending' => [[['fromResets' => 0, 'level' => 350], ['fromResets' => 40, 'level' => 400], ['fromResets' => 20, 'level' => 380]], 'resetLevelTiers.2.fromResets'],
+            'level above 400' => [[['fromResets' => 0, 'level' => 401]], 'resetLevelTiers.0.level'],
+            'level 0' => [[['fromResets' => 0, 'level' => 0]], 'resetLevelTiers.0.level'],
+            'VIP level above 400' => [[['fromResets' => 0, 'level' => 350, 'vipLevel' => 401]], 'resetLevelTiers.0.vipLevel'],
+            'missing level' => [[['fromResets' => 0, 'level' => '']], 'resetLevelTiers.0.level'],
+        ];
     }
 
     /**

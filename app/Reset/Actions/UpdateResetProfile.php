@@ -5,6 +5,7 @@ namespace App\Reset\Actions;
 use App\Models\Administrator;
 use App\Models\ResetProfile;
 use App\Models\ResetProfileRevision;
+use App\Reset\ResetLevelTier;
 use App\Reset\ResetProfileSettings;
 use Illuminate\Database\DatabaseManager;
 
@@ -77,6 +78,7 @@ final readonly class UpdateResetProfile
                     grandResetVipBaseZenCost: $profile->grand_reset_vip_base_zen_cost,
                     statResetPointsFromResets: $profile->stat_reset_points_from_resets,
                     levelUpPointsPerLevel: $profile->level_up_points_per_level,
+                    resetLevelTiers: ResetLevelTier::listFrom($profile->reset_level_tiers),
                 );
             $revision = ($profile?->revision ?? 0) + 1;
             $attributes = [
