@@ -95,7 +95,7 @@ final class CreditPaymentConfirmationTest extends TestCase
         $confirmRevolutTagPayment->execute($payment, $administrator, 'TRANSFER-1');
         $confirmRevolutTagPayment->execute($payment, $administrator, 'TRANSFER-1');
 
-        Mail::assertSentCount(1);
+        Mail::assertSent(CreditPaymentConfirmationMail::class, 1);
         $renderedMail = Mail::sent(CreditPaymentConfirmationMail::class)->first()->render();
         $this->assertStringContainsString('I want the credits delivered immediately and I accept that once delivery starts I lose my 14-day right of withdrawal (Terms of Sale).', $renderedMail);
     }

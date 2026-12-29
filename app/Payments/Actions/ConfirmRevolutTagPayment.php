@@ -34,7 +34,7 @@ final readonly class ConfirmRevolutTagPayment
                     return $locked;
                 }
 
-                abort_unless($locked->status === CreditPaymentStatus::Pending, 409);
+                abort_unless(in_array($locked->status, [CreditPaymentStatus::Pending, CreditPaymentStatus::Cancelled], true), 409);
 
                 ManualPaymentReceipt::query()->create([
                     'credit_payment_id' => $locked->getKey(),

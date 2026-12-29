@@ -19,6 +19,9 @@ interface PaymentGateway
     /** @return array<string, mixed> */
     public function confirmReturn(CreditPayment $payment, Request $request): array;
 
+    /** Closes the hosted checkout of a cancelled order so it can no longer be paid. */
+    public function cancelCheckout(CreditPayment $payment): void;
+
     /** @return array<string, mixed> */
     public function verifiedWebhook(Request $request): array;
 }

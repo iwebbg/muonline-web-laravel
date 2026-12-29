@@ -31,7 +31,7 @@ final class StripeGateway implements PaymentGateway
         $response = $this->client()->asForm()->withHeaders(['Idempotency-Key' => $payment->idempotency_key])->post('/v1/checkout/sessions', [
             'mode' => 'payment',
             'success_url' => route('account.credit-payments.return', [$payment, 'provider' => 'stripe']).'&session_id={CHECKOUT_SESSION_ID}',
-            'cancel_url' => route('account.credits.index', ['payment' => 'cancelled']),
+            'cancel_url' => route('account.credit-payments.cancel', $payment),
             'client_reference_id' => $payment->public_id,
             'line_items' => [[
                 'quantity' => 1,
@@ -54,6 +54,16 @@ final class StripeGateway implements PaymentGateway
         $data = $this->client()->get('/v1/checkout/sessions/'.$sessionId)->throw()->json();
 
         return $this->confirmation($payment, is_array($data) ? $data : []);
+    }
+
+    /** Expires the Checkout Session; Stripe refuses to expire a session that is already paid. */
+    public function cancelCheckout(CreditPayment $payment): void
+    {
+        if (blank($payment->provider_order_id)) {
+            return;
+        }
+
+        $this->client()->asForm()->post('/v1/checkout/sessions/'.$payment->provider_order_id.'/expire')->throw();
     }
 
     public function verifiedWebhook(Request $request): array
@@ -105,6 +115,7 @@ final class StripeGateway implements PaymentGateway
             'paid' => ($data['payment_status'] ?? null) === 'paid'
                 && ($payment === null || ($publicId === $payment->public_id && (int) ($data['amount_total'] ?? -1) === $payment->amount_minor && strtoupper((string) ($data['currency'] ?? '')) === $payment->currency)),
             'refunded' => false,
+            'cancelled' => ($data['status'] ?? null) === 'expired',
             'payload' => $data,
         ];
     }

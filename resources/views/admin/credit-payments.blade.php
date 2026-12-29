@@ -107,6 +107,7 @@
                                                 'border-amber-300/25 bg-amber-300/8 text-amber-100' => $payment->status === \App\Payments\CreditPaymentStatus::Pending,
                                                 'border-emerald-300/25 bg-emerald-300/8 text-emerald-100' => $payment->status === \App\Payments\CreditPaymentStatus::Paid,
                                                 'border-red-300/25 bg-red-300/8 text-red-100' => $payment->status === \App\Payments\CreditPaymentStatus::Failed,
+                                                'border-white/15 bg-white/5 text-steel' => $payment->status === \App\Payments\CreditPaymentStatus::Cancelled,
                                                 'border-sky-300/25 bg-sky-300/8 text-sky-100' => $payment->status === \App\Payments\CreditPaymentStatus::Refunded,
                                             ])>
                                                 {{ __('ui.admin.credit_payment_statuses.'.$payment->status->value) }}
@@ -114,7 +115,7 @@
                                         </td>
                                         <td class="whitespace-nowrap px-5 py-4 text-steel">{{ $payment->created_at?->format('Y-m-d H:i') }}</td>
                                     </tr>
-                                    @if ($payment->provider === \App\Payments\PaymentProvider::RevolutTag && $payment->status === \App\Payments\CreditPaymentStatus::Pending)
+                                    @if ($payment->provider === \App\Payments\PaymentProvider::RevolutTag && in_array($payment->status, [\App\Payments\CreditPaymentStatus::Pending, \App\Payments\CreditPaymentStatus::Cancelled], true))
                                         <tr>
                                             <td colspan="7" class="px-5 pb-5">
                                                 <form method="POST" action="{{ route('admin.credit-payments.confirm-revolut-tag', $payment) }}" class="flex flex-wrap items-end gap-4 rounded-xl border border-gold/20 p-4">
