@@ -87,6 +87,22 @@ final class ThemeRenderingTest extends TestCase
     }
 
     /**
+     * Renders a variant theme with its parent's views before falling back to the default theme.
+     */
+    public function test_variant_theme_uses_its_parent_views(): void
+    {
+        $this->filesystem->ensureDirectoryExists($this->themesPath.'/partial-theme-blue');
+        config()->set('themes.parents', ['partial-theme-blue' => 'partial-theme']);
+        $this->app->forgetInstance(ThemeManager::class);
+        WebsiteSetting::query()->create(['theme_slug' => 'partial-theme-blue']);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('Default layout marker')
+            ->assertSee('Custom home marker partial-theme-blue');
+    }
+
+    /**
      * Falls back to the physical default view when a saved theme no longer exists.
      */
     public function test_removed_theme_falls_back_to_default_blade_view(): void

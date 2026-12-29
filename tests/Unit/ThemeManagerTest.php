@@ -78,14 +78,41 @@ final class ThemeManagerTest extends TestCase
     }
 
     /**
-     * Creates a manager configured with the isolated theme root.
+     * Resolves a configured parent only when it is installed and is not the default theme.
      */
-    private function manager(): ThemeManager
+    public function test_resolves_only_installed_non_default_parents(): void
+    {
+        $this->filesystem->ensureDirectoryExists($this->themesPath.'/dark-fantasy-blue');
+        $this->filesystem->ensureDirectoryExists($this->themesPath.'/orphan-variant');
+        $manager = $this->manager([
+            'dark-fantasy-blue' => 'dark-fantasy',
+            'orphan-variant' => 'removed-theme',
+            'dark-fantasy' => 'muonline',
+        ]);
+
+        $this->assertSame('dark-fantasy', $manager->available()['dark-fantasy-blue']['parent']);
+        $this->assertNull($manager->available()['orphan-variant']['parent']);
+        $this->assertNull($manager->available()['dark-fantasy']['parent']);
+
+        $manager->activate('dark-fantasy-blue');
+        $this->assertSame($this->themesPath.'/dark-fantasy', $manager->parentViewsPath());
+
+        $manager->activate('dark-fantasy');
+        $this->assertNull($manager->parentViewsPath());
+    }
+
+    /**
+     * Creates a manager configured with the isolated theme root.
+     *
+     * @param  array<string, string>  $parents
+     */
+    private function manager(array $parents = []): ThemeManager
     {
         return new ThemeManager(
             themesPath: $this->themesPath,
             defaultTheme: 'muonline',
             labels: ['muonline' => 'MuOnline Core'],
+            parents: $parents,
         );
     }
 }
