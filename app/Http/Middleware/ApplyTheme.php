@@ -42,11 +42,17 @@ final readonly class ApplyTheme
             $this->viewFinder()->prependLocation($defaultTheme['views_path']);
         }
 
+        $this->themes->activate($theme['slug']);
+        $parentViewsPath = $this->themes->parentViewsPath();
+
+        if ($parentViewsPath !== null && is_dir($parentViewsPath)) {
+            $this->viewFinder()->prependLocation($parentViewsPath);
+        }
+
         if ($theme['slug'] !== $defaultTheme['slug'] && is_dir($theme['views_path'])) {
             $this->viewFinder()->prependLocation($theme['views_path']);
         }
 
-        $this->themes->activate($theme['slug']);
         View::share('activeTheme', $theme);
 
         return $next($request);

@@ -18,7 +18,7 @@ DIRECTORIES = {'app', 'bootstrap', 'config', 'database', 'docker', 'lang', 'publ
 # Themes kept in the repository but left out of releases. The site discovers themes from
 # their view folders and falls back to the default theme, so a missing theme is safe.
 # Their CSS entry points stay because the production Vite build still compiles them.
-SKIPPED_THEMES = {'devias', 'noria'}
+SKIPPED_THEMES = {'devias', 'noria', 'noria-blue', 'noria-red', 'noria-orange'}
 ROOT_FILES = {'artisan', 'composer.json', 'composer.lock', 'package.json', 'package-lock.json', 'vite.config.js', '.env.example', '.dockerignore', 'LICENSE', 'README.md'}
 
 

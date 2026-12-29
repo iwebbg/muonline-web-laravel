@@ -14,6 +14,16 @@
         $websiteSettings->localizedKeywords(app()->getLocale()) ?? '',
     ));
 
+    /* A Noria colour variant ships recoloured art under its own slug; whatever it lacks comes from Noria. */
+    $noriaAsset = static function (string $file) use ($activeTheme): string {
+        $variantFile = 'themes/'.$activeTheme['slug'].'/'.$file;
+
+        return asset(is_file(public_path($variantFile)) ? $variantFile : 'themes/noria/'.$file);
+    };
+    $noriaVariantStylesheet = $activeTheme['parent'] === 'noria'
+        ? 'resources/css/themes/'.$activeTheme['slug'].'.css'
+        : null;
+
     /*
      * One navigation definition feeds both the desktop menu and the mobile
      * drawer, so the two can never drift apart. `icon` is the inner markup of a
@@ -100,10 +110,18 @@
 
         <x-visitor-analytics :analytics="$visitorAnalytics" />
 
-        @vite(['resources/css/app.css', 'resources/css/themes/noria.css', 'resources/js/app.js'])
+        @vite(array_values(array_filter([
+            'resources/css/app.css',
+            'resources/css/themes/noria.css',
+            $noriaVariantStylesheet,
+            'resources/js/app.js',
+        ])))
     </head>
     <body
-        class="theme-noria min-h-screen bg-void text-mist antialiased"
+        @class([
+            'theme-noria min-h-screen bg-void text-mist antialiased',
+            'theme-'.$activeTheme['slug'] => $noriaVariantStylesheet !== null,
+        ])
         x-data="applicationNavigation"
         x-on:keydown.escape.window="closeMobileMenu"
     >
@@ -176,7 +194,7 @@
                     </div>
                     <a href="{{ route('home') }}" class="noria-crest" aria-label="{{ __('ui.navigation.brand_home') }}">
                         <img
-                            src="{{ $websiteLogoUrl ?? asset('themes/noria/crest.svg') }}"
+                            src="{{ $websiteLogoUrl ?? $noriaAsset('crest.svg') }}"
                             alt=""
                             @class(['noria-crest-logo' => $websiteLogoUrl !== null])
                         >
