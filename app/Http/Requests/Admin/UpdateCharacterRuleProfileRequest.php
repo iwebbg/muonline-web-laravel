@@ -9,18 +9,22 @@ use App\Models\Administrator;
 use App\PkClear\PkClearPriceMode;
 use App\Reset\InventoryPolicy;
 use App\Reset\PointsMode;
+use App\Reset\ResetLevelTier;
 use App\Reset\ResetProfileReader;
 use App\Reset\ResetProfileSettings;
 use App\Reset\ResetRewardType;
 use App\Shop\ShopOfferType;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 /**
  * Validates only the character-rule section selected by the route.
  */
 final class UpdateCharacterRuleProfileRequest extends FormRequest
 {
+    public const MAXIMUM_RESET_LEVEL_TIERS = 10;
+
     /**
      * Allows authenticated administrators through the request boundary.
      */
@@ -51,6 +55,10 @@ final class UpdateCharacterRuleProfileRequest extends FormRequest
                 'enabled' => ['required', 'boolean'],
                 'requiredLevel' => ['required', 'integer', 'min:1', 'max:400'],
                 'vipRequiredLevel' => ['nullable', 'integer', 'min:1', 'max:400'],
+                'resetLevelTiers' => ['sometimes', 'array', 'max:'.self::MAXIMUM_RESET_LEVEL_TIERS],
+                'resetLevelTiers.*.fromResets' => ['required', 'integer', 'min:0', 'max:10000'],
+                'resetLevelTiers.*.level' => ['required', 'integer', 'min:1', 'max:400'],
+                'resetLevelTiers.*.vipLevel' => ['nullable', 'integer', 'min:1', 'max:400'],
                 'maximumResets' => ['required', 'integer', 'min:'.max(1, $current->statResetRequiredResets), 'max:10000'],
                 'maximumStat' => ['required', 'integer', 'min:1', 'max:'.$maximumStat],
                 'baseZenCost' => ['required', 'integer', 'min:0', 'max:2000000000'],
@@ -119,6 +127,71 @@ final class UpdateCharacterRuleProfileRequest extends FormRequest
     }
 
     /**
+     * Drops tier rows the administrator left completely empty.
+     */
+    protected function prepareForValidation(): void
+    {
+        if ($this->profile() !== 'reset' || ! is_array($this->input('resetLevelTiers'))) {
+            return;
+        }
+
+        $filledRows = [];
+
+        foreach ($this->input('resetLevelTiers') as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+
+            $values = array_map(
+                static fn (mixed $value): string => trim((string) $value),
+                array_intersect_key($row, array_flip(['fromResets', 'level', 'vipLevel'])),
+            );
+
+            if (implode('', $values) !== '') {
+                $filledRows[] = array_map(static fn (string $value): ?string => $value === '' ? null : $value, $values);
+            }
+        }
+
+        $this->merge(['resetLevelTiers' => $filledRows]);
+    }
+
+    /**
+     * Requires tiers that start at 0 resets and climb without overlapping.
+     *
+     * @return list<callable(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($this->profile() !== 'reset' || $validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                $rows = array_values((array) $this->input('resetLevelTiers', []));
+
+                if ($rows === []) {
+                    return;
+                }
+
+                if ((int) $rows[0]['fromResets'] !== 0) {
+                    $validator->errors()->add('resetLevelTiers.0.fromResets', __('ui.admin.reset_level_tiers_first_row'));
+
+                    return;
+                }
+
+                foreach ($rows as $index => $row) {
+                    if ($index > 0 && (int) $row['fromResets'] <= (int) $rows[$index - 1]['fromResets']) {
+                        $validator->errors()->add('resetLevelTiers.'.$index.'.fromResets', __('ui.admin.reset_level_tiers_ascending'));
+
+                        return;
+                    }
+                }
+            },
+        ];
+    }
+
+    /**
      * Merges the validated section into the current typed active policy.
      */
     public function settings(ResetProfileSettings $current): ResetProfileSettings
@@ -174,6 +247,9 @@ final class UpdateCharacterRuleProfileRequest extends FormRequest
             grandResetVipBaseZenCost: $this->submittedOptionalInteger($validated, 'grandResetVipBaseZenCost', $current->grandResetVipBaseZenCost),
             statResetPointsFromResets: $profile === 'stat-reset' ? (bool) $validated['statResetPointsFromResets'] : $current->statResetPointsFromResets,
             levelUpPointsPerLevel: $profile === 'stat-reset' ? (int) $validated['levelUpPointsPerLevel'] : $current->levelUpPointsPerLevel,
+            resetLevelTiers: $profile === 'reset' && array_key_exists('resetLevelTiers', $validated)
+                ? ResetLevelTier::listFrom($validated['resetLevelTiers'])
+                : $current->resetLevelTiers,
         );
     }
 

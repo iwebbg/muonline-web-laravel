@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\SavePollRequest;
 use App\Models\Administrator;
 use App\Models\Poll;
 use App\Polls\Actions\ClosePoll;
+use App\Polls\Actions\DeletePoll;
 use App\Polls\Actions\SavePoll;
 use App\Polls\PollResults;
 use Carbon\CarbonImmutable;
@@ -15,7 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
- * Manages account polls: create, edit, close and read the results.
+ * Manages account polls: create, edit, close, delete and read the results.
  */
 final class PollController extends Controller
 {
@@ -88,6 +89,18 @@ final class PollController extends Controller
         $closePoll->execute($poll, $this->administrator($request));
 
         return back()->with('status', __('ui.admin.poll_closed'));
+    }
+
+    /**
+     * Deletes the poll with its answers and votes, then returns to the poll list.
+     */
+    public function destroy(Poll $poll, DeletePoll $deletePoll): RedirectResponse
+    {
+        $deletePoll->execute($poll);
+
+        return redirect()
+            ->route('admin.polls.index')
+            ->with('status', __('ui.admin.poll_deleted'));
     }
 
     /**

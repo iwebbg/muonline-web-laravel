@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /** Stores one immutable package snapshot and its provider lifecycle. */
-#[Fillable(['public_id', 'idempotency_key', 'account_id', 'credit_package_id', 'package_snapshot', 'provider', 'status', 'credits', 'amount_minor', 'currency', 'provider_order_id', 'provider_transaction_id', 'provider_payload', 'wallet_transaction_id', 'paid_at', 'credited_at', 'failed_at', 'refunded_at', 'consented_at', 'consent_text_hash', 'consent_locale', 'consent_ip', 'consent_terms_page_id', 'confirmation_email_sent_at'])]
+#[Fillable(['public_id', 'idempotency_key', 'account_id', 'credit_package_id', 'package_snapshot', 'provider', 'status', 'credits', 'amount_minor', 'currency', 'provider_order_id', 'provider_transaction_id', 'provider_payload', 'wallet_transaction_id', 'paid_at', 'credited_at', 'failed_at', 'cancelled_at', 'refunded_at', 'consented_at', 'consent_text_hash', 'consent_locale', 'consent_ip', 'consent_terms_page_id', 'confirmation_email_sent_at'])]
 final class CreditPayment extends Model
 {
     /** @use HasFactory<CreditPaymentFactory> */
@@ -49,6 +49,7 @@ final class CreditPayment extends Model
             'paid_at' => 'datetime',
             'credited_at' => 'datetime',
             'failed_at' => 'datetime',
+            'cancelled_at' => 'datetime',
             'refunded_at' => 'datetime',
             'consented_at' => 'datetime',
             'consent_terms_page_id' => 'integer',

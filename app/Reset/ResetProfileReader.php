@@ -82,6 +82,7 @@ final class ResetProfileReader
             grandResetVipBaseZenCost: $profile->grand_reset_vip_base_zen_cost,
             statResetPointsFromResets: $profile->stat_reset_points_from_resets,
             levelUpPointsPerLevel: $profile->level_up_points_per_level,
+            resetLevelTiers: ResetLevelTier::listFrom($profile->reset_level_tiers),
         );
     }
 

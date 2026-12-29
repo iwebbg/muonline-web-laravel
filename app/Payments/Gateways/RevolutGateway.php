@@ -52,6 +52,16 @@ final class RevolutGateway implements PaymentGateway
         return $this->confirmation($payment, is_array($data) ? $data : []);
     }
 
+    /** Cancels the Revolut order; Revolut refuses to cancel one that is already completed. */
+    public function cancelCheckout(CreditPayment $payment): void
+    {
+        if (blank($payment->provider_order_id)) {
+            return;
+        }
+
+        $this->client()->post('/api/orders/'.$payment->provider_order_id.'/cancel')->throw();
+    }
+
     public function verifiedWebhook(Request $request): array
     {
         $raw = $request->getContent();
@@ -98,6 +108,7 @@ final class RevolutGateway implements PaymentGateway
             'paid' => ($data['state'] ?? null) === 'completed'
                 && ($payment === null || ($publicId === $payment->public_id && (int) ($data['amount'] ?? -1) === $payment->amount_minor && strtoupper((string) ($data['currency'] ?? '')) === $payment->currency)),
             'refunded' => ($data['state'] ?? null) === 'refunded',
+            'cancelled' => in_array($data['state'] ?? null, ['cancelled', 'failed'], true),
             'payload' => $data,
         ];
     }

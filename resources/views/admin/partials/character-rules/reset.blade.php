@@ -56,6 +56,55 @@
     </label>
 </div>
 
+@php
+    $resetLevelTierRows = old('resetLevelTiers', $settings['resetLevelTiers']);
+    $resetLevelTierRows = is_array($resetLevelTierRows) ? array_values($resetLevelTierRows) : [];
+    $resetLevelTierRowCount = min(
+        \App\Http\Requests\Admin\UpdateCharacterRuleProfileRequest::MAXIMUM_RESET_LEVEL_TIERS,
+        max(3, count($resetLevelTierRows) + 2),
+    );
+@endphp
+<fieldset class="mt-7 rounded-2xl border border-white/8 p-5">
+    <legend class="px-2 text-sm font-semibold text-white">{{ __('ui.admin.reset_level_tiers') }}</legend>
+    <p class="text-sm text-steel">{{ __('ui.admin.reset_level_tiers_help') }}</p>
+    <div class="mt-4 overflow-x-auto">
+        <table class="min-w-full text-left text-sm">
+            <thead class="text-xs uppercase tracking-[0.14em] text-steel">
+                <tr>
+                    <th class="py-2 pr-4">{{ __('ui.admin.reset_level_tier_from_resets') }}</th>
+                    <th class="py-2 pr-4">{{ __('ui.admin.reset_level_tier_level') }}</th>
+                    @if ($vipRulesAvailable)
+                        <th class="py-2 pr-4">{{ __('ui.admin.reset_level_tier_vip_level') }}</th>
+                    @endif
+                </tr>
+            </thead>
+            <tbody>
+                @for ($tierIndex = 0; $tierIndex < $resetLevelTierRowCount; $tierIndex++)
+                    @php($tierRow = $resetLevelTierRows[$tierIndex] ?? [])
+                    <tr>
+                        <td class="py-1 pr-4">
+                            <input type="number" name="resetLevelTiers[{{ $tierIndex }}][fromResets]" value="{{ $tierRow['fromResets'] ?? '' }}" min="0" max="10000" step="1" aria-label="{{ __('ui.admin.reset_level_tier_from_resets') }} {{ $tierIndex + 1 }}">
+                        </td>
+                        <td class="py-1 pr-4">
+                            <input type="number" name="resetLevelTiers[{{ $tierIndex }}][level]" value="{{ $tierRow['level'] ?? '' }}" min="1" max="400" step="1" aria-label="{{ __('ui.admin.reset_level_tier_level') }} {{ $tierIndex + 1 }}">
+                        </td>
+                        @if ($vipRulesAvailable)
+                            <td class="py-1 pr-4">
+                                <input type="number" name="resetLevelTiers[{{ $tierIndex }}][vipLevel]" value="{{ $tierRow['vipLevel'] ?? '' }}" min="1" max="400" step="1" placeholder="{{ __('ui.admin.vip_value_placeholder') }}" aria-label="{{ __('ui.admin.reset_level_tier_vip_level') }} {{ $tierIndex + 1 }}">
+                            </td>
+                        @endif
+                    </tr>
+                @endfor
+            </tbody>
+        </table>
+    </div>
+    @foreach ($errors->get('resetLevelTiers*') as $tierErrors)
+        @foreach ((array) $tierErrors as $tierError)
+            <p class="mt-2 text-sm text-red-200">{{ $tierError }}</p>
+        @endforeach
+    @endforeach
+</fieldset>
+
 <div class="mt-7 grid gap-3 sm:grid-cols-2">
     @foreach (['multiplyCostByReset' => ['scale_cost', 'scale_cost_help'], 'clearStats' => ['clear_stats', 'clear_stats_help']] as $field => [$label, $help])
         <label class="check-card">

@@ -6,8 +6,10 @@ use App\Auth\GameAccount;
 use App\Models\CreditPackage;
 use App\Models\CreditPayment;
 use App\Payments\CreditPackageStatus;
+use App\Payments\CreditPaymentAdminEvent;
 use App\Payments\CreditPaymentStatus;
 use App\Payments\Data\CreditPurchaseConsent;
+use App\Payments\NotifyAdministratorsOfCreditPayment;
 use App\Payments\PaymentGatewayManager;
 use App\Payments\PaymentProvider;
 use Illuminate\Support\Str;
@@ -20,6 +22,8 @@ final readonly class CreateCreditCheckout
 
     /**
      * Creates the pending payment with the buyer's consent and opens the provider checkout.
+     *
+     * A Revolut Tag order also tells the administrators that a manual transfer is on its way.
      */
     public function execute(GameAccount $account, CreditPackage $package, PaymentProvider $provider, CreditPurchaseConsent $consent): CreditPayment
     {
@@ -52,6 +56,10 @@ final readonly class CreateCreditCheckout
             throw $exception;
         }
         $payment->update(['provider_order_id' => $checkout->providerOrderId, 'provider_payload' => ['checkout_url' => $checkout->checkoutUrl, ...$checkout->providerPayload]]);
+
+        if ($provider === PaymentProvider::RevolutTag) {
+            NotifyAdministratorsOfCreditPayment::dispatch((int) $payment->getKey(), CreditPaymentAdminEvent::AwaitingTransfer);
+        }
 
         return $payment->refresh();
     }
