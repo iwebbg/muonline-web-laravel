@@ -20,6 +20,8 @@ final readonly class ResetProfileSettings
      *                                           reset formula and the level instead of refunding the points spent on stats.
      * @param  int  $levelUpPointsPerLevel  Points the game server gives per level after level 1, used
      *                                      by a stat reset that recalculates points from resets.
+     * @param  list<ResetLevelTier>  $resetLevelTiers  Reset levels by current reset count, ascending and
+     *                                                 starting at 0. With no tiers the single required levels apply.
      */
     public function __construct(
         public bool $enabled,
@@ -69,6 +71,7 @@ final readonly class ResetProfileSettings
         public ?int $grandResetVipBaseZenCost = null,
         public bool $statResetPointsFromResets = false,
         public int $levelUpPointsPerLevel = 5,
+        public array $resetLevelTiers = [],
     ) {}
 
     /**
@@ -124,6 +127,7 @@ final readonly class ResetProfileSettings
             grandResetVipBaseZenCost: null,
             statResetPointsFromResets: false,
             levelUpPointsPerLevel: 5,
+            resetLevelTiers: [],
         );
     }
 
@@ -196,15 +200,45 @@ final readonly class ResetProfileSettings
     }
 
     /**
-     * Returns the level a character must reach before a reset.
+     * Returns the level a character must reach before its next reset.
+     *
+     * The tier is picked by the reset count before the reset, as the game server does.
      */
-    public function requiredLevelFor(bool $vipActive): int
+    public function requiredLevelFor(bool $vipActive, int $currentResets): int
     {
-        if ($vipActive && $this->vipRequiredLevel !== null) {
-            return $this->vipRequiredLevel;
+        return $this->levelTierFor($currentResets)->levelFor($vipActive);
+    }
+
+    /**
+     * Returns the tier for a character's current reset count.
+     *
+     * Without tier rows the single required levels act as one tier that starts at 0 resets.
+     */
+    public function levelTierFor(int $currentResets): ResetLevelTier
+    {
+        $matchingTier = null;
+
+        foreach ($this->levelTiers() as $tier) {
+            if ($tier->fromResets <= $currentResets) {
+                $matchingTier = $tier;
+            }
         }
 
-        return $this->requiredLevel;
+        return $matchingTier ?? $this->levelTiers()[0];
+    }
+
+    /**
+     * Returns every tier in ascending order, or the single required levels as one tier.
+     *
+     * @return non-empty-list<ResetLevelTier>
+     */
+    public function levelTiers(): array
+    {
+        if ($this->resetLevelTiers !== []) {
+            return $this->resetLevelTiers;
+        }
+
+        return [new ResetLevelTier(0, $this->requiredLevel, $this->vipRequiredLevel)];
     }
 
     /**
@@ -256,7 +290,7 @@ final readonly class ResetProfileSettings
     /**
      * Converts the policy to the camel-case shape consumed by the admin interface.
      *
-     * @return array<string, bool|int|string|null>
+     * @return array<string, bool|int|string|array<int, array{fromResets: int, level: int, vipLevel: int|null}>|null>
      */
     public function toClientArray(): array
     {
@@ -308,13 +342,14 @@ final readonly class ResetProfileSettings
             'grandResetVipBaseZenCost' => $this->grandResetVipBaseZenCost,
             'statResetPointsFromResets' => $this->statResetPointsFromResets,
             'levelUpPointsPerLevel' => $this->levelUpPointsPerLevel,
+            'resetLevelTiers' => $this->resetLevelTierRows(),
         ];
     }
 
     /**
      * Converts the policy to explicit database column values.
      *
-     * @return array<string, bool|int|string|null>
+     * @return array<string, bool|int|string|array<int, array{fromResets: int, level: int, vipLevel: int|null}>|null>
      */
     public function toPersistenceArray(): array
     {
@@ -366,6 +401,20 @@ final readonly class ResetProfileSettings
             'grand_reset_vip_base_zen_cost' => $this->grandResetVipBaseZenCost,
             'stat_reset_points_from_resets' => $this->statResetPointsFromResets,
             'level_up_points_per_level' => $this->levelUpPointsPerLevel,
+            'reset_level_tiers' => $this->resetLevelTiers === [] ? null : $this->resetLevelTierRows(),
         ];
+    }
+
+    /**
+     * Returns the saved tier rows; empty when the single required levels apply.
+     *
+     * @return list<array{fromResets: int, level: int, vipLevel: int|null}>
+     */
+    private function resetLevelTierRows(): array
+    {
+        return array_map(
+            static fn (ResetLevelTier $tier): array => $tier->toArray(),
+            $this->resetLevelTiers,
+        );
     }
 }

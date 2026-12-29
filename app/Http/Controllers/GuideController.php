@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Content\NewsPostStatus;
 use App\Content\NewsPostType;
+use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Models\NewsPost;
+use App\Reset\ResetProfileReader;
 use Illuminate\Contracts\View\View;
 
 /**
@@ -14,8 +16,10 @@ final class GuideController extends Controller
 {
     /**
      * Displays the published guide library ordered by publication time.
+     *
+     * The first page also lists the reset level of every reset tier while web resets are on.
      */
-    public function index(): View
+    public function index(ResetProfileReader $resetProfileReader, GameVersionProfile $versionProfile): View
     {
         $posts = NewsPost::query()
             ->where('type', NewsPostType::Guide)
@@ -26,8 +30,14 @@ final class GuideController extends Controller
             ->latest('id')
             ->paginate(12);
 
+        $resetSettings = $resetProfileReader->current();
+        $showsResetLevelTiers = $resetSettings->enabled && $posts->onFirstPage();
+
         return view('guides.index', [
             'posts' => $posts,
+            'resetLevelTiers' => $showsResetLevelTiers ? $resetSettings->levelTiers() : [],
+            'resetMaximumResets' => $resetSettings->maximumResets,
+            'resetVipLevelsShown' => $versionProfile->capabilities()->vipResetRules,
         ]);
     }
 

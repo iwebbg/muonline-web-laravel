@@ -6,6 +6,9 @@ use App\Admin\Authorization\AdministratorPermission;
 use App\Content\NewsPostType;
 use App\Models\Administrator;
 use App\Models\NewsPost;
+use App\Models\ResetProfile;
+use App\Reset\ResetLevelTier;
+use App\Reset\ResetProfileSettings;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Tests\TestCase;
 
@@ -102,5 +105,46 @@ final class GuidePageTest extends TestCase
 
         $this->assertSame(NewsPostType::Guide, $post->type);
         $this->get('/guides/starter-guide')->assertOk()->assertSee('Starter guide');
+    }
+
+    /**
+     * Confirms the guide library lists every reset level tier from the active profile.
+     */
+    public function test_guide_library_lists_reset_level_tiers(): void
+    {
+        $defaults = ResetProfileSettings::defaults();
+        ResetProfile::query()->create([
+            ...$defaults->toPersistenceArray(),
+            'maximum_resets' => 120,
+            'reset_level_tiers' => array_map(static fn (ResetLevelTier $tier): array => $tier->toArray(), [
+                new ResetLevelTier(0, 350, 300),
+                new ResetLevelTier(20, 380, 330),
+                new ResetLevelTier(40, 400, 360),
+            ]),
+            'revision' => 1,
+            'updated_by_administrator_id' => null,
+        ]);
+
+        $this->get('/guides')
+            ->assertOk()
+            ->assertSee(__('ui.guides.reset_levels_heading'))
+            ->assertSeeInOrder(['0–19', '1–20', '350', '300', '20–39', '21–40', '380', '330', '40+', '41+', '400', '360']);
+    }
+
+    /**
+     * Confirms the tier table is hidden while web resets are switched off.
+     */
+    public function test_guide_library_hides_reset_levels_when_resets_are_disabled(): void
+    {
+        ResetProfile::query()->create([
+            ...ResetProfileSettings::defaults()->toPersistenceArray(),
+            'enabled' => false,
+            'revision' => 1,
+            'updated_by_administrator_id' => null,
+        ]);
+
+        $this->get('/guides')
+            ->assertOk()
+            ->assertDontSee(__('ui.guides.reset_levels_heading'));
     }
 }

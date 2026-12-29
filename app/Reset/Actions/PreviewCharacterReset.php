@@ -14,13 +14,17 @@ final class PreviewCharacterReset
 {
     /**
      * Builds a server-authoritative reset preview from current character data.
+     *
+     * The required level comes from the tier of the character's current reset
+     * count; the cap on total resets is checked separately.
      */
     public function handle(
         AccountCharacter $character,
         ResetProfileSettings $settings,
     ): ResetPreview {
         $resultingResets = $character->resets + 1;
-        $requiredLevel = $settings->requiredLevelFor($character->vipActive);
+        $levelTier = $settings->levelTierFor($character->resets);
+        $requiredLevel = $levelTier->levelFor($character->vipActive);
         $zenCost = $settings->zenCostFor($resultingResets, $character->vipActive);
         $resultingPoints = $this->resultingPoints($character, $settings, $resultingResets);
         $blockReasons = [];
@@ -54,8 +58,8 @@ final class PreviewCharacterReset
             eligible: $blockReasons === [],
             blockReasons: $blockReasons,
             requiredLevel: $requiredLevel,
-            normalRequiredLevel: $settings->requiredLevel,
-            vipRequiredLevel: $settings->vipRequiredLevel,
+            normalRequiredLevel: $levelTier->level,
+            vipRequiredLevel: $levelTier->vipLevel,
             vipActive: $character->vipActive,
             maximumResets: $settings->maximumResets,
             currentLevel: $character->level,
