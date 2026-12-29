@@ -304,6 +304,51 @@ final class PollTest extends TestCase
     }
 
     /**
+     * Confirms an administrator deletes a voted poll with its answers and votes, leaving other polls intact.
+     */
+    public function test_admin_deletes_a_poll_with_its_answers_and_votes(): void
+    {
+        $administrator = Administrator::factory()->gameMaster([AdministratorPermission::ManageContent])->create();
+        $mistake = Poll::factory()->withOptions(['Yes', 'No'])->create();
+        $kept = Poll::factory()->withOptions(['Red', 'Blue'])->create();
+        $this->castVotes($mistake->options->first(), ['alpha', 'bravo']);
+        $this->castVotes($kept->options->first(), ['alpha']);
+        $this->actingAs($administrator, 'admin');
+
+        $this->get(route('admin.polls.index'))
+            ->assertOk()
+            ->assertSee('action="'.route('admin.polls.destroy', $mistake).'"', false);
+        $this->get(route('admin.polls.edit', $mistake))
+            ->assertOk()
+            ->assertSee(__('ui.admin.poll_delete'));
+
+        $this->delete(route('admin.polls.destroy', $mistake))
+            ->assertRedirect(route('admin.polls.index'))
+            ->assertSessionHas('status', __('ui.admin.poll_deleted'));
+
+        $this->assertModelMissing($mistake);
+        $this->assertSame(0, PollOption::query()->where('poll_id', $mistake->getKey())->count());
+        $this->assertSame(0, PollVote::query()->where('poll_id', $mistake->getKey())->count());
+        $this->assertModelExists($kept);
+        $this->assertSame(1, PollVote::query()->where('poll_id', $kept->getKey())->count());
+    }
+
+    /**
+     * Confirms an administrator without content permission cannot delete a poll.
+     */
+    public function test_admin_without_content_permission_cannot_delete_a_poll(): void
+    {
+        $administrator = Administrator::factory()->gameMaster([AdministratorPermission::ManageEconomy])->create();
+        $poll = Poll::factory()->withOptions(['Yes', 'No'])->create();
+
+        $this->actingAs($administrator, 'admin')
+            ->delete(route('admin.polls.destroy', $poll))
+            ->assertForbidden();
+
+        $this->assertModelExists($poll);
+    }
+
+    /**
      * Confirms administrators without content permission cannot manage polls.
      */
     public function test_admin_without_content_permission_is_forbidden(): void

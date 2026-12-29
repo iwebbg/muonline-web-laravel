@@ -670,6 +670,8 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
                     ->name('polls.update');
                 Route::post('/content/polls/{poll}/close', [AdminPollController::class, 'close'])
                     ->name('polls.close');
+                Route::delete('/content/polls/{poll}', [AdminPollController::class, 'destroy'])
+                    ->name('polls.destroy');
                 Route::get('/content/polls/{poll}/results', [AdminPollController::class, 'results'])
                     ->name('polls.results');
                 Route::get('/content/downloads', [AdminDownloadController::class, 'index'])

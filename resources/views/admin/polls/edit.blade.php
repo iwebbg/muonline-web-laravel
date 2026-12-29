@@ -45,6 +45,15 @@
                     </form>
                 </section>
             @endif
+
+            <section class="panel-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
+                <p class="text-sm text-silver">{{ __('ui.admin.poll_delete_help') }}</p>
+                <form method="POST" action="{{ route('admin.polls.destroy', $poll) }}" onsubmit="return confirm(@js(__('ui.admin.poll_delete_confirm', ['count' => number_format($poll->votes_count)])))">
+                    @csrf
+                    @method('DELETE')
+                    <button type="submit" class="button button-ghost text-red-200">{{ __('ui.admin.poll_delete') }}</button>
+                </form>
+            </section>
         </main>
     </div>
 @endsection
