@@ -882,20 +882,6 @@
     border-top: 1px solid var(--devias-line);
 }
 
-.theme-devias .devias-server-menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
-    z-index: 40;
-    margin-top: 0.5rem;
-    border: 1px solid var(--devias-line-strong);
-    border-radius: 0.5rem;
-    background: var(--devias-surface);
-    padding: 0.4rem;
-    box-shadow: 0 1rem 2.5rem rgb(16 35 58 / 0.2);
-}
-
 .theme-devias .devias-online-count {
     font-family: var(--font-display);
     font-size: 2.9rem;

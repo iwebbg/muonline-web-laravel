@@ -1,6 +1,7 @@
 //
 import Alpine from 'alpinejs';
 import { itemBrowser } from './item-browser';
+import { serverStatusBoard } from './server-status-board';
 import {
     accountPanel,
     applicationNavigation,
@@ -23,7 +24,6 @@ import {
     rankingExplorer,
     rankingLevelDetails,
     registrationRecaptcha,
-    serverSwitcher,
     shopOfferEditor,
     walletManager,
     vipPurchaseManager,
@@ -54,7 +54,7 @@ Alpine.data('rankingBoard', rankingBoard);
 Alpine.data('rankingExplorer', rankingExplorer);
 Alpine.data('rankingLevelDetails', rankingLevelDetails);
 Alpine.data('registrationRecaptcha', registrationRecaptcha);
-Alpine.data('serverSwitcher', serverSwitcher);
+Alpine.data('serverStatusBoard', serverStatusBoard);
 Alpine.data('shopOfferEditor', shopOfferEditor);
 Alpine.data('walletManager', walletManager);
 Alpine.data('vipPurchaseManager', vipPurchaseManager);
