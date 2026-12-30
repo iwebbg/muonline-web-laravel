@@ -1171,31 +1171,6 @@ export function downloadManager(downloads, createUrl) {
 }
 
 /**
- * Creates the public server-directory dropdown state.
- *
- * @returns {object}
- */
-export function serverSwitcher() {
-    return {
-        open: false,
-
-        /**
-         * Opens or closes the list of related server websites.
-         */
-        toggle() {
-            this.open = !this.open;
-        },
-
-        /**
-         * Closes the destination list without navigating.
-         */
-        close() {
-            this.open = false;
-        },
-    };
-}
-
-/**
  * Creates the administrator editor for public server destinations.
  *
  * @param {Array<object>} servers The administrator-visible server records.
