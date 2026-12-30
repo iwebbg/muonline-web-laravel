@@ -110,7 +110,6 @@ final class GameServerDirectoryTest extends TestCase
     #[TestWith(['muonline'])]
     #[TestWith(['aether'])]
     #[TestWith(['devias'])]
-    #[TestWith(['noria'])]
     public function test_home_lists_every_server_without_a_dropdown(string $themeSlug): void
     {
         Cache::flush();
@@ -153,6 +152,48 @@ final class GameServerDirectoryTest extends TestCase
     }
 
     /**
+     * Confirms the Noria gate lists every server as its own row with its counts and website.
+     */
+    public function test_noria_lists_every_server_as_a_row(): void
+    {
+        Cache::flush();
+        Http::fake([
+            'https://x60.dreammu.example/server/status' => Http::response([
+                'online' => true,
+                'online_users' => 1234,
+                'generated_at' => now()->toAtomString(),
+            ]),
+        ]);
+        WebsiteSetting::query()->create(['theme_slug' => 'noria']);
+        GameServer::factory()->current()->create([
+            'name' => 'MU97d Europe x300',
+            'version' => '97d + 99i',
+            'experience' => '300x',
+            'drop' => '40%',
+            'capacity' => 500,
+        ]);
+        GameServer::factory()->create([
+            'name' => 'MU97d Europe x60',
+            'version' => '97d + 99i',
+            'experience' => '60x',
+            'drop' => '60%',
+            'capacity' => 1500,
+            'website_url' => 'https://x60.dreammu.example',
+        ]);
+
+        $content = (string) $this->get('/')->assertOk()->getContent();
+
+        $this->assertStringContainsString('All servers (2)', $content);
+        $this->assertSame(2, substr_count($content, 'class="noria-server-row'));
+        $this->assertMatchesRegularExpression('/aria-current="true"\s+class="noria-server-row noria-server-row-current".*?MU97d Europe x300/s', $content);
+        $this->assertMatchesRegularExpression('/href="https:\/\/x60\.dreammu\.example"\s+rel="external"\s+class="noria-server-row".*?MU97d Europe x60/s', $content);
+        $this->assertStringContainsString('97d + 99i · 60x · 60%', $content);
+        $this->assertStringContainsString('1,234</strong><span class="text-steel"> / 1,500', $content);
+        $this->assertStringNotContainsString('server-directory-menu', $content);
+        $this->assertStringNotContainsString('aria-expanded', substr($content, (int) strpos($content, 'noria-server-list'), 8000));
+    }
+
+    /**
      * Confirms the Bulgarian home page names the server list.
      */
     public function test_home_server_list_is_labelled_in_bulgarian(): void
@@ -186,6 +227,7 @@ final class GameServerDirectoryTest extends TestCase
         $this->assertStringNotContainsString('All servers', $content);
         $this->assertStringNotContainsString('data-server-tab=', $content);
         $this->assertStringNotContainsString('id="server-status-panel"', $content);
+        $this->assertStringNotContainsString('noria-server-row', $content);
         $this->assertStringNotContainsString('server-directory-menu', $content);
     }
 
