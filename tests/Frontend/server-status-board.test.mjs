@@ -6,6 +6,7 @@ import {
     serverOnlineCountText,
     serverStatusBadge,
     serverStatusBoard,
+    swipeStep,
 } from '../../resources/js/server-status-board.js';
 
 const labels = {
@@ -86,4 +87,26 @@ test('wraps arrow-key navigation at both ends of the list', () => {
     assert.equal(adjacentServerIndex(1, 1, 2), 0);
     assert.equal(adjacentServerIndex(0, -1, 2), 1);
     assert.equal(adjacentServerIndex(0, 1, 3), 1);
+});
+
+test('slides to the neighbouring server and remembers the direction', () => {
+    const board = serverStatusBoard([currentServer, secondServer], labels);
+
+    board.showAdjacentServer(1);
+    assert.equal(board.selectedIndex, 1);
+    assert.equal(board.slideDirection, 'next');
+
+    board.showAdjacentServer(-1);
+    assert.equal(board.selectedIndex, 0);
+    assert.equal(board.slideDirection, 'previous');
+
+    board.showServer(1);
+    assert.equal(board.slideDirection, 'next');
+});
+
+test('turns only clear horizontal swipes into slides', () => {
+    assert.equal(swipeStep({ x: 200, y: 10 }, { x: 120, y: 20 }), 1);
+    assert.equal(swipeStep({ x: 120, y: 10 }, { x: 200, y: 20 }), -1);
+    assert.equal(swipeStep({ x: 120, y: 10 }, { x: 140, y: 10 }), 0);
+    assert.equal(swipeStep({ x: 120, y: 10 }, { x: 190, y: 120 }), 0);
 });
