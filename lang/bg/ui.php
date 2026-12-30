@@ -771,6 +771,7 @@ return [
         'live_realm' => 'Игрови сървър',
         'selected_server' => 'Избран сървър',
         'online_short' => 'онлайн',
+        'offline_short' => 'офлайн',
         'status_unavailable' => 'недостъпен',
         'all_servers' => 'Всички сървъри (:count)',
         'visit_server' => 'Към сайта на :server',

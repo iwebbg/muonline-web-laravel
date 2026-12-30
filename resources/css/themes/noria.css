@@ -882,9 +882,53 @@
     text-align: left;
 }
 
-.theme-noria .noria-server-directory {
-    border-top: 1px solid var(--noria-bronze-dim);
-    padding: 0.8rem 1.4rem 1rem;
+.theme-noria .noria-server-list {
+    display: grid;
+    align-content: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1rem;
+}
+
+.theme-noria .noria-server-list ul {
+    max-height: 13.75rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.theme-noria .noria-server-list-heading {
+    color: var(--color-steel);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+}
+
+.theme-noria .noria-server-row {
+    display: grid;
+    gap: 0.45rem;
+    border: 1px solid transparent;
+    background: rgb(0 0 0 / 0.22);
+    padding: 0.5rem 0.75rem 0.6rem;
+    transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.theme-noria a.noria-server-row:hover {
+    border-color: var(--noria-bronze-dim);
+    background: rgb(255 255 255 / 0.04);
+}
+
+.theme-noria a.noria-server-row:focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+}
+
+.theme-noria .noria-server-row-current {
+    border-color: var(--noria-bronze-dim);
+    background: rgb(255 255 255 / 0.05);
+}
+
+.theme-noria .noria-server-row .noria-meter {
+    height: 0.2rem;
 }
 
 .theme-noria .noria-meter {
