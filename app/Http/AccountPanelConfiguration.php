@@ -135,6 +135,14 @@ final class AccountPanelConfiguration
                     $this->translate('ui.account.item_excellent_weapon_damage_level'),
                     $this->translate('ui.account.item_excellent_weapon_rate'),
                 ],
+                'wizardry' => [
+                    $this->translate('ui.account.item_excellent_weapon_mana'),
+                    $this->translate('ui.account.item_excellent_weapon_life'),
+                    $this->translate('ui.account.item_excellent_weapon_speed'),
+                    $this->translate('ui.account.item_excellent_wizardry_damage_percent'),
+                    $this->translate('ui.account.item_excellent_wizardry_damage_level'),
+                    $this->translate('ui.account.item_excellent_weapon_rate'),
+                ],
                 'armor' => [
                     $this->translate('ui.account.item_excellent_armor_zen'),
                     $this->translate('ui.account.item_excellent_armor_success_rate'),

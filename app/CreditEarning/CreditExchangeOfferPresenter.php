@@ -27,7 +27,9 @@ final readonly class CreditExchangeOfferPresenter
     public function present(CreditExchangeOffer $offer): array
     {
         $labels = $this->accountPanelConfiguration->itemOptionLabels();
-        $native = $this->itemCatalog->definitionFor($offer->item_group, $offer->item_index)?->nativeOptions;
+        $definition = $this->itemCatalog->definitionFor($offer->item_group, $offer->item_index);
+        $native = $definition?->nativeOptions;
+        $excellentType = $definition?->excellentType ?? $offer->excellent_type;
         $prefix = $offer->excellent_mask > 0 && $offer->excellent_type !== 4
             ? $labels['excellentPrefix'].' '
             : '';
@@ -56,8 +58,9 @@ final readonly class CreditExchangeOfferPresenter
                 : str_replace('{value}', (string) ($offer->option_level * $native['additionalValue']), $native['additionalLabel'] ?? '');
         }
 
-        $excellentLabels = match ($offer->excellent_type) {
+        $excellentLabels = match ($excellentType) {
             1 => $labels['excellent']['armor'],
+            2 => $labels['excellent']['wizardry'],
             4 => $labels['excellent']['wing'],
             default => $labels['excellent']['weapon'],
         };
