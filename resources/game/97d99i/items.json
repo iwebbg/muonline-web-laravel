@@ -647,7 +647,7 @@
         "height": 1,
         "image": "/images/items/97d_99i/4007.gif",
         "excellentType": 0,
-        "optionType": 0
+        "optionType": 3
     },
     "4:8": {
         "group": 4,
@@ -727,7 +727,7 @@
         "height": 1,
         "image": "/images/items/97d_99i/40015.gif",
         "excellentType": 0,
-        "optionType": 0
+        "optionType": 3
     },
     "4:16": {
         "group": 4,
@@ -1077,7 +1077,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/7000.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:1": {
         "group": 7,
@@ -1087,7 +1087,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/7001.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:2": {
         "group": 7,
@@ -1097,7 +1097,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/7002.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:3": {
         "group": 7,
@@ -1107,7 +1107,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/7003.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:4": {
         "group": 7,
@@ -1117,7 +1117,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/7004.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:5": {
         "group": 7,
@@ -1127,7 +1127,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/7005.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:6": {
         "group": 7,
@@ -1137,7 +1137,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/7006.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:7": {
         "group": 7,
@@ -1147,7 +1147,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/7007.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:8": {
         "group": 7,
@@ -1157,7 +1157,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/7008.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:9": {
         "group": 7,
@@ -1167,7 +1167,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/7009.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:10": {
         "group": 7,
@@ -1177,7 +1177,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/70010.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:11": {
         "group": 7,
@@ -1187,7 +1187,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/70011.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:12": {
         "group": 7,
@@ -1197,7 +1197,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/70012.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:13": {
         "group": 7,
@@ -1207,7 +1207,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/70013.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:14": {
         "group": 7,
@@ -1217,7 +1217,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/70014.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:16": {
         "group": 7,
@@ -1227,7 +1227,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/70016.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:17": {
         "group": 7,
@@ -1237,7 +1237,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/70017.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:18": {
         "group": 7,
@@ -1247,7 +1247,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/70018.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:19": {
         "group": 7,
@@ -1257,7 +1257,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/70019.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:21": {
         "group": 7,
@@ -1267,7 +1267,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/70021.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:22": {
         "group": 7,
@@ -1277,7 +1277,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/70022.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:24": {
         "group": 7,
@@ -1287,7 +1287,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/70024.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:25": {
         "group": 7,
@@ -1297,7 +1297,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/70025.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:26": {
         "group": 7,
@@ -1307,7 +1307,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/70026.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:27": {
         "group": 7,
@@ -1317,7 +1317,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/70027.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "7:28": {
         "group": 7,
@@ -1327,7 +1327,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/70028.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:0": {
         "group": 8,
@@ -1337,7 +1337,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/8000.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:1": {
         "group": 8,
@@ -1347,7 +1347,7 @@
         "height": 3,
         "image": "/images/items/97d_99i/8001.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:2": {
         "group": 8,
@@ -1357,7 +1357,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/8002.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:3": {
         "group": 8,
@@ -1367,7 +1367,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/8003.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:4": {
         "group": 8,
@@ -1377,7 +1377,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/8004.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:5": {
         "group": 8,
@@ -1387,7 +1387,7 @@
         "height": 3,
         "image": "/images/items/97d_99i/8005.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:6": {
         "group": 8,
@@ -1397,7 +1397,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/8006.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:7": {
         "group": 8,
@@ -1407,7 +1407,7 @@
         "height": 3,
         "image": "/images/items/97d_99i/8007.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:8": {
         "group": 8,
@@ -1417,7 +1417,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/8008.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:9": {
         "group": 8,
@@ -1427,7 +1427,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/8009.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:10": {
         "group": 8,
@@ -1437,7 +1437,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/80010.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:11": {
         "group": 8,
@@ -1447,7 +1447,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/80011.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:12": {
         "group": 8,
@@ -1457,7 +1457,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/80012.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:13": {
         "group": 8,
@@ -1467,7 +1467,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/80013.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:14": {
         "group": 8,
@@ -1477,7 +1477,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/80014.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:15": {
         "group": 8,
@@ -1487,7 +1487,7 @@
         "height": 3,
         "image": "/images/items/97d_99i/80015.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:16": {
         "group": 8,
@@ -1497,7 +1497,7 @@
         "height": 3,
         "image": "/images/items/97d_99i/80016.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:17": {
         "group": 8,
@@ -1507,7 +1507,7 @@
         "height": 3,
         "image": "/images/items/97d_99i/80017.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:18": {
         "group": 8,
@@ -1517,7 +1517,7 @@
         "height": 3,
         "image": "/images/items/97d_99i/80018.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:19": {
         "group": 8,
@@ -1527,7 +1527,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/80019.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:20": {
         "group": 8,
@@ -1537,7 +1537,7 @@
         "height": 3,
         "image": "/images/items/97d_99i/80020.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:21": {
         "group": 8,
@@ -1547,7 +1547,7 @@
         "height": 3,
         "image": "/images/items/97d_99i/80021.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:22": {
         "group": 8,
@@ -1557,7 +1557,7 @@
         "height": 3,
         "image": "/images/items/97d_99i/80022.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:23": {
         "group": 8,
@@ -1567,7 +1567,7 @@
         "height": 3,
         "image": "/images/items/97d_99i/80023.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:24": {
         "group": 8,
@@ -1577,7 +1577,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/80024.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:25": {
         "group": 8,
@@ -1587,7 +1587,7 @@
         "height": 3,
         "image": "/images/items/97d_99i/80025.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:26": {
         "group": 8,
@@ -1597,7 +1597,7 @@
         "height": 3,
         "image": "/images/items/97d_99i/80026.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:27": {
         "group": 8,
@@ -1607,7 +1607,7 @@
         "height": 3,
         "image": "/images/items/97d_99i/80027.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "8:28": {
         "group": 8,
@@ -1617,7 +1617,7 @@
         "height": 3,
         "image": "/images/items/97d_99i/80028.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:0": {
         "group": 9,
@@ -1627,7 +1627,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/9000.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:1": {
         "group": 9,
@@ -1637,7 +1637,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/9001.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:2": {
         "group": 9,
@@ -1647,7 +1647,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/9002.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:3": {
         "group": 9,
@@ -1657,7 +1657,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/9003.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:4": {
         "group": 9,
@@ -1667,7 +1667,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/9004.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:5": {
         "group": 9,
@@ -1677,7 +1677,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/9005.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:6": {
         "group": 9,
@@ -1687,7 +1687,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/9006.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:7": {
         "group": 9,
@@ -1697,7 +1697,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/9007.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:8": {
         "group": 9,
@@ -1707,7 +1707,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/9008.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:9": {
         "group": 9,
@@ -1717,7 +1717,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/9009.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:10": {
         "group": 9,
@@ -1727,7 +1727,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90010.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:11": {
         "group": 9,
@@ -1737,7 +1737,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90011.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:12": {
         "group": 9,
@@ -1747,7 +1747,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90012.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:13": {
         "group": 9,
@@ -1757,7 +1757,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90013.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:14": {
         "group": 9,
@@ -1767,7 +1767,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90014.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:15": {
         "group": 9,
@@ -1777,7 +1777,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90015.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:16": {
         "group": 9,
@@ -1787,7 +1787,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90016.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:17": {
         "group": 9,
@@ -1797,7 +1797,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90017.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:18": {
         "group": 9,
@@ -1807,7 +1807,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90018.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:19": {
         "group": 9,
@@ -1817,7 +1817,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90019.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:20": {
         "group": 9,
@@ -1827,7 +1827,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90020.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:21": {
         "group": 9,
@@ -1837,7 +1837,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90021.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:22": {
         "group": 9,
@@ -1847,7 +1847,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90022.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:23": {
         "group": 9,
@@ -1857,7 +1857,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90023.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:24": {
         "group": 9,
@@ -1867,7 +1867,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90024.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:25": {
         "group": 9,
@@ -1877,7 +1877,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90025.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:26": {
         "group": 9,
@@ -1887,7 +1887,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90026.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:27": {
         "group": 9,
@@ -1897,7 +1897,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90027.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "9:28": {
         "group": 9,
@@ -1907,7 +1907,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/90028.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:0": {
         "group": 10,
@@ -1917,7 +1917,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/10000.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:1": {
         "group": 10,
@@ -1927,7 +1927,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/10001.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:2": {
         "group": 10,
@@ -1937,7 +1937,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/10002.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:3": {
         "group": 10,
@@ -1947,7 +1947,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/10003.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:4": {
         "group": 10,
@@ -1957,7 +1957,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/10004.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:5": {
         "group": 10,
@@ -1967,7 +1967,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/10005.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:6": {
         "group": 10,
@@ -1977,7 +1977,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/10006.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:7": {
         "group": 10,
@@ -1987,7 +1987,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/10007.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:8": {
         "group": 10,
@@ -1997,7 +1997,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/10008.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:9": {
         "group": 10,
@@ -2007,7 +2007,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/10009.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:10": {
         "group": 10,
@@ -2017,7 +2017,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100010.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:11": {
         "group": 10,
@@ -2027,7 +2027,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100011.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:12": {
         "group": 10,
@@ -2037,7 +2037,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100012.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:13": {
         "group": 10,
@@ -2047,7 +2047,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100013.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:14": {
         "group": 10,
@@ -2057,7 +2057,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100014.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:15": {
         "group": 10,
@@ -2067,7 +2067,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100015.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:16": {
         "group": 10,
@@ -2077,7 +2077,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100016.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:17": {
         "group": 10,
@@ -2087,7 +2087,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100017.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:18": {
         "group": 10,
@@ -2097,7 +2097,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100018.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:19": {
         "group": 10,
@@ -2107,7 +2107,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100019.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:20": {
         "group": 10,
@@ -2117,7 +2117,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100020.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:21": {
         "group": 10,
@@ -2127,7 +2127,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100021.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:22": {
         "group": 10,
@@ -2137,7 +2137,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100022.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:23": {
         "group": 10,
@@ -2147,7 +2147,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100023.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:24": {
         "group": 10,
@@ -2157,7 +2157,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100024.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:25": {
         "group": 10,
@@ -2167,7 +2167,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100025.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:26": {
         "group": 10,
@@ -2177,7 +2177,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100026.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:27": {
         "group": 10,
@@ -2187,7 +2187,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100027.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "10:28": {
         "group": 10,
@@ -2197,7 +2197,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/100028.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:0": {
         "group": 11,
@@ -2207,7 +2207,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/11000.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:1": {
         "group": 11,
@@ -2217,7 +2217,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/11001.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:2": {
         "group": 11,
@@ -2227,7 +2227,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/11002.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:3": {
         "group": 11,
@@ -2237,7 +2237,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/11003.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:4": {
         "group": 11,
@@ -2247,7 +2247,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/11004.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:5": {
         "group": 11,
@@ -2257,7 +2257,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/11005.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:6": {
         "group": 11,
@@ -2267,7 +2267,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/11006.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:7": {
         "group": 11,
@@ -2277,7 +2277,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/11007.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:8": {
         "group": 11,
@@ -2287,7 +2287,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/11008.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:9": {
         "group": 11,
@@ -2297,7 +2297,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/11009.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:10": {
         "group": 11,
@@ -2307,7 +2307,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110010.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:11": {
         "group": 11,
@@ -2317,7 +2317,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110011.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:12": {
         "group": 11,
@@ -2327,7 +2327,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110012.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:13": {
         "group": 11,
@@ -2337,7 +2337,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110013.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:14": {
         "group": 11,
@@ -2347,7 +2347,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110014.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:15": {
         "group": 11,
@@ -2357,7 +2357,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110015.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:16": {
         "group": 11,
@@ -2367,7 +2367,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110016.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:17": {
         "group": 11,
@@ -2377,7 +2377,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110017.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:18": {
         "group": 11,
@@ -2387,7 +2387,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110018.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:19": {
         "group": 11,
@@ -2397,7 +2397,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110019.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:20": {
         "group": 11,
@@ -2407,7 +2407,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110020.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:21": {
         "group": 11,
@@ -2417,7 +2417,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110021.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:22": {
         "group": 11,
@@ -2427,7 +2427,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110022.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:23": {
         "group": 11,
@@ -2437,7 +2437,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110023.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:24": {
         "group": 11,
@@ -2447,7 +2447,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110024.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:25": {
         "group": 11,
@@ -2457,7 +2457,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110025.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:26": {
         "group": 11,
@@ -2467,7 +2467,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110026.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:27": {
         "group": 11,
@@ -2477,7 +2477,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110027.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "11:28": {
         "group": 11,
@@ -2487,7 +2487,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/110028.gif",
         "excellentType": 1,
-        "optionType": 0
+        "optionType": 5
     },
     "12:0": {
         "group": 12,
@@ -2757,7 +2757,7 @@
         "height": 1,
         "image": null,
         "excellentType": 0,
-        "optionType": 0
+        "optionType": 1
     },
     "13:12": {
         "group": 13,
@@ -2787,7 +2787,7 @@
         "height": 2,
         "image": "/images/items/97d_99i/130014.gif",
         "excellentType": 0,
-        "optionType": 0
+        "optionType": 3
     },
     "13:15": {
         "group": 13,
@@ -2797,7 +2797,7 @@
         "height": 1,
         "image": null,
         "excellentType": 0,
-        "optionType": 0
+        "optionType": 3
     },
     "13:16": {
         "group": 13,
@@ -2807,7 +2807,7 @@
         "height": 2,
         "image": null,
         "excellentType": 0,
-        "optionType": 0
+        "optionType": 3
     },
     "13:17": {
         "group": 13,
@@ -2817,7 +2817,7 @@
         "height": 2,
         "image": null,
         "excellentType": 0,
-        "optionType": 0
+        "optionType": 3
     },
     "13:18": {
         "group": 13,
@@ -2827,7 +2827,7 @@
         "height": 2,
         "image": null,
         "excellentType": 0,
-        "optionType": 0
+        "optionType": 3
     },
     "13:19": {
         "group": 13,
@@ -2837,7 +2837,7 @@
         "height": 2,
         "image": null,
         "excellentType": 0,
-        "optionType": 0
+        "optionType": 1
     },
     "14:0": {
         "group": 14,

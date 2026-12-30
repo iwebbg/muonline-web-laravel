@@ -47,15 +47,18 @@ final readonly class CreditExchangeOfferPresenter
         }
 
         if ($offer->option_level > 0) {
-            $multiplier = match ($offer->option_type) {
-                1 => 1,
-                2 => 5,
-                default => 4,
-            };
-            $suffix = $offer->option_type === 1 ? '%' : '';
-            $options[] = $native === null
-                ? '+'.($offer->option_level * $multiplier).$suffix
+            $additionalOption = $native === null
+                ? $this->legacyAdditionalOption(
+                    $labels,
+                    $definition?->optionType ?? $offer->option_type,
+                    $excellentType,
+                    $offer->option_level,
+                )
                 : str_replace('{value}', (string) ($offer->option_level * $native['additionalValue']), $native['additionalLabel'] ?? '');
+
+            if ($additionalOption !== null) {
+                $options[] = $additionalOption;
+            }
         }
 
         $excellentLabels = match ($excellentType) {
@@ -88,5 +91,27 @@ final readonly class CreditExchangeOfferPresenter
             'options' => $options,
             'image' => $offer->item_image_snapshot,
         ];
+    }
+
+    /**
+     * Formats the additional option of a legacy item exactly as the item tooltips do.
+     *
+     * Option type 1 is automatic HP recovery, 2 defense rate, 3 an item without the line and
+     * 5 a percentage defense; type 0 adds defense to armor, wizardry damage to wizardry weapons
+     * and damage to every other weapon.
+     *
+     * @param  array<string, mixed>  $labels
+     */
+    private function legacyAdditionalOption(array $labels, int $optionType, int $excellentType, int $optionLevel): ?string
+    {
+        return match (true) {
+            $optionType === 1 => $labels['automaticHpRecovery'].' '.$optionLevel.'%',
+            $optionType === 2 => $labels['additionalDefenseRate'].' +'.($optionLevel * 5),
+            $optionType === 3 => null,
+            $optionType === 5 => $labels['additionalDefense'].' +'.($optionLevel * 4).'%',
+            $excellentType === 1 => $labels['additionalDefense'].' +'.($optionLevel * 4),
+            $excellentType === 2 => $labels['additionalWizardryDamage'].' +'.($optionLevel * 4),
+            default => $labels['additionalDamage'].' +'.($optionLevel * 4),
+        };
     }
 }

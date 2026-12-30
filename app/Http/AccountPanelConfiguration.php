@@ -118,6 +118,7 @@ final class AccountPanelConfiguration
             'luckSoul' => $this->translate('ui.account.item_luck_soul'),
             'luckCritical' => $this->translate('ui.account.item_luck_critical'),
             'additionalDamage' => $this->translate('ui.account.item_additional_damage'),
+            'additionalWizardryDamage' => $this->translate('ui.account.item_additional_wizardry_damage'),
             'additionalDefense' => $this->translate('ui.account.item_additional_defense'),
             'additionalDefenseRate' => $this->translate('ui.account.item_additional_defense_rate'),
             'automaticHpRecovery' => $this->translate('ui.account.item_automatic_hp_recovery'),

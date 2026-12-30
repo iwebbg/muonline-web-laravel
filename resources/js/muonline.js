@@ -5,6 +5,11 @@ import {
     declineVisitorAnalytics,
     loadVisitorAnalytics,
 } from './visitor-analytics.js';
+import {
+    excellentLabelGroup,
+    formatLegacyAdditionalOption,
+    legacyAdditionalOptionChoices,
+} from './item-option-labels.js';
 
 /**
  * Resolves a native wing additional-option variant from its shared header selector bits.
@@ -19,29 +24,6 @@ function nativeAdditionalVariant(options, mask = 0) {
     return variants.find((variant) => variant.mask > 0 && (Number(mask) & variant.mask) !== 0)
         ?? variants.find((variant) => variant.mask === 0)
         ?? { mask: 0, label: options?.additionalLabel ?? null, value: options?.additionalValue ?? 0 };
-}
-
-/**
- * Picks the excellent option labels of one legacy item family.
- *
- * Type 1 is armor, type 4 wings and type 2 a wizardry weapon (staffs and the Lightning Pendant),
- * whose +2% and +level/20 options raise wizardry damage. Every other type is a physical weapon.
- *
- * @param {object} groups Translated label lists keyed by family.
- * @param {number} excellentType The catalog family of the item.
- * @returns {Array<string>} Six labels in excellent bit order.
- */
-function excellentLabelGroup(groups, excellentType) {
-    switch (Number(excellentType ?? 0)) {
-        case 1:
-            return groups.armor;
-        case 2:
-            return groups.wizardry ?? groups.weapon;
-        case 4:
-            return groups.wing;
-        default:
-            return groups.weapon;
-    }
 }
 
 /**
@@ -783,29 +765,7 @@ export function shopOfferEditor(configuration) {
                     }));
             }
 
-            return this.optionLevels.map((optionLevel) => {
-                if (optionLevel === 0) {
-                    return {
-                        value: optionLevel,
-                        label: '0',
-                    };
-                }
-
-                let multiplier = 4;
-                let suffix = '';
-
-                if (definition?.optionType === 1) {
-                    multiplier = 1;
-                    suffix = '%';
-                } else if (definition?.optionType === 2) {
-                    multiplier = 5;
-                }
-
-                return {
-                    value: optionLevel,
-                    label: `+${optionLevel * multiplier}${suffix}`,
-                };
-            });
+            return legacyAdditionalOptionChoices(this.itemOptionLabels, definition, this.optionLevels);
         },
     };
 }
@@ -883,29 +843,7 @@ export function creditExchangeOfferEditor(configuration) {
                     }));
             }
 
-            return this.optionLevels.map((optionLevel) => {
-                if (optionLevel === 0) {
-                    return {
-                        value: optionLevel,
-                        label: '0',
-                    };
-                }
-
-                let multiplier = 4;
-                let suffix = '';
-
-                if (this.selectedItem?.optionType === 1) {
-                    multiplier = 1;
-                    suffix = '%';
-                } else if (this.selectedItem?.optionType === 2) {
-                    multiplier = 5;
-                }
-
-                return {
-                    value: optionLevel,
-                    label: `+${optionLevel * multiplier}${suffix}`,
-                };
-            });
+            return legacyAdditionalOptionChoices(this.itemOptionLabels, this.selectedItem, this.optionLevels);
         },
 
         /** Builds the selected item's title with its level and excellent state. */
@@ -934,19 +872,7 @@ export function creditExchangeOfferEditor(configuration) {
                 return native.additionalLabel?.replace('{value}', String(this.optionLevel * native.additionalValue)) ?? null;
             }
 
-            if (this.selectedItem.optionType === 1) {
-                return `${this.itemOptionLabels.automaticHpRecovery} +${this.optionLevel}%`;
-            }
-
-            if (this.selectedItem.optionType === 2) {
-                return `${this.itemOptionLabels.additionalDefenseRate} +${this.optionLevel * 5}`;
-            }
-
-            const label = this.selectedItem.excellentType === 1
-                ? this.itemOptionLabels.additionalDefense
-                : this.itemOptionLabels.additionalDamage;
-
-            return `${label} +${this.optionLevel * 4}`;
+            return formatLegacyAdditionalOption(this.itemOptionLabels, this.selectedItem, this.optionLevel);
         },
 
         /** Returns every exact option currently configured for the preview. */
@@ -1687,19 +1613,7 @@ export function itemGrantManager(configuration) {
                 return native.label?.replaceAll('{value}', String(this.optionLevel * native.value)) ?? null;
             }
 
-            if (this.selectedItem.optionType === 1) {
-                return `${this.itemOptionLabels.automaticHpRecovery} +${this.optionLevel}%`;
-            }
-
-            if (this.selectedItem.optionType === 2) {
-                return `${this.itemOptionLabels.additionalDefenseRate} +${this.optionLevel * 5}`;
-            }
-
-            const label = this.selectedItem.excellentType === 1
-                ? this.itemOptionLabels.additionalDefense
-                : this.itemOptionLabels.additionalDamage;
-
-            return `${label} +${this.optionLevel * 4}`;
+            return formatLegacyAdditionalOption(this.itemOptionLabels, this.selectedItem, this.optionLevel);
         },
 
         /**
@@ -1722,31 +1636,11 @@ export function itemGrantManager(configuration) {
 
             const maximum = this.selectedItem?.maxOption ?? Math.max(...this.optionLevels);
 
-            return this.optionLevels
-                .filter((optionLevel) => optionLevel <= maximum)
-                .map((optionLevel) => {
-                if (optionLevel === 0) {
-                    return {
-                        value: optionLevel,
-                        label: '0',
-                    };
-                }
-
-                let multiplier = 4;
-                let suffix = '';
-
-                if (this.selectedItem?.optionType === 1) {
-                    multiplier = 1;
-                    suffix = '%';
-                } else if (this.selectedItem?.optionType === 2) {
-                    multiplier = 5;
-                }
-
-                return {
-                    value: optionLevel,
-                    label: `+${optionLevel * multiplier}${suffix}`,
-                };
-                });
+            return legacyAdditionalOptionChoices(
+                this.itemOptionLabels,
+                this.selectedItem,
+                this.optionLevels.filter((optionLevel) => optionLevel <= maximum),
+            );
         },
 
         /**
@@ -3117,19 +3011,7 @@ export function itemInspector(itemOptionLabels, item = null) {
                 return null;
             }
 
-            if (inspectedItem.optionType === 1) {
-                return `${this.itemOptionLabels.automaticHpRecovery} +${inspectedItem.optionLevel}%`;
-            }
-
-            if (inspectedItem.optionType === 2) {
-                return `${this.itemOptionLabels.additionalDefenseRate} +${inspectedItem.optionLevel * 5}`;
-            }
-
-            const label = inspectedItem.excellentType === 1
-                ? this.itemOptionLabels.additionalDefense
-                : this.itemOptionLabels.additionalDamage;
-
-            return `${label} +${inspectedItem.optionLevel * 4}`;
+            return formatLegacyAdditionalOption(this.itemOptionLabels, inspectedItem, inspectedItem.optionLevel);
         },
 
         /**
