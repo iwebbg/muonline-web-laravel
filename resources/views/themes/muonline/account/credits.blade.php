@@ -44,10 +44,24 @@
                                 <p class="mt-3 font-display text-3xl text-gold">{{ number_format($package->credits) }} Credits</p>
                                 <p class="mt-1 text-sm text-silver">{{ number_format($package->price_minor / 100, 2) }} {{ $package->currency }}</p>
                                 <form method="POST" action="{{ route('account.credit-packages.purchase', $package) }}" class="mt-5 grid gap-3">@csrf
-                                    <div class="flex gap-3">
-                                        <select name="provider" class="min-w-0 flex-1" required>@foreach ($providers as $provider)<option value="{{ $provider->value }}">{{ $provider->label() }}</option>@endforeach</select>
+                                    @if (count($providers) > 1)
+                                        <fieldset class="grid gap-2">
+                                            <legend class="text-xs font-semibold uppercase tracking-[0.14em] text-steel">{{ __('ui.account.credits_pay_with') }}</legend>
+                                            <div class="mt-2 flex flex-wrap gap-2">
+                                                @foreach ($providers as $provider)
+                                                    <label class="flex min-w-0 flex-1 basis-32 cursor-pointer items-center justify-center gap-2 rounded-xl border border-white/12 bg-black/30 px-4 py-2.5 text-sm font-semibold text-silver transition hover:border-gold/50 hover:text-white has-checked:border-gold has-checked:bg-gold/12 has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold">
+                                                        <input type="radio" name="provider" value="{{ $provider->value }}" class="sr-only" @checked($loop->first) required>
+                                                        <span aria-hidden="true" class="size-2 shrink-0 rounded-full border border-current"></span>
+                                                        <span>{{ $provider->label() }}</span>
+                                                    </label>
+                                                @endforeach
+                                            </div>
+                                        </fieldset>
                                         <button class="button button-primary">{{ __('ui.account.credits_buy') }}</button>
-                                    </div>
+                                    @else
+                                        <input type="hidden" name="provider" value="{{ $providers[0]->value }}">
+                                        <button class="button button-primary">{{ __('ui.account.credits_buy_with', ['provider' => $providers[0]->label()]) }}</button>
+                                    @endif
                                     <label class="flex items-start gap-3 text-xs leading-5 text-silver">
                                         <input type="checkbox" name="immediate_delivery_consent" value="1" class="mt-0.5 shrink-0" required>
                                         <span>{!! __('ui.account.credits_immediate_delivery_consent', ['terms' => '<a href="'.e($termsOfSaleUrl).'" class="text-gold underline hover:text-amber-200" target="_blank" rel="noopener">'.e(__('ui.account.credits_terms_of_sale')).'</a>']) !!}</span>

@@ -1019,6 +1019,8 @@ return [
         'credits_no_providers' => 'Credits purchases are unavailable until a payment provider is configured.',
         'credits_no_packages' => 'No Credits packages are currently available.',
         'credits_buy' => 'Buy',
+        'credits_buy_with' => 'Buy with :provider',
+        'credits_pay_with' => 'Pay with',
         'credits_payment_completed' => 'Payment confirmed. The Credits were added to your wallet.',
         'credits_payment_cancelled' => 'The order was cancelled. Nothing was charged.',
         'credits_payment_pending' => 'The provider is still processing this payment. Credits will be added after confirmation.',

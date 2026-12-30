@@ -5,8 +5,12 @@ namespace Tests\Feature;
 use App\Auth\GameAccount;
 use App\Models\AccountWallet;
 use App\Models\CreditPackage;
+use App\Models\CreditPayment;
 use App\Models\WalletTransaction;
+use App\Payments\PaymentProvider;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\InteractsWithTermsOfSale;
 use Tests\TestCase;
 
@@ -106,6 +110,123 @@ final class AccountCreditPageTest extends TestCase
             ->assertSee('Credit purchases are not available yet because the Terms of Sale have not been published.')
             ->assertDontSee('name="immediate_delivery_consent"', false)
             ->assertDontSee('name="provider"', false);
+    }
+
+    /**
+     * Confirms every enabled provider is a visible radio choice instead of a hidden dropdown.
+     */
+    public function test_purchase_form_shows_every_provider_as_a_visible_choice(): void
+    {
+        $this->enablePaypalAndRevolutTag();
+        $this->publishTermsOfSale();
+        CreditPackage::factory()->create();
+
+        $response = $this
+            ->actingAs($this->account('owner'))
+            ->get(route('account.credits.index'));
+
+        $response
+            ->assertOk()
+            ->assertSee('Pay with')
+            ->assertSee('type="radio" name="provider" value="paypal" class="sr-only" checked required>', false)
+            ->assertSee('type="radio" name="provider" value="revolut_tag" class="sr-only"  required>', false)
+            ->assertSee('PayPal')
+            ->assertSee('Revolut Tag')
+            ->assertDontSee('<select name="provider"', false);
+    }
+
+    /**
+     * Confirms a single provider needs no choice and is named on the Buy button.
+     */
+    public function test_purchase_form_with_one_provider_shows_no_choice(): void
+    {
+        config()->set('services.payments.revolut_tag', ['enabled' => true, 'tag' => '@server']);
+        $this->publishTermsOfSale();
+        CreditPackage::factory()->create();
+
+        $response = $this
+            ->actingAs($this->account('owner'))
+            ->get(route('account.credits.index'));
+
+        $response
+            ->assertOk()
+            ->assertSee('<input type="hidden" name="provider" value="revolut_tag">', false)
+            ->assertSee('Buy with Revolut Tag')
+            ->assertDontSee('Pay with')
+            ->assertDontSee('type="radio" name="provider"', false)
+            ->assertDontSee('<select name="provider"', false);
+    }
+
+    /**
+     * Confirms the Bulgarian page labels the provider choice.
+     */
+    public function test_provider_choice_is_labelled_in_bulgarian(): void
+    {
+        $this->enablePaypalAndRevolutTag();
+        $this->publishTermsOfSale();
+        CreditPackage::factory()->create();
+
+        $response = $this
+            ->actingAs($this->account('owner'))
+            ->withSession(['locale' => 'bg'])
+            ->get(route('account.credits.index'));
+
+        $response
+            ->assertOk()
+            ->assertSee('Плащане чрез');
+    }
+
+    /**
+     * Confirms a purchase started from the choice still stores the chosen provider.
+     *
+     * @param  non-empty-string  $providerValue
+     */
+    #[DataProvider('choosableProviders')]
+    public function test_purchase_with_each_visible_provider_posts_its_value(string $providerValue): void
+    {
+        $this->enablePaypalAndRevolutTag();
+        $this->publishTermsOfSale();
+        $package = CreditPackage::factory()->create();
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://api.paypal.test/v1/oauth2/token' => Http::response(['access_token' => 'access']),
+            'https://api.paypal.test/v2/checkout/orders' => Http::response(['id' => 'order-1', 'links' => [['rel' => 'payer-action', 'href' => 'https://paypal.test/approve']]]),
+        ]);
+        $csrfToken = 'provider-choice-token';
+        $this->actingAs($this->account('owner'))->withSession(['_token' => $csrfToken]);
+
+        $this->get(route('account.credits.index'))
+            ->assertSee('name="provider" value="'.$providerValue.'"', false);
+        $response = $this->post(route('account.credit-packages.purchase', $package), [
+            '_token' => $csrfToken,
+            'provider' => $providerValue,
+            'immediate_delivery_consent' => '1',
+        ]);
+
+        $response->assertRedirect();
+        $this->assertSame(PaymentProvider::from($providerValue), CreditPayment::query()->sole()->provider);
+    }
+
+    /**
+     * Lists the provider values offered by the two-provider purchase form.
+     *
+     * @return array<string, array{non-empty-string}>
+     */
+    public static function choosableProviders(): array
+    {
+        return [
+            'PayPal' => ['paypal'],
+            'Revolut Tag' => ['revolut_tag'],
+        ];
+    }
+
+    /**
+     * Enables PayPal and Revolut Tag with test credentials.
+     */
+    private function enablePaypalAndRevolutTag(): void
+    {
+        config()->set('services.payments.paypal', ['enabled' => true, 'client_id' => 'client', 'secret' => 'secret', 'webhook_id' => 'webhook', 'base_url' => 'https://api.paypal.test']);
+        config()->set('services.payments.revolut_tag', ['enabled' => true, 'tag' => '@server']);
     }
 
     /**
