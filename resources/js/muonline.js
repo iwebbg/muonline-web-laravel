@@ -22,6 +22,29 @@ function nativeAdditionalVariant(options, mask = 0) {
 }
 
 /**
+ * Picks the excellent option labels of one legacy item family.
+ *
+ * Type 1 is armor, type 4 wings and type 2 a wizardry weapon (staffs and the Lightning Pendant),
+ * whose +2% and +level/20 options raise wizardry damage. Every other type is a physical weapon.
+ *
+ * @param {object} groups Translated label lists keyed by family.
+ * @param {number} excellentType The catalog family of the item.
+ * @returns {Array<string>} Six labels in excellent bit order.
+ */
+function excellentLabelGroup(groups, excellentType) {
+    switch (Number(excellentType ?? 0)) {
+        case 1:
+            return groups.armor;
+        case 2:
+            return groups.wizardry ?? groups.weapon;
+        case 4:
+            return groups.wing;
+        default:
+            return groups.weapon;
+    }
+}
+
+/**
  * Distinguishes actual Excellent effects from native additional-option selector bits.
  *
  * @param {object|undefined} options Native per-item metadata, absent on legacy adapters.
@@ -698,13 +721,7 @@ export function shopOfferEditor(configuration) {
                 return definition.nativeOptions.excellent;
             }
 
-            let labels = this.itemOptionLabels.excellent.weapon;
-
-            if (definition?.excellentType === 4) {
-                labels = this.itemOptionLabels.excellent.wing;
-            } else if (definition?.excellentType === 1) {
-                labels = this.itemOptionLabels.excellent.armor;
-            }
+            const labels = excellentLabelGroup(this.itemOptionLabels.excellent, definition?.excellentType);
 
             return labels
                 .map((label, index) => ({
@@ -843,14 +860,7 @@ export function creditExchangeOfferEditor(configuration) {
                 return this.selectedItem.nativeOptions.excellent;
             }
 
-            const type = Number(this.selectedItem?.excellentType ?? 0);
-            let labels = this.itemOptionLabels.excellent.weapon;
-
-            if (type === 1) {
-                labels = this.itemOptionLabels.excellent.armor;
-            } else if (type === 4) {
-                labels = this.itemOptionLabels.excellent.wing;
-            }
+            const labels = excellentLabelGroup(this.itemOptionLabels.excellent, this.selectedItem?.excellentType);
 
             return labels
                 .map((label, index) => ({
@@ -1620,13 +1630,7 @@ export function itemGrantManager(configuration) {
                 return this.selectedItem.nativeOptions.excellent;
             }
 
-            let labels = this.itemOptionLabels.excellent.weapon;
-
-            if (this.selectedItem?.excellentType === 4) {
-                labels = this.itemOptionLabels.excellent.wing;
-            } else if (this.selectedItem?.excellentType === 1) {
-                labels = this.itemOptionLabels.excellent.armor;
-            }
+            const labels = excellentLabelGroup(this.itemOptionLabels.excellent, this.selectedItem?.excellentType);
 
             return labels
                 .map((label, index) => ({
@@ -3145,14 +3149,7 @@ export function itemInspector(itemOptionLabels, item = null) {
                 return [];
             }
 
-            const optionGroups = this.itemOptionLabels.excellent;
-            let optionGroup = optionGroups.weapon;
-
-            if (inspectedItem.excellentType === 4) {
-                optionGroup = optionGroups.wing;
-            } else if (inspectedItem.excellentType === 1) {
-                optionGroup = optionGroups.armor;
-            }
+            const optionGroup = excellentLabelGroup(this.itemOptionLabels.excellent, inspectedItem.excellentType);
 
             const enabledOptions = [];
 
