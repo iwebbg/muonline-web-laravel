@@ -279,6 +279,9 @@ final readonly class SqlServerMuEmuSeason6CharacterInventoryEscrowRepository imp
     /**
      * Builds occupied bag cells from decoded top-left items and catalog dimensions.
      *
+     * The slots come from decoding the whole inventory, so each index still counts the
+     * twelve equipment slots and is shifted back to its position in the bag.
+     *
      * @param  list<ItemSlot>  $slots
      * @return array<int, bool>
      */
@@ -298,8 +301,14 @@ final readonly class SqlServerMuEmuSeason6CharacterInventoryEscrowRepository imp
             );
             $width = $definition?->width ?? 1;
             $height = $definition?->height ?? 1;
-            $originColumn = $slot->slot % self::INVENTORY_WIDTH;
-            $originRow = intdiv($slot->slot, self::INVENTORY_WIDTH);
+            $bagSlot = $slot->slot - self::EQUIPMENT_SLOTS;
+
+            if ($bagSlot < 0) {
+                continue;
+            }
+
+            $originColumn = $bagSlot % self::INVENTORY_WIDTH;
+            $originRow = intdiv($bagSlot, self::INVENTORY_WIDTH);
 
             for ($row = 0; $row < $height; $row++) {
                 for ($column = 0; $column < $width; $column++) {
