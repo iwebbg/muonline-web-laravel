@@ -57,84 +57,57 @@
 
         <div class="relative mx-auto w-full max-w-lg">
             <div class="hero-orbit" aria-hidden="true"></div>
-            <div class="realm-card" x-data="serverSwitcher()" x-on:keydown.escape.window="close()">
-                <div class="relative mb-6">
-                    <button
-                        type="button"
-                        class="flex w-full items-center justify-between gap-4 rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-left transition hover:border-gold/30"
-                        x-on:click="toggle()"
-                        x-bind:aria-expanded="open"
-                        aria-controls="server-directory-menu"
-                    >
-                        <span class="min-w-0">
-                            <span class="block text-[0.62rem] font-bold uppercase tracking-[0.18em] text-steel">{{ __('ui.home.selected_server') }}</span>
-                            <span class="mt-1 block truncate font-semibold text-white">{{ $server['name'] }}</span>
-                        </span>
-                        <span class="text-gold transition" x-bind:class="open && 'rotate-180'" aria-hidden="true">⌄</span>
-                    </button>
+            <div
+                class="realm-card"
+                x-data="serverStatusBoard(@js($serverDirectory), @js(__('ui.home.server_board')))"
+            >
+                @if (count($serverDirectory) > 1)
+                    <x-server-directory-tabs :servers="$serverDirectory" class="relative mb-6" />
+                @endif
 
-                    <div
-                        id="server-directory-menu"
-                        class="absolute left-0 right-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-white/10 bg-[#0d1016]/95 p-2 shadow-2xl backdrop-blur-xl"
-                        x-cloak
-                        x-show="open"
-                        x-transition.origin.top
-                        x-on:click.outside="close()"
-                    >
-                        @foreach ($serverDirectory as $directoryServer)
-                            <a
-                                href="{{ $directoryServer['url'] }}"
-                                @if (! $directoryServer['is_current']) rel="external" @endif
-                                class="group flex items-center justify-between gap-4 rounded-xl px-3 py-3 transition hover:bg-white/[0.06]"
-                            >
-                                <span class="flex min-w-0 items-center gap-3">
-                                    @if ($directoryServer['show_online_status'])
-                                        <span @class([
-                                            'size-2.5 shrink-0 rounded-full',
-                                            'bg-steel/60' => ! $directoryServer['status_reachable'],
-                                            'bg-emerald-300 shadow-[0_0_12px_rgba(110,231,183,.65)]' => $directoryServer['status_reachable'] && $directoryServer['is_online'],
-                                            'bg-red-400 shadow-[0_0_12px_rgba(248,113,113,.5)]' => $directoryServer['status_reachable'] && ! $directoryServer['is_online'],
-                                        ])></span>
-                                    @endif
-                                    <span class="min-w-0">
-                                        <strong class="block truncate text-sm text-white group-hover:text-gold">{{ $directoryServer['name'] }}</strong>
-                                        <span class="mt-0.5 block text-xs text-steel">{{ $directoryServer['version'] }} · {{ $directoryServer['experience'] }} · {{ $directoryServer['drop'] }}</span>
-                                    </span>
-                                </span>
-                                @if ($directoryServer['show_online_users'])
-                                    <span class="shrink-0 text-right">
-                                        <strong class="block text-sm text-white">{{ $directoryServer['status_reachable'] ? number_format($directoryServer['online']) : '—' }}</strong>
-                                        <span class="text-[0.58rem] uppercase tracking-widest text-steel">{{ $directoryServer['status_reachable'] ? __('ui.home.online_short') : __('ui.home.status_unavailable') }}</span>
-                                    </span>
-                                @endif
-                            </a>
-                        @endforeach
+                <div
+                    class="relative"
+                    @if (count($serverDirectory) > 1)
+                        id="server-status-panel"
+                        role="tabpanel"
+                        aria-live="polite"
+                        x-bind:aria-labelledby="'server-tab-' + selectedIndex"
+                    @endif
+                >
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="min-w-0">
+                            <p class="kicker">{{ __('ui.home.live_realm') }}</p>
+                            <h2 class="mt-2 font-display text-2xl text-white" x-text="selectedServer.name">{{ $server['name'] }}</h2>
+                        </div>
+                        <div
+                            @class(['online-badge shrink-0', 'online-badge-offline' => ! $gameServerOnline])
+                            x-show="statusBadge().visible"
+                            x-bind:class="{ 'online-badge-offline': statusBadge().offline }"
+                            x-text="statusBadge().text"
+                        >
+                            {{ $gameServerOnline ? __('ui.home.online') : __('ui.home.offline') }}
+                        </div>
                     </div>
-                </div>
 
-                <div class="flex items-start justify-between gap-4">
-                    <div>
-                        <p class="kicker">{{ __('ui.home.live_realm') }}</p>
-                        <h2 class="mt-2 font-display text-2xl text-white">{{ $server['name'] }}</h2>
+                    <div class="mt-10 flex items-end justify-between gap-6">
+                        <div>
+                            <p class="text-5xl font-semibold tracking-tight text-white" x-text="onlineCountText()">{{ $server['online'] }}</p>
+                            <p class="mt-1 text-sm uppercase tracking-[0.2em] text-steel">{{ __('ui.home.characters_online') }}</p>
+                        </div>
+                        <p class="text-sm text-steel" x-text="capacityText()">{{ __('ui.home.of_capacity', ['capacity' => $server['capacity']]) }}</p>
                     </div>
-                    <div @class(['online-badge', 'online-badge-offline' => ! $gameServerOnline])>
-                        {{ $gameServerOnline ? __('ui.home.online') : __('ui.home.offline') }}
-                    </div>
-                </div>
 
-                <div class="mt-10 flex items-end justify-between gap-6">
-                    <div>
-                        <p class="text-5xl font-semibold tracking-tight text-white">{{ $server['online'] }}</p>
-                        <p class="mt-1 text-sm uppercase tracking-[0.2em] text-steel">{{ __('ui.home.characters_online') }}</p>
+                    <div class="mt-5 h-1.5 overflow-hidden rounded-full bg-white/8">
+                        <div
+                            class="h-full rounded-full bg-gradient-to-r from-crimson to-gold shadow-[0_0_24px_rgba(244,174,74,0.5)]"
+                            style="width: {{ round(($server['online'] / $server['capacity']) * 100) }}%"
+                            x-bind:style="{ width: occupancyPercent() + '%' }"
+                        ></div>
                     </div>
-                    <p class="text-sm text-steel">{{ __('ui.home.of_capacity', ['capacity' => $server['capacity']]) }}</p>
-                </div>
 
-                <div class="mt-5 h-1.5 overflow-hidden rounded-full bg-white/8">
-                    <div
-                        class="h-full rounded-full bg-gradient-to-r from-crimson to-gold shadow-[0_0_24px_rgba(244,174,74,0.5)]"
-                        style="width: {{ round(($server['online'] / $server['capacity']) * 100) }}%"
-                    ></div>
+                    @if (count($serverDirectory) > 1)
+                        <x-server-website-link :servers="$serverDirectory" class="mt-5" />
+                    @endif
                 </div>
             </div>
 

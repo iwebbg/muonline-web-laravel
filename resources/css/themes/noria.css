@@ -874,27 +874,17 @@
     background: linear-gradient(100deg, #77592e, #35260f);
 }
 
-.theme-noria .noria-server-button {
+.theme-noria .noria-server-status {
     display: grid;
-    width: 100%;
-    height: 100%;
     align-content: center;
     gap: 0.7rem;
     padding: 1rem 1.4rem;
     text-align: left;
 }
 
-.theme-noria .noria-server-menu {
-    position: absolute;
-    top: 100%;
-    right: 0;
-    left: 0;
-    z-index: 40;
-    margin-top: 0.4rem;
-    border: 1px solid var(--noria-bronze-dim);
-    background: var(--noria-panel);
-    padding: 0.4rem;
-    box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.7);
+.theme-noria .noria-server-directory {
+    border-top: 1px solid var(--noria-bronze-dim);
+    padding: 0.8rem 1.4rem 1rem;
 }
 
 .theme-noria .noria-meter {
