@@ -1027,6 +1027,8 @@ return [
         'credits_no_providers' => 'Покупката на Credits не е достъпна, докато не бъде настроен платежен доставчик.',
         'credits_no_packages' => 'В момента няма достъпни Credits пакети.',
         'credits_buy' => 'Купи',
+        'credits_buy_with' => 'Купи чрез :provider',
+        'credits_pay_with' => 'Плащане чрез',
         'credits_payment_completed' => 'Плащането е потвърдено. Credits са добавени към портфейла.',
         'credits_payment_cancelled' => 'Поръчката е отказана. Нищо не е платено.',
         'credits_payment_pending' => 'Доставчикът все още обработва плащането. Credits ще бъдат добавени след потвърждение.',
