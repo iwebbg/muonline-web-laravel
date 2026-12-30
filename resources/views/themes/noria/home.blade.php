@@ -88,66 +88,86 @@
             </a>
         @endif
         @if (count($serverDirectory) > 1)
-            <div class="noria-gate noria-gate-server noria-server-list">
-                <p id="noria-server-list-heading" class="noria-server-list-heading">{{ __('ui.home.all_servers', ['count' => count($serverDirectory)]) }}</p>
-                <ul class="grid gap-1.5" aria-labelledby="noria-server-list-heading">
-                    @foreach ($serverDirectory as $directoryServer)
+            <section
+                class="noria-gate noria-gate-server noria-server-slider"
+                aria-roledescription="carousel"
+                aria-label="{{ __('ui.home.all_servers', ['count' => count($serverDirectory)]) }}"
+                x-data="serverStatusBoard(@js($serverDirectory), @js(__('ui.home.server_board')))"
+                x-on:keydown.right="showAdjacentServer(1)"
+                x-on:keydown.left="showAdjacentServer(-1)"
+                x-on:touchstart.passive="startSwipe($event)"
+                x-on:touchend="finishSwipe($event)"
+            >
+                <button type="button" class="noria-server-arrow" x-on:click="showAdjacentServer(-1)" aria-label="{{ __('ui.home.previous_server') }}">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m12.5 5-5 5 5 5" /></svg>
+                </button>
+                <div class="noria-server-slides" aria-live="polite">
+                    @foreach ($serverDirectory as $serverIndex => $directoryServer)
                         @php
                             $showsStatus = $directoryServer['is_current'] || $directoryServer['show_online_status'];
                             $showsCount = $directoryServer['is_current'] || ($directoryServer['show_online_users'] && $directoryServer['status_reachable']);
                             $serverCapacity = max(1, (int) $directoryServer['capacity']);
                             $serverOccupancyPercent = $showsCount ? min(100, (int) round(((int) $directoryServer['online'] / $serverCapacity) * 100)) : 0;
-                            $serverStatusKey = match (true) {
-                                ! $directoryServer['status_reachable'] => 'status_unavailable',
-                                (bool) $directoryServer['is_online'] => 'online_short',
-                                default => 'offline_short',
+                            $serverBadgeKey = match (true) {
+                                ! $directoryServer['status_reachable'] => 'unavailable',
+                                (bool) $directoryServer['is_online'] => 'online',
+                                default => 'offline',
                             };
                         @endphp
-                        <li>
-                            <{{ $directoryServer['is_current'] ? 'div' : 'a' }}
-                                @if ($directoryServer['is_current'])
-                                    aria-current="true"
-                                @else
-                                    href="{{ $directoryServer['url'] }}"
-                                    rel="external"
-                                @endif
-                                @class([
-                                    'noria-server-row',
-                                    'noria-server-row-current' => $directoryServer['is_current'],
-                                ])
-                            >
-                                <span class="flex items-center justify-between gap-3">
-                                    <span class="flex min-w-0 items-center gap-2.5">
-                                        @if ($showsStatus)
-                                            <span @class([
-                                                'size-2 shrink-0 rounded-full',
-                                                'bg-steel/60' => $serverStatusKey === 'status_unavailable',
-                                                'bg-emerald-300 shadow-[0_0_10px_rgba(110,231,183,.6)]' => $serverStatusKey === 'online_short',
-                                                'bg-red-400' => $serverStatusKey === 'offline_short',
-                                            ]) aria-hidden="true"></span>
-                                        @endif
-                                        <span class="min-w-0">
-                                            <strong class="block truncate font-display text-base text-white">{{ $directoryServer['name'] }}</strong>
-                                            <span class="block truncate text-xs text-steel">{{ $directoryServer['version'] }} · {{ $directoryServer['experience'] }} · {{ $directoryServer['drop'] }}</span>
-                                        </span>
-                                    </span>
-                                    <span class="shrink-0 text-right leading-tight">
-                                        @if ($showsCount)
-                                            <span class="block text-sm"><strong class="text-gold">{{ number_format((int) $directoryServer['online']) }}</strong><span class="text-steel"> / {{ number_format((int) $directoryServer['capacity']) }}</span></span>
-                                        @endif
-                                        @if ($showsStatus)
-                                            <span class="block text-[0.6rem] uppercase tracking-[0.14em] text-steel">{{ __('ui.home.'.$serverStatusKey) }}</span>
-                                        @endif
-                                    </span>
+                        <div
+                            class="noria-server-slide"
+                            role="group"
+                            aria-roledescription="slide"
+                            aria-label="{{ $directoryServer['name'] }}"
+                            @unless ($directoryServer['is_current']) x-cloak @endunless
+                            x-show="isSelected({{ $serverIndex }})"
+                            x-bind:class="slideDirection === 'next' ? 'noria-slide-from-next' : 'noria-slide-from-previous'"
+                        >
+                            <span class="flex items-center justify-between gap-3">
+                                <span class="min-w-0">
+                                    @if ($directoryServer['is_current'])
+                                        <span class="noria-server-here">{{ __('ui.home.this_server') }}</span>
+                                    @endif
+                                    <span class="block truncate font-display text-lg text-white">{{ $directoryServer['name'] }}</span>
                                 </span>
-                                @if ($showsCount)
-                                    <span class="noria-meter" aria-hidden="true"><span style="width: {{ $serverOccupancyPercent }}%"></span></span>
+                                @if ($showsStatus)
+                                    <span @class(['online-badge shrink-0', 'online-badge-offline' => $serverBadgeKey !== 'online'])>{{ __('ui.home.server_board.'.$serverBadgeKey) }}</span>
                                 @endif
-                            </{{ $directoryServer['is_current'] ? 'div' : 'a' }}>
-                        </li>
+                            </span>
+                            <span class="noria-meter" aria-hidden="true"><span style="width: {{ $serverOccupancyPercent }}%"></span></span>
+                            <span class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-sm text-silver">
+                                <span>
+                                    @if ($showsCount)
+                                        <strong class="text-gold">{{ number_format((int) $directoryServer['online']) }}</strong> {{ __('ui.home.of_capacity', ['capacity' => $directoryServer['capacity']]) }} {{ __('ui.home.characters_online') }}
+                                    @else
+                                        {{ $directoryServer['version'] }} · {{ $directoryServer['experience'] }} · {{ $directoryServer['drop'] }}
+                                    @endif
+                                </span>
+                                @unless ($directoryServer['is_current'])
+                                    <a href="{{ $directoryServer['url'] }}" rel="external" class="noria-server-visit">{{ __('ui.home.visit_site') }} <span aria-hidden="true">→</span></a>
+                                @endunless
+                            </span>
+                        </div>
                     @endforeach
-                </ul>
-            </div>
+                </div>
+
+                <button type="button" class="noria-server-arrow" x-on:click="showAdjacentServer(1)" aria-label="{{ __('ui.home.next_server') }}">
+                    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m7.5 5 5 5-5 5" /></svg>
+                </button>
+                <div class="noria-server-dots">
+                    @foreach ($serverDirectory as $serverIndex => $directoryServer)
+                        <button
+                            type="button"
+                            @class(['noria-server-dot', 'noria-server-dot-active' => $directoryServer['is_current']])
+                            x-bind:class="{ 'noria-server-dot-active': isSelected({{ $serverIndex }}) }"
+                            x-on:click="showServer({{ $serverIndex }})"
+                            aria-label="{{ $directoryServer['name'] }}"
+                            aria-current="{{ $directoryServer['is_current'] ? 'true' : 'false' }}"
+                            x-bind:aria-current="isSelected({{ $serverIndex }}) ? 'true' : 'false'"
+                        ></button>
+                    @endforeach
+                </div>
+            </section>
         @else
             <div class="noria-gate noria-gate-server">
                 <div class="noria-server-status">

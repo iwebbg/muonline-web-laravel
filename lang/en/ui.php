@@ -771,9 +771,12 @@ return [
         'live_realm' => 'Game server',
         'selected_server' => 'Selected server',
         'online_short' => 'online',
-        'offline_short' => 'offline',
         'status_unavailable' => 'unavailable',
         'all_servers' => 'All servers (:count)',
+        'this_server' => 'This server',
+        'visit_site' => 'Visit site',
+        'previous_server' => 'Previous server',
+        'next_server' => 'Next server',
         'visit_server' => 'Visit the :server website',
         'server_board' => [
             'online' => 'ONLINE',

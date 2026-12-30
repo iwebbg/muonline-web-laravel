@@ -882,53 +882,126 @@
     text-align: left;
 }
 
-.theme-noria .noria-server-list {
+.theme-noria .noria-server-slider {
     display: grid;
+    position: relative;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.85rem;
+    overflow: hidden;
+    padding: 1rem 0.75rem 1.35rem;
+    touch-action: pan-y;
+}
+
+.theme-noria .noria-server-slides {
+    display: grid;
+    min-width: 0;
+}
+
+.theme-noria .noria-server-slide {
+    display: grid;
+    grid-area: 1 / 1;
+    min-width: 0;
     align-content: center;
-    gap: 0.5rem;
-    padding: 0.8rem 1rem;
+    gap: 0.6rem;
 }
 
-.theme-noria .noria-server-list ul {
-    max-height: 13.75rem;
-    overflow-y: auto;
-    scrollbar-width: thin;
+.theme-noria .noria-slide-from-next {
+    animation: noria-slide-from-next 260ms ease-out;
 }
 
-.theme-noria .noria-server-list-heading {
+.theme-noria .noria-slide-from-previous {
+    animation: noria-slide-from-previous 260ms ease-out;
+}
+
+@keyframes noria-slide-from-next {
+    from {
+        opacity: 0;
+        transform: translateX(1.75rem);
+    }
+}
+
+@keyframes noria-slide-from-previous {
+    from {
+        opacity: 0;
+        transform: translateX(-1.75rem);
+    }
+}
+
+.theme-noria .noria-server-here {
+    display: block;
     color: var(--color-steel);
-    font-size: 0.62rem;
+    font-size: 0.6rem;
     font-weight: 700;
     letter-spacing: 0.18em;
     text-transform: uppercase;
 }
 
-.theme-noria .noria-server-row {
-    display: grid;
+.theme-noria .noria-server-visit {
+    color: var(--color-gold);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.theme-noria .noria-server-visit:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+}
+
+.theme-noria .noria-server-dots {
+    position: absolute;
+    right: 0;
+    bottom: 0.45rem;
+    left: 0;
+    display: flex;
+    justify-content: center;
     gap: 0.45rem;
-    border: 1px solid transparent;
-    background: rgb(0 0 0 / 0.22);
-    padding: 0.5rem 0.75rem 0.6rem;
-    transition: border-color 160ms ease, background-color 160ms ease;
 }
 
-.theme-noria a.noria-server-row:hover {
-    border-color: var(--noria-bronze-dim);
-    background: rgb(255 255 255 / 0.04);
+.theme-noria .noria-server-arrow {
+    display: grid;
+    width: 1.9rem;
+    height: 1.9rem;
+    place-items: center;
+    border: 1px solid var(--noria-bronze-dim);
+    background: rgb(0 0 0 / 0.25);
+    color: var(--color-gold);
+    transition: background-color 160ms ease;
 }
 
-.theme-noria a.noria-server-row:focus-visible {
+.theme-noria .noria-server-arrow:focus-visible,
+.theme-noria .noria-server-dot:focus-visible {
     outline: 2px solid var(--color-gold);
     outline-offset: 2px;
 }
 
-.theme-noria .noria-server-row-current {
-    border-color: var(--noria-bronze-dim);
-    background: rgb(255 255 255 / 0.05);
+.theme-noria .noria-server-arrow:hover {
+    background: rgb(255 255 255 / 0.06);
 }
 
-.theme-noria .noria-server-row .noria-meter {
-    height: 0.2rem;
+.theme-noria .noria-server-arrow svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.theme-noria .noria-server-dot {
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.22);
+    transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.theme-noria .noria-server-dot-active {
+    background: var(--color-gold);
+    transform: scale(1.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-noria .noria-slide-from-next,
+    .theme-noria .noria-slide-from-previous {
+        animation: none;
+    }
 }
 
 .theme-noria .noria-meter {

@@ -107,6 +107,30 @@ export function adjacentServerIndex(currentIndex, offset, serverCount) {
 }
 
 /**
+ * Converts a horizontal swipe into a slide step: 1 for the next server, -1 for the previous
+ * one and 0 when the finger moved too little or mostly vertically.
+ *
+ * @param {{x: number, y: number}} start Where the touch began.
+ * @param {{x: number, y: number}} end Where the touch ended.
+ * @param {number} [threshold] The smallest horizontal distance, in pixels, that counts.
+ * @returns {number}
+ */
+export function swipeStep(start, end, threshold = 40) {
+    const horizontalDistance = end.x - start.x;
+    const verticalDistance = end.y - start.y;
+
+    if (Math.abs(horizontalDistance) < threshold) {
+        return 0;
+    }
+
+    if (Math.abs(verticalDistance) > Math.abs(horizontalDistance)) {
+        return 0;
+    }
+
+    return horizontalDistance < 0 ? 1 : -1;
+}
+
+/**
  * Creates the Alpine state of the home page server board.
  *
  * @param {Array<object>} servers Public game-server directory entries, current server included.
@@ -120,6 +144,8 @@ export function serverStatusBoard(servers, labels) {
     return {
         servers,
         selectedIndex: currentIndex === -1 ? 0 : currentIndex,
+        slideDirection: 'next',
+        swipeStart: null,
 
         /**
          * Returns the server whose status the large block shows.
@@ -163,6 +189,58 @@ export function serverStatusBoard(servers, labels) {
 
             this.selectServer(nextIndex);
             this.focusServerTab(nextIndex);
+        },
+
+        /**
+         * Slides the board to a neighbouring server, wrapping at both ends.
+         *
+         * @param {number} offset 1 for the next server, -1 for the previous one.
+         */
+        showAdjacentServer(offset) {
+            if (offset === 0) {
+                return;
+            }
+
+            this.slideDirection = offset > 0 ? 'next' : 'previous';
+            this.selectServer(adjacentServerIndex(this.selectedIndex, offset, this.servers.length));
+        },
+
+        /**
+         * Slides the board straight to the server at the index, from the side it lies on.
+         *
+         * @param {number} index A server index.
+         */
+        showServer(index) {
+            this.slideDirection = index < this.selectedIndex ? 'previous' : 'next';
+            this.selectServer(index);
+        },
+
+        /**
+         * Remembers where a touch on the board began, to detect a swipe.
+         *
+         * @param {TouchEvent} event The touchstart event.
+         */
+        startSwipe(event) {
+            const touch = event.changedTouches[0];
+
+            this.swipeStart = { x: touch.clientX, y: touch.clientY };
+        },
+
+        /**
+         * Slides to the next or previous server when the touch was a horizontal swipe.
+         *
+         * @param {TouchEvent} event The touchend event.
+         */
+        finishSwipe(event) {
+            if (this.swipeStart === null) {
+                return;
+            }
+
+            const touch = event.changedTouches[0];
+            const step = swipeStep(this.swipeStart, { x: touch.clientX, y: touch.clientY });
+
+            this.swipeStart = null;
+            this.showAdjacentServer(step);
         },
 
         /**

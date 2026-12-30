@@ -152,9 +152,9 @@ final class GameServerDirectoryTest extends TestCase
     }
 
     /**
-     * Confirms the Noria gate lists every server as its own row with its counts and website.
+     * Confirms the Noria gate keeps one card and slides between servers, each with its count and website.
      */
-    public function test_noria_lists_every_server_as_a_row(): void
+    public function test_noria_slides_between_servers_in_one_card(): void
     {
         Cache::flush();
         Http::fake([
@@ -183,14 +183,16 @@ final class GameServerDirectoryTest extends TestCase
 
         $content = (string) $this->get('/')->assertOk()->getContent();
 
-        $this->assertStringContainsString('All servers (2)', $content);
-        $this->assertSame(2, substr_count($content, 'class="noria-server-row'));
-        $this->assertMatchesRegularExpression('/aria-current="true"\s+class="noria-server-row noria-server-row-current".*?MU97d Europe x300/s', $content);
-        $this->assertMatchesRegularExpression('/href="https:\/\/x60\.dreammu\.example"\s+rel="external"\s+class="noria-server-row".*?MU97d Europe x60/s', $content);
-        $this->assertStringContainsString('97d + 99i · 60x · 60%', $content);
-        $this->assertStringContainsString('1,234</strong><span class="text-steel"> / 1,500', $content);
+        $this->assertStringContainsString('aria-roledescription="carousel"', $content);
+        $this->assertStringContainsString('aria-label="All servers (2)"', $content);
+        $this->assertSame(2, substr_count($content, 'aria-roledescription="slide"'));
+        $this->assertMatchesRegularExpression('/aria-label="MU97d Europe x300"\s+x-show="isSelected\(0\)".*?This server/s', $content);
+        $this->assertMatchesRegularExpression('/aria-label="MU97d Europe x60"\s+x-cloak\s+x-show="isSelected\(1\)"/s', $content);
+        $this->assertStringContainsString('<strong class="text-gold">1,234</strong> of 1500 characters online', $content);
+        $this->assertStringContainsString('href="https://x60.dreammu.example" rel="external" class="noria-server-visit"', $content);
+        $this->assertStringContainsString('aria-label="Next server"', $content);
+        $this->assertStringContainsString('aria-label="Previous server"', $content);
         $this->assertStringNotContainsString('server-directory-menu', $content);
-        $this->assertStringNotContainsString('aria-expanded', substr($content, (int) strpos($content, 'noria-server-list'), 8000));
     }
 
     /**
@@ -227,7 +229,7 @@ final class GameServerDirectoryTest extends TestCase
         $this->assertStringNotContainsString('All servers', $content);
         $this->assertStringNotContainsString('data-server-tab=', $content);
         $this->assertStringNotContainsString('id="server-status-panel"', $content);
-        $this->assertStringNotContainsString('noria-server-row', $content);
+        $this->assertStringNotContainsString('aria-roledescription="carousel"', $content);
         $this->assertStringNotContainsString('server-directory-menu', $content);
     }
 
