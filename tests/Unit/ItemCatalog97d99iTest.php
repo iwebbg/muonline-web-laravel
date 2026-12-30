@@ -59,7 +59,7 @@ final class ItemCatalog97d99iTest extends TestCase
         self::assertSame(2, $shield->optionType);
         self::assertNotNull($armor);
         self::assertSame(1, $armor->excellentType);
-        self::assertSame(0, $armor->optionType);
+        self::assertSame(5, $armor->optionType);
     }
 
     /**

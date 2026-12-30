@@ -1218,6 +1218,7 @@ return [
         'item_luck_soul' => 'Luck (успех с Jewel of Soul +25%)',
         'item_luck_critical' => 'Luck (критичен удар +5%)',
         'item_additional_damage' => 'Допълнителна щета',
+        'item_additional_wizardry_damage' => 'Допълнителна wizardry щета',
         'item_additional_defense' => 'Допълнителна защита',
         'item_additional_defense_rate' => 'Допълнителен defense rate',
         'item_automatic_hp_recovery' => 'Автоматично възстановяване на HP',
