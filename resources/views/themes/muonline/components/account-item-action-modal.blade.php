@@ -17,6 +17,7 @@
             </div>
 
             <p class="mt-5 text-sm text-silver" x-show="selectedActionItem?.transferable === false" x-cloak>{{ __('ui.web_storage.errors.unsupported_item') }}</p>
+            <p class="mt-5 text-sm text-silver" x-show="selectedActionItem?.transferable !== false && selectedActionItem?.tradable === false" x-cloak>{{ __('ui.market.errors.not_tradable') }}</p>
 
             <div class="mt-6 grid gap-6 md:grid-cols-[15rem_1fr]" x-show="selectedActionItem !== null">
                 <div class="item-action-preview rounded-2xl border border-white/8 bg-black/25 p-5 text-center">
@@ -75,7 +76,7 @@
                         <p class="mt-3 text-xs leading-5 text-steel" x-show="itemSaleType === 'auction'">
                             {{ __('ui.market.auction_settlement_help') }}
                         </p>
-                        <button type="submit" class="button button-primary mt-4 w-full" :disabled="!resetPreviewConfiguration.writesEnabled || selectedCharacter?.online === true || selectedActionItem?.transferable === false">{{ __('ui.account.item_sell_market') }}</button>
+                        <button type="submit" class="button button-primary mt-4 w-full" :disabled="!resetPreviewConfiguration.writesEnabled || selectedCharacter?.online === true || selectedActionItem?.transferable === false || selectedActionItem?.tradable === false">{{ __('ui.account.item_sell_market') }}</button>
                     </form>
 
                     <form method="POST" :action="resetPreviewConfiguration.webStorageStoreUrl" x-show="selectedItemLocation === 'warehouse' && selectedCharacter !== undefined && resetPreviewConfiguration.webStorageEnabled">

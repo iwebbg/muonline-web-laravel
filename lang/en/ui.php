@@ -320,6 +320,7 @@ return [
             'item_not_found' => 'The selected item is no longer in that warehouse slot.',
             'item_changed' => 'The warehouse slot changed before escrow could verify it.',
             'unsupported_item' => 'This item requires native state that is not supported by web transfers yet.',
+            'not_tradable' => 'Players cannot trade this item with each other, so it cannot be sold on the market.',
             'invalid_item_bytes' => 'The item data or the storage size is invalid, so nothing was written.',
             'storage_full' => 'The active warehouse has no rectangle large enough to return this item.',
             'listing_unavailable' => 'This listing is no longer available for that operation.',

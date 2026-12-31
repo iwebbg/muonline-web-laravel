@@ -9,7 +9,7 @@ use InvalidArgumentException;
 /**
  * Decodes and losslessly re-encodes MuEMU Season 6 sixteen-byte items.
  */
-final readonly class ItemCodecMuEmuSeason6 implements ItemCodec
+readonly class ItemCodecMuEmuSeason6 implements ItemCodec
 {
     public const SLOT_BYTES = 16;
 
@@ -171,7 +171,7 @@ final readonly class ItemCodecMuEmuSeason6 implements ItemCodec
     /**
      * Decodes one native MuEMU item and exposes its Season 6 option bytes.
      */
-    private function decodeSlot(string $binary, int $slot): ItemSlot
+    protected function decodeSlot(string $binary, int $slot): ItemSlot
     {
         if ($binary === self::EMPTY_SLOT) {
             return new ItemSlot(

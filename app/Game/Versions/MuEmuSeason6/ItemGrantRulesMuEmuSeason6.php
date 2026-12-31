@@ -8,7 +8,7 @@ use App\Game\Contracts\ItemGrantRules;
 /**
  * Defines verified item option limits for MuEMU Season 6 Update 32.
  */
-final readonly class ItemGrantRulesMuEmuSeason6 implements ItemConstructionPolicy, ItemGrantRules
+readonly class ItemGrantRulesMuEmuSeason6 implements ItemConstructionPolicy, ItemGrantRules
 {
     public const MAX_ITEM_LEVEL = 15;
 

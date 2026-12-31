@@ -10,7 +10,7 @@ use RuntimeException;
 /**
  * Reads item metadata verified against the MuEMU Season 6 Update 32 item list.
  */
-final class ItemCatalogMuEmuSeason6 implements ItemCatalog
+class ItemCatalogMuEmuSeason6 implements ItemCatalog
 {
     private string $catalogPath;
 
@@ -92,6 +92,8 @@ final class ItemCatalogMuEmuSeason6 implements ItemCatalog
                 image: isset($record['image']) ? (string) $record['image'] : null,
                 excellentType: (int) ($record['excellentType'] ?? 0),
                 optionType: (int) ($record['optionType'] ?? 0),
+                tradable: (bool) ($record['tradable'] ?? true),
+                storable: (bool) ($record['storable'] ?? true),
             );
 
             if ($definition->code() !== $code || $definition->name === '') {

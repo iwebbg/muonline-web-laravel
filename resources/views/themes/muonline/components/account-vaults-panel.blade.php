@@ -59,6 +59,7 @@
                     <x-item-grid
                         class="mt-4"
                         :slots="120"
+                        slot-count-expression="selectedWarehouseVault?.slotCount ?? 120"
                         items="selectedWarehouseVault?.items ?? []"
                         :item-action="$readOnly ? null : 'openWarehouseItemActions'"
                         x-show="selectedWarehouseVault !== null"

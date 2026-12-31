@@ -5,7 +5,7 @@ namespace App\Game\Versions\MuEmuSeason6;
 /**
  * Owns the MuEMU Update 32 item-option compatibility used by the generator.
  */
-final readonly class ItemGeneratorOptionsMuEmuSeason6
+readonly class ItemGeneratorOptionsMuEmuSeason6
 {
     public const ANCIENT_FIVE_PRICE = 13;
 

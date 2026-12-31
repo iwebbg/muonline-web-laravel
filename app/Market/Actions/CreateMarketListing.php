@@ -90,6 +90,10 @@ final readonly class CreateMarketListing
             throw new MarketListingRejected(MarketListingBlockReason::ItemNotFound);
         }
 
+        if ($item->tradable === false) {
+            throw new MarketListingRejected(MarketListingBlockReason::NotTradable);
+        }
+
         $itemFingerprint = hash('sha256', $item->binary());
         $duplicateEscrow = MarketListing::query()
             ->where('escrow_key', $itemFingerprint)

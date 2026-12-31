@@ -8,12 +8,21 @@ use App\Game\Contracts\AccountRegistrationRepository;
 use App\Game\Contracts\CastleSiegeReadRepository;
 use App\Game\Contracts\CharacterEditRepository;
 use App\Game\Contracts\CharacterGrandResetRepository;
+use App\Game\Contracts\CharacterInventoryEscrowRepository;
 use App\Game\Contracts\EventRankingRepository;
 use App\Game\Contracts\GensMembershipRepository;
+use App\Game\Contracts\ItemCatalog;
+use App\Game\Contracts\ItemCodec;
+use App\Game\Contracts\ItemEscrowRepository;
+use App\Game\Contracts\ItemGeneratorCatalog;
+use App\Game\Contracts\ItemGrantRules;
 use App\Game\Contracts\ItemSerialRepository;
+use App\Game\Contracts\ItemStorageRepository;
+use App\Game\Contracts\MarketItemEscrowRepository;
 use App\Game\Contracts\ModerationRepository;
 use App\Game\Contracts\NativeCreditsRepository;
 use App\Game\Contracts\WeeklyContestRepository;
+use App\Game\Contracts\ZenBankRepository;
 use App\Game\Rankings\EventRankingEvent;
 use App\Game\Repositories\Interweb97d99iEventRankingRepository;
 use App\Game\Repositories\Interweb97d99iWeeklyContestRepository;
@@ -21,8 +30,12 @@ use App\Game\Repositories\InterwebSeason6AccountRegistrationRepository;
 use App\Game\Repositories\InterwebSeason6CastleSiegeReadRepository;
 use App\Game\Repositories\InterwebSeason6CharacterEditRepository;
 use App\Game\Repositories\InterwebSeason6CharacterGrandResetRepository;
+use App\Game\Repositories\InterwebSeason6CharacterInventoryEscrowRepository;
 use App\Game\Repositories\InterwebSeason6GensMembershipRepository;
+use App\Game\Repositories\InterwebSeason6ItemStorageRepository;
+use App\Game\Repositories\InterwebSeason6MarketItemEscrowRepository;
 use App\Game\Repositories\InterwebSeason6ModerationRepository;
+use App\Game\Repositories\InterwebSeason6ZenBankRepository;
 use App\Game\Repositories\MembCreditsRepository;
 use App\Game\Repositories\Postgres97d99iItemSerialRepository;
 use App\Game\Repositories\SqlServer97d99iAccountCredentialRepository;
@@ -147,7 +160,28 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
         $bindings[WeeklyContestRepository::class] = Interweb97d99iWeeklyContestRepository::class;
         $bindings[NativeCreditsRepository::class] = MembCreditsRepository::class;
 
+        $bindings[ItemStorageRepository::class] = InterwebSeason6ItemStorageRepository::class;
+        $bindings[ItemEscrowRepository::class] = InterwebSeason6MarketItemEscrowRepository::class;
+        $bindings[MarketItemEscrowRepository::class] = InterwebSeason6MarketItemEscrowRepository::class;
+        $bindings[CharacterInventoryEscrowRepository::class] = InterwebSeason6CharacterInventoryEscrowRepository::class;
+        $bindings[ZenBankRepository::class] = InterwebSeason6ZenBankRepository::class;
+
         return $bindings;
+    }
+
+    /**
+     * Returns the item services limited to what this server and its client have.
+     *
+     * @return array<class-string, class-string>
+     */
+    public function itemServiceBindings(): array
+    {
+        return [
+            ItemCatalog::class => ItemCatalogInterwebSeason6::class,
+            ItemCodec::class => ItemCodecInterwebSeason6::class,
+            ItemGrantRules::class => ItemGrantRulesInterwebSeason6::class,
+            ItemGeneratorCatalog::class => ItemGeneratorCatalogInterwebSeason6::class,
+        ];
     }
 
     /**

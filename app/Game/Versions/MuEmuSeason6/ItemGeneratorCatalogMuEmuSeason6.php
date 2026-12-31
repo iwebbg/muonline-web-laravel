@@ -10,7 +10,7 @@ use RuntimeException;
 /**
  * Provides MuEMU items with explicit prices imported from the supplied webshop.
  */
-final class ItemGeneratorCatalogMuEmuSeason6 implements ItemGeneratorCatalog
+class ItemGeneratorCatalogMuEmuSeason6 implements ItemGeneratorCatalog
 {
     private const LEVEL_PRICE = 4;
 
