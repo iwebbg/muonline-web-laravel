@@ -43,7 +43,7 @@ final class RankingDataRequest extends FormRequest
             'online' => ['sometimes', 'boolean'],
             'event' => ['sometimes', 'nullable', Rule::in(array_map(
                 static fn (EventRankingEvent $event): string => $event->key(),
-                EventRankingEvent::cases(),
+                $this->versionProfile()->capabilities()->publicEventBoard(),
             ))],
             'level' => ['sometimes', 'nullable', 'integer', 'min:1', 'max:6'],
             'period' => ['sometimes', 'nullable', 'integer', 'min:1'],
@@ -103,7 +103,9 @@ final class RankingDataRequest extends FormRequest
      */
     public function eventQuery(): EventRankingQuery
     {
-        $event = EventRankingEvent::fromKey((string) $this->input('event')) ?? EventRankingEvent::BloodCastle;
+        $boardEvents = $this->versionProfile()->capabilities()->publicEventBoard();
+        $requestedEvent = EventRankingEvent::fromKey((string) $this->input('event'));
+        $event = in_array($requestedEvent, $boardEvents, true) ? $requestedEvent : $boardEvents[0];
         $requestedLevel = $this->integer('level');
         $level = in_array($requestedLevel, $event->levels(), true) ? $requestedLevel : null;
 

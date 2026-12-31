@@ -10,7 +10,6 @@ use App\Game\Data\EventRankingPage;
 use App\Game\Data\GensRankingPage;
 use App\Game\Data\GuildRankingPage;
 use App\Game\Rankings\EventRankingBoard;
-use App\Game\Rankings\EventRankingEvent;
 use App\Game\Rankings\PublicRankingBoards;
 use App\Game\Rankings\RankingBoard;
 use App\Game\Versions\Contracts\GameVersionProfile;
@@ -361,7 +360,7 @@ final class RankingsController extends Controller
     {
         $options = [];
 
-        foreach (EventRankingEvent::cases() as $event) {
+        foreach ($this->versionProfile->capabilities()->publicEventBoard() as $event) {
             $options[] = [
                 'value' => $event->key(),
                 'label' => __('ui.rankings.events_names.'.$event->key()),

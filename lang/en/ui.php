@@ -1709,6 +1709,8 @@ return [
         'events_names' => [
             'bc' => 'Blood Castle',
             'ds' => 'Devil Square',
+            'cc' => 'Chaos Castle',
+            'it' => 'Illusion Temple',
             'sky' => 'Sky Event',
             'find' => 'Find Event',
             'race' => 'Race',
@@ -1723,6 +1725,8 @@ return [
         'events_rules' => [
             'bc' => 'Points: the castle score. Win: a completed quest.',
             'ds' => 'Points: the square score. Win: first place in the square.',
+            'cc' => 'Points: 2 for each monster, 1 for each player beaten.',
+            'it' => 'Points: the score of the own team.',
             'sky' => 'Points: event monsters killed. Win: the most kills.',
             'find' => 'Points: credits won. Win: the first to find the hidden merchant.',
             'race' => 'Points: completed laps. Win: the first one home.',

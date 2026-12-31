@@ -15,7 +15,7 @@
 
     <section
         class="shell relative py-10 lg:py-14"
-        x-data="rankingExplorer(@js($rankingPage), @js($rankingDataUrl))"
+        x-data="rankingExplorer(@js($rankingPage), @js($rankingDataUrl), @js($eventRankingEvents[0]['value']))"
         x-on:ranking-refresh.window="loadPage(pageData.meta.current_page)"
     >
         <div class="panel-card p-4 sm:p-5">

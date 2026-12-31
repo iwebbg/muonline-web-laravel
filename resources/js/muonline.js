@@ -2317,15 +2317,16 @@ export function rankingLevelDetails() {
  *
  * @param {object} initialPage The first server-rendered ranking page.
  * @param {string} dataUrl The endpoint used for filtered ranking pages.
+ * @param {string} defaultEvent The first event the server's event board offers.
  * @returns {object}
  */
-export function rankingExplorer(initialPage, dataUrl) {
+export function rankingExplorer(initialPage, dataUrl, defaultEvent = 'bc') {
     return {
         board: initialPage.board,
         classFilter: initialPage.class_filter,
         search: initialPage.search,
         onlineOnly: initialPage.online_only,
-        eventFilter: initialPage.event ?? 'bc',
+        eventFilter: initialPage.event ?? defaultEvent,
         levelFilter: initialPage.level ?? null,
         periodFilter: initialPage.period ?? null,
         pageData: initialPage,
@@ -2375,7 +2376,7 @@ export function rankingExplorer(initialPage, dataUrl) {
 
             if (selectedBoard === 'events') {
                 this.classFilter = '';
-                this.eventFilter = 'bc';
+                this.eventFilter = defaultEvent;
                 this.levelFilter = null;
             }
 
@@ -2552,7 +2553,7 @@ export function rankingExplorer(initialPage, dataUrl) {
             this.classFilter = parameters.get('class') ?? '';
             this.search = parameters.get('search') ?? '';
             this.onlineOnly = parameters.get('online') === '1';
-            this.eventFilter = parameters.get('event') ?? 'bc';
+            this.eventFilter = parameters.get('event') ?? defaultEvent;
             this.levelFilter = parameters.get('level') === null ? null : Number(parameters.get('level'));
             this.periodFilter = parameters.get('period') === null ? null : Number(parameters.get('period'));
 

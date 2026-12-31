@@ -2,6 +2,7 @@
 
 namespace App\Game\Repositories;
 
+use App\Database\GameTextQuery;
 use App\Game\Contracts\RealmReadRepository;
 use App\Game\Data\CharacterRankingEntry;
 use App\Game\Data\CharacterRankingPage;
@@ -21,6 +22,7 @@ use App\Game\Versions\MuEmuSeason6\GuildMarkDecoderMuEmuSeason6;
 use App\Game\Versions\MuEmuSeason6\MapNameMapperMuEmuSeason6;
 use DateTimeInterface;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Database\Query\Builder;
 use stdClass;
 
 /**
@@ -193,7 +195,7 @@ final class SqlServerMuEmuSeason6RealmReadRepository implements RealmReadReposit
         }
 
         if ($query->search !== '') {
-            $builder->where('characters.Name', 'like', '%'.$query->search.'%');
+            GameTextQuery::whereContains($builder, 'characters.Name', $query->search);
         }
 
         if ($query->onlineOnly) {
@@ -203,14 +205,12 @@ final class SqlServerMuEmuSeason6RealmReadRepository implements RealmReadReposit
         $total = (int) (clone $builder)->count('characters.Name');
 
         if ($query->board === RankingBoard::PlayerKillers) {
-            $builder
-                ->orderByDesc('characters.PkCount')
-                ->orderByDesc('characters.PkLevel');
+            GameTextQuery::orderByDescending($builder, 'characters.PkCount');
+            GameTextQuery::orderByDescending($builder, 'characters.PkLevel');
         } elseif ($query->board !== RankingBoard::Staff) {
-            $builder
-                ->orderByDesc('characters.MasterResetCount')
-                ->orderByDesc('characters.ResetCount')
-                ->orderByDesc('characters.cLevel');
+            GameTextQuery::orderByDescending($builder, 'characters.MasterResetCount');
+            GameTextQuery::orderByDescending($builder, 'characters.ResetCount');
+            GameTextQuery::orderByDescending($builder, 'characters.cLevel');
         }
 
         $rows = $builder
@@ -269,16 +269,17 @@ final class SqlServerMuEmuSeason6RealmReadRepository implements RealmReadReposit
         $builder = $connection->table('Guild');
 
         if ($query->search !== '') {
-            $builder->where(function ($searchBuilder) use ($query): void {
-                $searchBuilder
-                    ->where('G_Name', 'like', '%'.$query->search.'%')
-                    ->orWhere('G_Master', 'like', '%'.$query->search.'%');
+            $builder->where(function (Builder $searchBuilder) use ($query): void {
+                GameTextQuery::whereContains($searchBuilder, 'G_Name', $query->search);
+                $searchBuilder->orWhere(function (Builder $masterBuilder) use ($query): void {
+                    GameTextQuery::whereContains($masterBuilder, 'G_Master', $query->search);
+                });
             });
         }
 
         $total = (int) (clone $builder)->count('G_Name');
+        GameTextQuery::orderByDescending($builder, 'G_Score');
         $rows = $builder
-            ->orderByDesc('G_Score')
             ->orderBy('G_Name')
             ->offset(($query->page - 1) * $query->perPage)
             ->limit($query->perPage)
@@ -338,7 +339,7 @@ final class SqlServerMuEmuSeason6RealmReadRepository implements RealmReadReposit
             score: (int) $row->score,
             members: (int) $row->members,
             markColors: $this->guildMarkDecoder->colors(
-                is_string($row->mark) ? $row->mark : '',
+                GameTextQuery::bytes($row->mark) ?? '',
             ),
         );
     }
@@ -348,13 +349,12 @@ final class SqlServerMuEmuSeason6RealmReadRepository implements RealmReadReposit
      */
     public function publicCharacter(string $characterName): ?PublicCharacterProfile
     {
-        $row = $this->database
+        $query = $this->database
             ->connection($this->rankingConnectionName())
             ->table('Character as characters')
             ->leftJoin('MEMB_STAT as account_status', 'characters.AccountID', '=', 'account_status.memb___id')
             ->leftJoin('MEMB_INFO as accounts', 'characters.AccountID', '=', 'accounts.memb___id')
             ->leftJoin('GuildMember as guild_member', 'characters.Name', '=', 'guild_member.Name')
-            ->where('characters.Name', $characterName)
             ->select([
                 'characters.Name as name',
                 'characters.cLevel as level',
@@ -367,8 +367,9 @@ final class SqlServerMuEmuSeason6RealmReadRepository implements RealmReadReposit
                 'account_status.ConnectStat as connect_stat',
                 'accounts.AccountLevel as account_level',
                 'accounts.AccountExpireDate as account_expire_date',
-            ])
-            ->first();
+            ]);
+        GameTextQuery::whereNameEquals($query, 'characters.Name', $characterName);
+        $row = $query->first();
 
         if (! $row instanceof stdClass) {
             return null;
@@ -398,28 +399,28 @@ final class SqlServerMuEmuSeason6RealmReadRepository implements RealmReadReposit
     public function publicGuild(string $guildName): ?PublicGuildProfile
     {
         $connection = $this->database->connection($this->rankingConnectionName());
-        $guild = $connection
-            ->table('Guild')
-            ->where('G_Name', $guildName)
-            ->first([
-                'G_Name as name',
-                'G_Master as master',
-                'G_Score as score',
-                'G_Notice as notice',
-                'G_Mark as mark',
-            ]);
+        $guildQuery = $connection->table('Guild');
+        GameTextQuery::whereNameEquals($guildQuery, 'G_Name', $guildName);
+        $guild = $guildQuery->first([
+            'G_Name as name',
+            'G_Master as master',
+            'G_Score as score',
+            'G_Notice as notice',
+            'G_Mark as mark',
+        ]);
 
         if (! $guild instanceof stdClass) {
             return null;
         }
 
-        $rows = $connection
+        $membersQuery = $connection
             ->table('GuildMember as guild_members')
             ->join('Character as characters', 'guild_members.Name', '=', 'characters.Name')
             ->leftJoin('MEMB_STAT as account_status', 'characters.AccountID', '=', 'account_status.memb___id')
-            ->where('guild_members.G_Name', $guildName)
-            ->orderByDesc('characters.MasterResetCount')
-            ->orderByDesc('characters.ResetCount')
+            ->where('guild_members.G_Name', $guild->name);
+        GameTextQuery::orderByDescending($membersQuery, 'characters.MasterResetCount');
+        GameTextQuery::orderByDescending($membersQuery, 'characters.ResetCount');
+        $rows = $membersQuery
             ->orderBy('characters.Name')
             ->select([
                 'characters.Name as name',
@@ -453,7 +454,7 @@ final class SqlServerMuEmuSeason6RealmReadRepository implements RealmReadReposit
             score: (int) $guild->score,
             notice: (string) ($guild->notice ?? ''),
             markColors: $this->guildMarkDecoder->colors(
-                is_string($guild->mark) ? $guild->mark : '',
+                GameTextQuery::bytes($guild->mark) ?? '',
             ),
             members: $members,
         );

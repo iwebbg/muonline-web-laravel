@@ -2,6 +2,7 @@
 
 namespace App\Game\Repositories;
 
+use App\Database\GameTextQuery;
 use App\Game\Contracts\GensMembershipRepository;
 use App\Game\Data\GensFamily;
 use App\Game\Data\GensMembership;
@@ -16,7 +17,7 @@ use stdClass;
 /**
  * Reads standard Gens membership and contribution from the MuEMU Season 6 schema.
  */
-final readonly class SqlServerMuEmuSeason6GensMembershipRepository implements GensMembershipRepository
+readonly class SqlServerMuEmuSeason6GensMembershipRepository implements GensMembershipRepository
 {
     /**
      * Creates the adapter with the configured game database manager.
@@ -71,12 +72,12 @@ final readonly class SqlServerMuEmuSeason6GensMembershipRepository implements Ge
     public function forCharacter(string $characterName): ?GensMembership
     {
         $connectionName = (string) config('game.database_connections.rankings', 'game');
-        $row = $this->database
+        $query = $this->database
             ->connection($connectionName)
             ->query()
-            ->fromSub($this->rankedMembershipQuery($connectionName), 'gens')
-            ->where('character_name', $characterName)
-            ->first();
+            ->fromSub($this->rankedMembershipQuery($connectionName), 'gens');
+        GameTextQuery::whereNameEquals($query, 'character_name', $characterName);
+        $row = $query->first();
 
         return $row instanceof stdClass ? $this->membershipFromRow($row) : null;
     }
@@ -97,12 +98,12 @@ final readonly class SqlServerMuEmuSeason6GensMembershipRepository implements Ge
             ->whereIn('gens.family', [1, 2]);
 
         if ($query->search !== '') {
-            $builder->where('characters.Name', 'like', '%'.$query->search.'%');
+            GameTextQuery::whereContains($builder, 'characters.Name', $query->search);
         }
 
         $total = (int) (clone $builder)->count('characters.Name');
+        GameTextQuery::orderByDescending($builder, 'gens.contribution');
         $rows = $builder
-            ->orderByDesc('gens.contribution')
             ->orderBy('characters.Name')
             ->offset(($query->page - 1) * $query->perPage)
             ->limit($query->perPage)
@@ -152,19 +153,27 @@ final readonly class SqlServerMuEmuSeason6GensMembershipRepository implements Ge
      */
     private function rankedMembershipQuery(string $connectionName): Builder
     {
-        return $this->database
-            ->connection($connectionName)
+        $connection = $this->database->connection($connectionName);
+        $grammar = $connection->getQueryGrammar();
+
+        return $connection
             ->table('Gens_Rank')
             ->select([
                 'Name as character_name',
                 'Family as family',
                 'Contribution as contribution',
             ])
-            ->selectRaw(
-                'CASE WHEN Contribution > 9999 '
-                .'THEN DENSE_RANK() OVER (PARTITION BY Family ORDER BY Contribution DESC) '
-                .'ELSE 0 END as gens_rank',
-            );
+            ->selectRaw($this->rankExpression($grammar->wrap('Family'), $grammar->wrap('Contribution')).' as gens_rank');
+    }
+
+    /**
+     * Returns the SQL of a member's place in the family, from two column names already quoted for the driver.
+     */
+    protected function rankExpression(string $familyColumn, string $contributionColumn): string
+    {
+        return "CASE WHEN {$contributionColumn} > 9999 "
+            ."THEN DENSE_RANK() OVER (PARTITION BY {$familyColumn} ORDER BY {$contributionColumn} DESC) "
+            .'ELSE 0 END';
     }
 
     /**

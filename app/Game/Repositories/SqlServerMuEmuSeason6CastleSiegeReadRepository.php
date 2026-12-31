@@ -13,7 +13,7 @@ use Throwable;
 /**
  * Reads Castle Siege state from the stock DarksTeam MuEMU Season 6 schema without mutating it.
  */
-final readonly class SqlServerMuEmuSeason6CastleSiegeReadRepository implements CastleSiegeReadRepository
+readonly class SqlServerMuEmuSeason6CastleSiegeReadRepository implements CastleSiegeReadRepository
 {
     /**
      * Creates the repository with Laravel's configured game database manager.
@@ -65,9 +65,9 @@ final readonly class SqlServerMuEmuSeason6CastleSiegeReadRepository implements C
     }
 
     /**
-     * Normalizes SQL Server datetime values as wall-clock dates in the realm timezone.
+     * Normalizes a stored date; MuEMU writes wall-clock dates in the realm timezone.
      */
-    private function dateTime(mixed $value, DateTimeZone $timezone): ?DateTimeImmutable
+    protected function dateTime(mixed $value, DateTimeZone $timezone): ?DateTimeImmutable
     {
         if ($value instanceof DateTimeInterface) {
             $value = $value->format('Y-m-d H:i:s.u');

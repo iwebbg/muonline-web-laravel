@@ -5,9 +5,18 @@ namespace App\Game\Versions\InterwebSeason6;
 use App\Game\Contracts\AccountCredentialRepository;
 use App\Game\Contracts\AccountPasswordRecoveryRepository;
 use App\Game\Contracts\AccountRegistrationRepository;
+use App\Game\Contracts\CastleSiegeReadRepository;
+use App\Game\Contracts\EventRankingRepository;
+use App\Game\Contracts\GensMembershipRepository;
 use App\Game\Contracts\ItemSerialRepository;
 use App\Game\Contracts\NativeCreditsRepository;
+use App\Game\Contracts\WeeklyContestRepository;
+use App\Game\Rankings\EventRankingEvent;
+use App\Game\Repositories\Interweb97d99iEventRankingRepository;
+use App\Game\Repositories\Interweb97d99iWeeklyContestRepository;
 use App\Game\Repositories\InterwebSeason6AccountRegistrationRepository;
+use App\Game\Repositories\InterwebSeason6CastleSiegeReadRepository;
+use App\Game\Repositories\InterwebSeason6GensMembershipRepository;
 use App\Game\Repositories\MembCreditsRepository;
 use App\Game\Repositories\Postgres97d99iItemSerialRepository;
 use App\Game\Repositories\SqlServer97d99iAccountCredentialRepository;
@@ -40,7 +49,9 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
     }
 
     /**
-     * Returns the Season 6 systems plus the server's shared Credits, without the services its database role refuses.
+     * Returns the Season 6 systems plus the server's own, without the services its database role refuses.
+     *
+     * Totals of Blood Castle and Devil Square are in tables the role cannot read, so the event board leaves them out.
      */
     public function capabilities(): GameVersionCapabilities
     {
@@ -55,10 +66,13 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
             gens: true,
             luckyCoin: true,
             nativeCredits: true,
+            eventRanking: true,
+            weeklyContest: true,
             maximumPasswordLength: self::MAXIMUM_PASSWORD_LENGTH,
             characterRename: false,
             characterClassChange: false,
             timedAccountBlocks: true,
+            eventRankingEvents: EventRankingEvent::ownServerEvents(),
         );
     }
 
@@ -89,6 +103,16 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
         $schema['MEMB_INFO'][] = 'bloc_expire';
         $schema['MEMB_CREDITS'] = ['memb___id', 'credits'];
 
+        $eventResultColumns = ['CharacterName', 'Event', 'Level', 'Points', 'Wins', 'Plays'];
+        $schema['EventRanking'] = $eventResultColumns;
+        $schema['EventRankingWeek'] = $eventResultColumns;
+        $schema['EventRankingHistory'] = [...$eventResultColumns, 'EndedAt'];
+        $schema['WeeklyContest'] = ['Event', 'StartedAt'];
+        $schema['WeeklyContestWinner'] = [
+            'Id', 'Event', 'StartedAt', 'EndedAt', 'Rank', 'CharacterName', 'Points', 'Wins', 'Credits',
+        ];
+        $schema['ServerFirst'] = ['Goal', 'Title', 'CharacterName', 'Credits', 'AchievedAt'];
+
         return $schema;
     }
 
@@ -104,6 +128,10 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
         $bindings[AccountCredentialRepository::class] = SqlServer97d99iAccountCredentialRepository::class;
         $bindings[AccountPasswordRecoveryRepository::class] = SqlServer97d99iAccountPasswordRecoveryRepository::class;
         $bindings[ItemSerialRepository::class] = Postgres97d99iItemSerialRepository::class;
+        $bindings[GensMembershipRepository::class] = InterwebSeason6GensMembershipRepository::class;
+        $bindings[CastleSiegeReadRepository::class] = InterwebSeason6CastleSiegeReadRepository::class;
+        $bindings[EventRankingRepository::class] = Interweb97d99iEventRankingRepository::class;
+        $bindings[WeeklyContestRepository::class] = Interweb97d99iWeeklyContestRepository::class;
         $bindings[NativeCreditsRepository::class] = MembCreditsRepository::class;
 
         return $bindings;

@@ -57,6 +57,16 @@ final readonly class GameVersionCapabilities
     ) {}
 
     /**
+     * Returns the events the public event board offers, in the order of its filter.
+     *
+     * @return list<EventRankingEvent>
+     */
+    public function publicEventBoard(): array
+    {
+        return $this->eventRankingEvents ?? EventRankingEvent::interweb97d99iBoard();
+    }
+
+    /**
      * Reports whether a named endpoint belongs to the reviewed adapter surface.
      */
     public function allowsRoute(string $routeName): bool

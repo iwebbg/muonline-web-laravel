@@ -2,6 +2,7 @@
 
 namespace App\Game\Repositories;
 
+use App\Database\GameTextQuery;
 use App\Game\Contracts\MasterProgressionRepository;
 use App\Game\Data\MasterProgression;
 use Illuminate\Database\DatabaseManager;
@@ -51,16 +52,16 @@ final readonly class SqlServerMuEmuSeason6MasterProgressionRepository implements
      */
     public function forCharacter(string $characterName): ?MasterProgression
     {
-        $row = $this->database
+        $query = $this->database
             ->connection((string) config('game.database_connections.rankings', 'game'))
-            ->table('MasterSkillTree')
-            ->where('Name', $characterName)
-            ->first([
-                'Name as character_name',
-                'MasterLevel as master_level',
-                'MasterPoint as master_points',
-                'MasterExperience as master_experience',
-            ]);
+            ->table('MasterSkillTree');
+        GameTextQuery::whereNameEquals($query, 'Name', $characterName);
+        $row = $query->first([
+            'Name as character_name',
+            'MasterLevel as master_level',
+            'MasterPoint as master_points',
+            'MasterExperience as master_experience',
+        ]);
 
         return $row instanceof stdClass ? $this->progressionFromRow($row) : null;
     }
