@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Game\GamePasswordLength;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
@@ -43,7 +44,7 @@ final class RegisterAccountRequest extends FormRequest
                 'required',
                 'string',
                 'min:4',
-                'max:10',
+                'max:'.GamePasswordLength::maximum(),
                 'regex:/\A[A-Za-z0-9_-]+\z/',
                 'confirmed',
             ],
@@ -71,8 +72,8 @@ final class RegisterAccountRequest extends FormRequest
             'email.email' => __('ui.registration.email_invalid'),
             'email.max' => __('ui.registration.email_length'),
             'password.required' => __('ui.registration.password_required'),
-            'password.min' => __('ui.registration.password_length'),
-            'password.max' => __('ui.registration.password_length'),
+            'password.min' => __('ui.registration.password_length', ['maximum' => GamePasswordLength::maximum()]),
+            'password.max' => __('ui.registration.password_length', ['maximum' => GamePasswordLength::maximum()]),
             'password.regex' => __('ui.registration.legacy_characters'),
             'password.confirmed' => __('ui.registration.password_confirmation'),
             'recaptcha_token.required' => __('ui.registration.recaptcha_failed'),

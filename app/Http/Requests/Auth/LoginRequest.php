@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Game\GamePasswordLength;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
@@ -26,7 +27,7 @@ final class LoginRequest extends FormRequest
     {
         return [
             'username' => ['required', 'string', 'max:10'],
-            'password' => ['required', 'string', 'max:10'],
+            'password' => ['required', 'string', 'max:'.GamePasswordLength::maximum()],
         ];
     }
 }

@@ -8,7 +8,9 @@ use App\Game\Versions\Version1_0M\DarksTeamMd5PasswordCodec;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Database\DatabaseManager;
+use Illuminate\Support\Carbon;
 use SensitiveParameter;
+use stdClass;
 
 /**
  * Authenticates MuOnline accounts against the legacy MEMB_INFO table.
@@ -119,7 +121,13 @@ final readonly class GameAccountUserProvider implements UserProvider
         if ($this->versionProfile->capabilities()->characterVip) {
             $query->addSelect('IsVip');
         } else {
-            $query->selectRaw('CAST(0 AS int) as IsVip');
+            // PostgreSQL folds an unquoted alias to lower case, which would leave the record without this property.
+            $wrappedAlias = $query->getGrammar()->wrap('IsVip');
+            $query->selectRaw('CAST(0 AS int) as '.$wrappedAlias);
+        }
+
+        if ($this->versionProfile->capabilities()->timedAccountBlocks) {
+            $query->addSelect('bloc_expire');
         }
 
         $record = $query->first();
@@ -133,10 +141,24 @@ final readonly class GameAccountUserProvider implements UserProvider
             username: (string) $record->memb___id,
             displayName: (string) $record->memb_name,
             email: $record->mail_addr === null ? null : (string) $record->mail_addr,
-            blocked: (string) $record->bloc_code === '1',
+            blocked: $this->isBlocked($record),
             vip: (int) $record->IsVip === 1,
             password: (string) $record->memb__pwd,
         );
+    }
+
+    /**
+     * Reports whether the account is blocked now; a block with an end date, where the server has them, ends by itself.
+     */
+    private function isBlocked(stdClass $record): bool
+    {
+        if ((string) $record->bloc_code !== '1') {
+            return false;
+        }
+
+        $blockedUntil = $record->bloc_expire ?? null;
+
+        return $blockedUntil === null || Carbon::parse((string) $blockedUntil, 'UTC')->isFuture();
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Account;
 
+use App\Game\GamePasswordLength;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -26,7 +27,7 @@ final class StoreAccountDeletionRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'currentPassword' => ['required', 'string', 'max:10'],
+            'currentPassword' => ['required', 'string', 'max:'.GamePasswordLength::maximum()],
         ];
     }
 

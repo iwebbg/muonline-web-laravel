@@ -51,7 +51,7 @@
                         <input
                             :type="passwordVisible ? 'text' : 'password'"
                             name="password"
-                            maxlength="10"
+                            maxlength="{{ App\Game\GamePasswordLength::maximum() }}"
                             autocomplete="current-password"
                             class="w-full pr-20"
                             required

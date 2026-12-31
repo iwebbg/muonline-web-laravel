@@ -2,6 +2,7 @@
 
 namespace App\Game\Versions;
 
+use App\Game\Rankings\EventRankingEvent;
 use App\Modules\ServerModule;
 use App\Reset\InventoryPolicy;
 use Illuminate\Support\Str;
@@ -19,6 +20,11 @@ final readonly class GameVersionCapabilities
      * @param  bool  $classChangeReplacesSkills  The game database itself gives another class its own starting skills, so the player must accept losing the old ones.
      * @param  bool  $vipResetRules  The schema stores VIP time, so resets can have their own VIP level and price.
      * @param  bool  $weeklyContest  The game server runs a weekly event contest and records server firsts.
+     * @param  int  $maximumPasswordLength  The longest password the version's game client can type at sign-in.
+     * @param  bool  $characterRename  The website may give a character another name.
+     * @param  bool  $characterClassChange  The website may give a character another class.
+     * @param  bool  $timedAccountBlocks  A blocked account may have an end date in bloc_expire, stored in UTC.
+     * @param  list<EventRankingEvent>|null  $eventRankingEvents  Events with a public board; null offers every event of the 97d+99i board.
      * @param  list<string>|null  $availableRoutes  Reviewed route names for a staged adapter; null permits the complete website.
      */
     public function __construct(
@@ -43,6 +49,11 @@ final readonly class GameVersionCapabilities
         public bool $classChangeReplacesSkills = false,
         public bool $vipResetRules = false,
         public bool $weeklyContest = false,
+        public int $maximumPasswordLength = 10,
+        public bool $characterRename = true,
+        public bool $characterClassChange = true,
+        public bool $timedAccountBlocks = false,
+        public ?array $eventRankingEvents = null,
     ) {}
 
     /**

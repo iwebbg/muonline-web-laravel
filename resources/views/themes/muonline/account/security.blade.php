@@ -64,7 +64,7 @@
                             :type="credentialsVisible ? 'text' : 'password'"
                             name="password"
                             minlength="4"
-                            maxlength="10"
+                            maxlength="{{ App\Game\GamePasswordLength::maximum() }}"
                             pattern="[A-Za-z0-9_-]+"
                             autocomplete="new-password"
                         >
@@ -77,7 +77,7 @@
                             :type="credentialsVisible ? 'text' : 'password'"
                             name="password_confirmation"
                             minlength="4"
-                            maxlength="10"
+                            maxlength="{{ App\Game\GamePasswordLength::maximum() }}"
                             pattern="[A-Za-z0-9_-]+"
                             autocomplete="new-password"
                         >
@@ -97,7 +97,7 @@
                         <input
                             :type="credentialsVisible ? 'text' : 'password'"
                             name="currentPassword"
-                            maxlength="10"
+                            maxlength="{{ App\Game\GamePasswordLength::maximum() }}"
                             autocomplete="current-password"
                             required
                         >
@@ -145,7 +145,7 @@
                         <p class="mt-2 text-sm leading-6 text-silver">{{ __('ui.account.deletion_request_help') }}</p>
                         <label class="field-group mt-5">
                             <span>{{ __('ui.account.credentials_current_password') }}</span>
-                            <input type="password" name="currentPassword" maxlength="10" autocomplete="current-password" required>
+                            <input type="password" name="currentPassword" maxlength="{{ App\Game\GamePasswordLength::maximum() }}" autocomplete="current-password" required>
                         </label>
                         @error('currentPassword')
                             <p class="mt-3 text-sm text-red-200" role="alert">{{ $message }}</p>

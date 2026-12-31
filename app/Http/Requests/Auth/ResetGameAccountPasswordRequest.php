@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Game\GamePasswordLength;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -38,7 +39,7 @@ final class ResetGameAccountPasswordRequest extends FormRequest
                 'required',
                 'string',
                 'min:4',
-                'max:10',
+                'max:'.GamePasswordLength::maximum(),
                 'confirmed',
                 'regex:/\A[A-Za-z0-9_-]+\z/',
             ],

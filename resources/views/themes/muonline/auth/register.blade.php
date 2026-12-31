@@ -93,7 +93,7 @@
                             :type="passwordVisible ? 'text' : 'password'"
                             name="password"
                             minlength="4"
-                            maxlength="10"
+                            maxlength="{{ App\Game\GamePasswordLength::maximum() }}"
                             pattern="[A-Za-z0-9_-]+"
                             autocomplete="new-password"
                             required
@@ -106,7 +106,7 @@
                             :type="passwordVisible ? 'text' : 'password'"
                             name="password_confirmation"
                             minlength="4"
-                            maxlength="10"
+                            maxlength="{{ App\Game\GamePasswordLength::maximum() }}"
                             pattern="[A-Za-z0-9_-]+"
                             autocomplete="new-password"
                             required

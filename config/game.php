@@ -1,6 +1,7 @@
 <?php
 
 use App\Game\Versions\Interweb97d99i\Interweb97d99iProfile;
+use App\Game\Versions\InterwebSeason6\InterwebSeason6Profile;
 use App\Game\Versions\MuDevsSeason21\MuDevsSeason21Profile;
 use App\Game\Versions\MuEmuSeason6\MuEmuSeason6Profile;
 use App\Game\Versions\Version1_0M\Version1_0MProfile;
@@ -23,6 +24,10 @@ $serverProfileDefaults = match ($serverProfileKey) {
     'muemu_season_6' => [
         'name' => 'MuOnline MuEMU Season 6',
         'version' => 'Season 6 Episode 3 Update 32',
+    ],
+    'interweb_season_6' => [
+        'name' => 'MuOnline Interweb Season 6',
+        'version' => 'Season 6 Episode 3',
     ],
     default => [
         'name' => 'MuOnline 97d+99i',
@@ -51,7 +56,7 @@ return [
 
     'account_password_scheme' => env(
         'GAME_ACCOUNT_PASSWORD_SCHEME',
-        $serverProfileKey === 'interweb_97d99i' ? 'bcrypt' : 'plaintext',
+        in_array($serverProfileKey, ['interweb_97d99i', 'interweb_season_6'], true) ? 'bcrypt' : 'plaintext',
     ),
 
     'password_reset_ttl_minutes' => (int) env('GAME_PASSWORD_RESET_TTL_MINUTES', 60),
@@ -95,7 +100,7 @@ return [
 
     'server_status' => [
         'host' => env('GAME_SERVER_STATUS_HOST', env('GAME_DB_HOST', '127.0.0.1')),
-        'port' => (int) env('GAME_SERVER_STATUS_PORT', 55901),
+        'port' => (int) env('GAME_SERVER_STATUS_PORT', $serverProfileKey === 'interweb_season_6' ? 57900 : 55901),
         'timeout_seconds' => (float) env('GAME_SERVER_STATUS_TIMEOUT_SECONDS', 0.5),
         'cache_seconds' => (int) env('GAME_SERVER_STATUS_CACHE_SECONDS', 10),
     ],
@@ -121,5 +126,6 @@ return [
         'darksteam_1_0m' => Version1_0MProfile::class,
         'muemu_season_6' => MuEmuSeason6Profile::class,
         'interweb_97d99i' => Interweb97d99iProfile::class,
+        'interweb_season_6' => InterwebSeason6Profile::class,
     ],
 ];

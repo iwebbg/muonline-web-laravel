@@ -1,0 +1,160 @@
+<?php
+
+namespace App\Game\Versions\InterwebSeason6;
+
+use App\Game\Contracts\AccountCredentialRepository;
+use App\Game\Contracts\AccountPasswordRecoveryRepository;
+use App\Game\Contracts\AccountRegistrationRepository;
+use App\Game\Contracts\ItemSerialRepository;
+use App\Game\Contracts\NativeCreditsRepository;
+use App\Game\Repositories\InterwebSeason6AccountRegistrationRepository;
+use App\Game\Repositories\MembCreditsRepository;
+use App\Game\Repositories\Postgres97d99iItemSerialRepository;
+use App\Game\Repositories\SqlServer97d99iAccountCredentialRepository;
+use App\Game\Repositories\SqlServer97d99iAccountPasswordRecoveryRepository;
+use App\Game\Versions\CharacterStatDefinition;
+use App\Game\Versions\GameVersionCapabilities;
+use App\Game\Versions\MuEmuSeason6\MuEmuSeason6Profile;
+
+/**
+ * Defines the Interweb Season 6 Episode 3 server: MuEMU Season 6 tables stored in PostgreSQL.
+ *
+ * Tables, columns, classes and most repositories are shared with the MuEMU profile. What differs is bound here:
+ * bcrypt passwords, vaults that always live in "Warehouse", item writes in PostgreSQL, Credits shared with the game,
+ * and services the server's database role refuses (character names, classes and VIP).
+ */
+final class InterwebSeason6Profile extends MuEmuSeason6Profile
+{
+    /** The largest value the server stores for one stat (config/commands/stat-limits.json). */
+    private const int MAXIMUM_STAT = 65_535;
+
+    /** The Season 6 client's password field (MAX_PASSWORD_SIZE), which is also the auth server's limit. */
+    private const int MAXIMUM_PASSWORD_LENGTH = 20;
+
+    /**
+     * Returns the stable profile key used by environment configuration.
+     */
+    public function key(): string
+    {
+        return 'interweb_season_6';
+    }
+
+    /**
+     * Returns the Season 6 systems plus the server's shared Credits, without the services its database role refuses.
+     */
+    public function capabilities(): GameVersionCapabilities
+    {
+        return new GameVersionCapabilities(
+            grandResets: true,
+            characterVip: false,
+            vipResetRules: true,
+            billingRecord: false,
+            itemGenerator: true,
+            castleSiege: true,
+            masterProgression: true,
+            gens: true,
+            luckyCoin: true,
+            nativeCredits: true,
+            maximumPasswordLength: self::MAXIMUM_PASSWORD_LENGTH,
+            characterRename: false,
+            characterClassChange: false,
+            timedAccountBlocks: true,
+        );
+    }
+
+    /**
+     * Returns the MuEMU attributes with the server's own upper limit.
+     *
+     * @return list<CharacterStatDefinition>
+     */
+    public function stats(): array
+    {
+        return [
+            new CharacterStatDefinition('strength', 'Strength', 'Сила', 'Strength', 0, self::MAXIMUM_STAT),
+            new CharacterStatDefinition('agility', 'Agility', 'Ловкост', 'Dexterity', 0, self::MAXIMUM_STAT),
+            new CharacterStatDefinition('vitality', 'Vitality', 'Жизненост', 'Vitality', 0, self::MAXIMUM_STAT),
+            new CharacterStatDefinition('energy', 'Energy', 'Енергия', 'Energy', 0, self::MAXIMUM_STAT),
+            new CharacterStatDefinition('command', 'Command', 'Команда', 'Leadership', 0, self::MAXIMUM_STAT),
+        ];
+    }
+
+    /**
+     * Returns the MuEMU schema plus the tables only this server has.
+     *
+     * @return array<string, list<string>>
+     */
+    public function requiredDatabaseSchema(): array
+    {
+        $schema = parent::requiredDatabaseSchema();
+        $schema['MEMB_INFO'][] = 'bloc_expire';
+        $schema['MEMB_CREDITS'] = ['memb___id', 'credits'];
+
+        return $schema;
+    }
+
+    /**
+     * Returns the MuEMU adapters, replacing the ones whose storage or rules differ on this server.
+     *
+     * @return array<class-string, class-string>
+     */
+    public function repositoryBindings(): array
+    {
+        $bindings = parent::repositoryBindings();
+        $bindings[AccountRegistrationRepository::class] = InterwebSeason6AccountRegistrationRepository::class;
+        $bindings[AccountCredentialRepository::class] = SqlServer97d99iAccountCredentialRepository::class;
+        $bindings[AccountPasswordRecoveryRepository::class] = SqlServer97d99iAccountPasswordRecoveryRepository::class;
+        $bindings[ItemSerialRepository::class] = Postgres97d99iItemSerialRepository::class;
+        $bindings[NativeCreditsRepository::class] = MembCreditsRepository::class;
+
+        return $bindings;
+    }
+
+    /**
+     * Returns the exact rights the server's docker/web/grants.sql gives the website.
+     *
+     * The server's own container creates the role, so this list documents and checks its script instead of replacing it.
+     * UPDATE on ServerName and ExtClass exists only because PostgreSQL asks for it before SELECT ... FOR UPDATE; the
+     * website writes neither column.
+     *
+     * @return array<string, list<string>>
+     */
+    public function databaseObjectPermissions(): array
+    {
+        return [
+            'public.MEMB_INFO' => [
+                'SELECT',
+                'INSERT(memb___id)', 'INSERT(memb__pwd)', 'INSERT(memb_name)', 'INSERT(sno__numb)',
+                'INSERT(mail_addr)', 'INSERT(bloc_code)', 'INSERT(ctl1_code)',
+                'UPDATE(memb__pwd)', 'UPDATE(mail_addr)', 'UPDATE(bloc_code)',
+            ],
+            'public.MEMB_STAT' => ['SELECT', 'UPDATE(ServerName)'],
+            'public.AccountCharacter' => ['SELECT', 'UPDATE(ExtClass)'],
+            'public.Character' => [
+                'SELECT',
+                'UPDATE(cLevel)', 'UPDATE(Experience)', 'UPDATE(LevelUpPoint)', 'UPDATE(Strength)',
+                'UPDATE(Dexterity)', 'UPDATE(Vitality)', 'UPDATE(Energy)', 'UPDATE(Leadership)',
+                'UPDATE(ResetCount)', 'UPDATE(MasterResetCount)', 'UPDATE(Money)', 'UPDATE(MapNumber)',
+                'UPDATE(MapPosX)', 'UPDATE(MapPosY)', 'UPDATE(PkLevel)', 'UPDATE(PkCount)', 'UPDATE(PkTime)',
+                'UPDATE(CtlCode)', 'UPDATE(Inventory)',
+            ],
+            'public.Warehouse' => ['SELECT', 'UPDATE(Items)', 'UPDATE(Money)'],
+            'public.ExtWarehouse' => ['SELECT', 'UPDATE(Items)', 'UPDATE(Money)'],
+            'public.MEMB_CREDITS' => ['SELECT', 'INSERT', 'UPDATE'],
+            'public.Guild' => ['SELECT'],
+            'public.GuildMember' => ['SELECT'],
+            'public.GameServerInfo' => ['SELECT'],
+            'public.MuCastle_DATA' => ['SELECT'],
+            'public.MasterSkillTree' => ['SELECT'],
+            'public.Gens_Rank' => ['SELECT'],
+            'public.LuckyCoin' => ['SELECT'],
+            'public.CashShopData' => ['SELECT'],
+            'public.EventRanking' => ['SELECT'],
+            'public.EventRankingWeek' => ['SELECT'],
+            'public.EventRankingHistory' => ['SELECT'],
+            'public.WeeklyContest' => ['SELECT'],
+            'public.WeeklyContestWinner' => ['SELECT'],
+            'public.ServerFirst' => ['SELECT'],
+            'public.WZ_GetItemSerial' => ['EXECUTE'],
+        ];
+    }
+}

@@ -3,6 +3,9 @@
 use Illuminate\Support\Str;
 use Pdo\Mysql;
 
+// The Interweb Season 6 server stores its dates in UTC without a zone, so its sessions must compare them in UTC.
+$gameDatabaseTimezone = env('GAME_SERVER_PROFILE') === 'interweb_season_6' ? 'UTC' : null;
+
 return [
 
     /*
@@ -185,6 +188,7 @@ return [
             'password' => env('GAME_DB_PASSWORD'),
             'charset' => 'utf8',
             'search_path' => 'public',
+            'timezone' => $gameDatabaseTimezone,
             'sslmode' => env('GAME_DB_SSLMODE', 'prefer'),
             'prefix' => '',
             'prefix_indexes' => true,
@@ -204,6 +208,7 @@ return [
             'password' => env('GAME_DB_PASSWORD'),
             'charset' => 'utf8',
             'search_path' => 'public',
+            'timezone' => $gameDatabaseTimezone,
             'sslmode' => env('GAME_DB_SSLMODE', 'prefer'),
             'prefix' => '',
             'prefix_indexes' => true,

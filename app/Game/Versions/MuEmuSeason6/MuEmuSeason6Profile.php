@@ -71,7 +71,7 @@ use InvalidArgumentException;
 /**
  * Defines the MuEMU Season 6 Update 32 classes, stats and database contract.
  */
-final class MuEmuSeason6Profile implements GameDatabaseProfile, GameVersionProfile
+class MuEmuSeason6Profile implements GameDatabaseProfile, GameVersionProfile
 {
     /**
      * Returns the minimum MuEMU Season 6 schema consumed by its adapters.

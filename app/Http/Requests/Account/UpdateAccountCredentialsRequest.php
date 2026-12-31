@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Account;
 
 use App\Auth\GameAccount;
+use App\Game\GamePasswordLength;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
@@ -30,7 +31,7 @@ final class UpdateAccountCredentialsRequest extends FormRequest
             'currentPassword' => [
                 'required',
                 'string',
-                'max:10',
+                'max:'.GamePasswordLength::maximum(),
             ],
             'email' => [
                 'required',
@@ -42,7 +43,7 @@ final class UpdateAccountCredentialsRequest extends FormRequest
                 'nullable',
                 'string',
                 'min:4',
-                'max:10',
+                'max:'.GamePasswordLength::maximum(),
                 'regex:/\A[A-Za-z0-9_-]+\z/',
                 'confirmed',
             ],
@@ -62,8 +63,8 @@ final class UpdateAccountCredentialsRequest extends FormRequest
             'email.required' => __('ui.account.credentials_email_required'),
             'email.email' => __('ui.account.credentials_email_invalid'),
             'email.max' => __('ui.account.credentials_email_length'),
-            'password.min' => __('ui.account.credentials_password_length'),
-            'password.max' => __('ui.account.credentials_password_length'),
+            'password.min' => __('ui.account.credentials_password_length', ['maximum' => GamePasswordLength::maximum()]),
+            'password.max' => __('ui.account.credentials_password_length', ['maximum' => GamePasswordLength::maximum()]),
             'password.regex' => __('ui.account.credentials_legacy_characters'),
             'password.confirmed' => __('ui.account.credentials_password_confirmation'),
         ];

@@ -24,11 +24,11 @@
                 </div>
                 <label class="field-group">
                     <span>{{ __('ui.recovery.new_password') }}</span>
-                    <input x-bind:type="passwordsVisible ? 'text' : 'password'" name="password" minlength="4" maxlength="10" autocomplete="new-password" required autofocus>
+                    <input x-bind:type="passwordsVisible ? 'text' : 'password'" name="password" minlength="4" maxlength="{{ App\Game\GamePasswordLength::maximum() }}" autocomplete="new-password" required autofocus>
                 </label>
                 <label class="field-group">
                     <span>{{ __('ui.recovery.confirm_password') }}</span>
-                    <input x-bind:type="passwordsVisible ? 'text' : 'password'" name="password_confirmation" minlength="4" maxlength="10" autocomplete="new-password" required>
+                    <input x-bind:type="passwordsVisible ? 'text' : 'password'" name="password_confirmation" minlength="4" maxlength="{{ App\Game\GamePasswordLength::maximum() }}" autocomplete="new-password" required>
                 </label>
                 <label class="flex items-center gap-3 text-sm text-steel">
                     <input type="checkbox" x-model="passwordsVisible" class="size-4 accent-amber-400">
