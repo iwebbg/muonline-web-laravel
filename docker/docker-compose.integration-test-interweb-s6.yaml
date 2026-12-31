@@ -1,0 +1,92 @@
+# Runs the Interweb Season 6 adapter against a real PostgreSQL 18 with the server's own migrations, and with the exact
+# rights of its docker/web/grants.sql (copies in tests/Fixtures/Postgres). As in production, the server's side creates
+# both restricted roles; the website connects only as them and never holds an administrator password.
+services:
+    postgres-test:
+        image: postgres:18
+        restart: "no"
+        environment:
+            POSTGRES_PASSWORD: Integration-only_Password123
+        healthcheck:
+            test: ["CMD-SHELL", "pg_isready -U postgres"]
+            start_period: 10s
+            interval: 3s
+            timeout: 3s
+            retries: 30
+        networks:
+            - integration
+        tmpfs:
+            - /var/lib/postgresql
+
+    postgres-schema:
+        image: postgres:18
+        restart: "no"
+        entrypoint: ["/bin/bash", "-c"]
+        environment:
+            PGPASSWORD: Integration-only_Password123
+        command:
+            - |
+                set -euo pipefail
+                psql -h postgres-test -U postgres -v ON_ERROR_STOP=1 -c 'CREATE DATABASE "MuOnline"'
+                psql -h postgres-test -U postgres -v ON_ERROR_STOP=1 -d MuOnline -q -f /fixtures/interweb-season-6-schema.sql
+                psql -h postgres-test -U postgres -v ON_ERROR_STOP=1 -d MuOnline -q -f /fixtures/interweb-season-6-start-values.sql
+                psql -h postgres-test -U postgres -v ON_ERROR_STOP=1 -d MuOnline -q \
+                    -c "SET web.app_password = 'Integration-only_Runtime1.web'" \
+                    -c "SET web.game_password = 'Integration-only_Runtime1.game'" \
+                    -f /fixtures/interweb-season-6-grants.sql
+                psql -h postgres-test -U postgres -v ON_ERROR_STOP=1 -c 'CREATE DATABASE "MuOnline_Web" OWNER mu_web_app'
+                psql -h postgres-test -U postgres -v ON_ERROR_STOP=1 -c 'REVOKE CONNECT ON DATABASE "MuOnline_Web" FROM PUBLIC'
+        depends_on:
+            postgres-test:
+                condition: service_healthy
+        networks:
+            - integration
+        volumes:
+            - ../tests/Fixtures/Postgres/interweb-season-6-schema.sql:/fixtures/interweb-season-6-schema.sql:ro
+            - ../tests/Fixtures/Postgres/interweb-season-6-start-values.sql:/fixtures/interweb-season-6-start-values.sql:ro
+            - ../tests/Fixtures/Postgres/interweb-season-6-grants.sql:/fixtures/interweb-season-6-grants.sql:ro
+
+    integration-test:
+        build:
+            context: ..
+            dockerfile: docker/php/Dockerfile
+            target: integration-testing
+        restart: "no"
+        working_dir: /var/www/html
+        cap_drop:
+            - ALL
+        security_opt:
+            - no-new-privileges:true
+        environment:
+            APP_CONFIG_CACHE: /tmp/muonline-web-laravel-integration-interweb-s6-config.php
+            APP_DEBUG: "false"
+            APP_ENV: testing
+            APP_KEY: ${APP_KEY}
+            APP_NAME: ${APP_NAME}
+            COMPOSER_ROOT_VERSION: dev-main
+            CONTAINER_ROLE: test
+            DB_PASSWORD: Integration-only_Runtime1.web
+            GAME_DB_PASSWORD: Integration-only_Runtime1.game
+            INTEGRATION_PG_OWNER_PASSWORD: Integration-only_Password123
+        depends_on:
+            postgres-schema:
+                condition: service_completed_successfully
+        networks:
+            - integration
+        tmpfs:
+            - /var/www/html/bootstrap/cache
+            - /var/www/html/storage
+        # The arguments of ./docker/compose test-integration-interweb-s6 follow the entrypoint and reach PHPUnit.
+        entrypoint:
+            - /bin/bash
+            - -c
+            - |
+                set -euo pipefail
+                mkdir -p storage/framework/views storage/framework/cache storage/framework/sessions storage/logs
+                composer test:integration-interweb-s6 -- "$$@"
+            - integration-test
+        command: []
+
+networks:
+    integration:
+        internal: true

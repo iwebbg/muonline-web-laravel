@@ -60,6 +60,9 @@
         "test:integration-interweb": [
             "@php vendor/bin/phpunit --configuration phpunit.integration-interweb.xml --do-not-cache-result"
         ],
+        "test:integration-interweb-s6": [
+            "@php vendor/bin/phpunit --configuration phpunit.integration-interweb-s6.xml --do-not-cache-result"
+        ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
             "@php artisan package:discover --ansi"

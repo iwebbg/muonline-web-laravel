@@ -79,6 +79,9 @@ jobs:
             - name: Run Interweb 97d+99i PostgreSQL integration tests
               run: ./docker/compose test-integration-interweb
 
+            - name: Run Interweb Season 6 PostgreSQL integration tests
+              run: ./docker/compose test-integration-interweb-s6
+
     frontend:
         name: Frontend
         runs-on: ubuntu-latest

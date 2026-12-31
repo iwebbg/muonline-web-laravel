@@ -93,6 +93,17 @@ elif [ "${1:-}" = "test-integration-interweb" ]; then
     )
     integration_test=true
     set -- run --rm --build integration-test
+elif [ "${1:-}" = "test-integration-interweb-s6" ]; then
+    shift
+    test_arguments=("$@")
+    compose_files=(
+        "$docker_directory/docker-compose.integration-test-interweb-s6.yaml"
+    )
+    compose_project_arguments=(
+        --project-name muonline-web-integration-interweb-s6
+    )
+    integration_test=true
+    set -- run --rm --build integration-test "${test_arguments[@]}"
 elif [ "${1:-}" = "test-integration-s21" ]; then
     shift
     test_arguments=("$@")
