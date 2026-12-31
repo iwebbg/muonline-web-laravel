@@ -12,8 +12,8 @@ namespace App\Game;
  * Character.Class (0 Dark Wizard, 1 Dark Knight, 2 Elf, ... 5 Summoner).
  * Versions without summoners simply never reach that branch.
  *
- * The cells were checked as walkable in the 97d+99i, 1.0M and MUDevs S21
- * server terrain files. Lorencia 141,127 is a blocked cell: a character placed
+ * The cells were checked as walkable in the 97d+99i, 1.0M, MUDevs S21 and
+ * Interweb Season 6 server terrain files. Lorencia 141,127 is a blocked cell: a character placed
  * there cannot enter the game.
  */
 final readonly class CharacterHomeTown
