@@ -33,6 +33,7 @@ final readonly class SqlServer97d99iAccountRegistrationRepository implements Acc
         #[SensitiveParameter] string $password,
         string $email,
         bool $requiresEmailVerification = true,
+        #[SensitiveParameter] ?string $personalCode = null,
     ): AccountRegistrationResult {
         $connection = $this->database->connection('game');
 

@@ -7,6 +7,7 @@ use App\AccountRegistration\Actions\RegisterGameAccount;
 use App\AccountRegistration\Actions\SendAccountActivationLink;
 use App\AccountRegistration\Exceptions\AccountRegistrationRejected;
 use App\Game\Contracts\RealmReadRepository;
+use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\RegisterAccountRequest;
 use App\Referrals\Actions\RecordAccountSignup;
@@ -42,6 +43,7 @@ final class RegisteredAccountController extends Controller
         ReferralSettingReader $referralSettingReader,
         InviteCodes $inviteCodes,
         InviteTerms $inviteTerms,
+        GameVersionProfile $versionProfile,
     ): View {
         $inviteSettings = $referralSettingReader->current();
         $referrerAccountId = $inviteSettings->referralEnabled
@@ -63,6 +65,7 @@ final class RegisteredAccountController extends Controller
             'inviteSettings' => $inviteSettings,
             'inviteCondition' => $inviteTerms->inviteCondition($inviteSettings),
             'welcomeCondition' => $inviteTerms->welcomeCondition($inviteSettings),
+            'personalCodeRequired' => $versionProfile->capabilities()->personalCode,
             'recaptchaEnabled' => (bool) config('services.recaptcha.enabled', false),
             'recaptchaSiteKey' => (string) config('services.recaptcha.site_key', ''),
         ]);
@@ -95,6 +98,7 @@ final class RegisteredAccountController extends Controller
                 username: $request->username(),
                 password: $request->password(),
                 email: $request->email(),
+                personalCode: $request->personalCode(),
             );
         } catch (AccountRegistrationRejected $exception) {
             if ($exception->reason === AccountRegistrationBlockReason::AccountAlreadyExists) {

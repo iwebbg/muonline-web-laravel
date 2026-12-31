@@ -26,6 +26,7 @@ final readonly class GameVersionCapabilities
      * @param  bool  $timedAccountBlocks  A blocked account may have an end date in bloc_expire, stored in UTC.
      * @param  list<EventRankingEvent>|null  $eventRankingEvents  Events with a public board; null offers every event of the 97d+99i board.
      * @param  int|null  $maximumLevelUpPoints  The most free points the game server can store; null leaves only the column's limit.
+     * @param  bool  $personalCode  Players choose at registration the code that the game asks for before it deletes a character.
      * @param  list<string>|null  $availableRoutes  Reviewed route names for a staged adapter; null permits the complete website.
      */
     public function __construct(
@@ -56,6 +57,7 @@ final readonly class GameVersionCapabilities
         public bool $timedAccountBlocks = false,
         public ?array $eventRankingEvents = null,
         public ?int $maximumLevelUpPoints = null,
+        public bool $personalCode = false,
     ) {}
 
     /**

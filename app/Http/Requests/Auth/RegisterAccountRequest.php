@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\AccountRegistration\PersonalCode;
 use App\Game\GamePasswordLength;
+use App\Game\Versions\Contracts\GameVersionProfile;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Str;
 
@@ -48,10 +50,34 @@ final class RegisterAccountRequest extends FormRequest
                 'regex:/\A[A-Za-z0-9_-]+\z/',
                 'confirmed',
             ],
+            ...$this->personalCodeRules(),
             'recaptcha_token' => [
                 config('services.recaptcha.enabled', false) ? 'required' : 'nullable',
                 'string',
                 'max:4096',
+            ],
+        ];
+    }
+
+    /**
+     * Returns the rule of the personal code, only for a game version whose players choose one.
+     *
+     * @return array<string, list<string>>
+     */
+    private function personalCodeRules(): array
+    {
+        $capabilities = app(GameVersionProfile::class)->capabilities();
+
+        if (! $capabilities->personalCode) {
+            return [];
+        }
+
+        return [
+            'personal_code' => [
+                'required',
+                'string',
+                'regex:'.PersonalCode::PATTERN,
+                'different:password',
             ],
         ];
     }
@@ -76,6 +102,10 @@ final class RegisterAccountRequest extends FormRequest
             'password.max' => __('ui.registration.password_length', ['maximum' => GamePasswordLength::maximum()]),
             'password.regex' => __('ui.registration.legacy_characters'),
             'password.confirmed' => __('ui.registration.password_confirmation'),
+            'personal_code.required' => __('ui.registration.personal_code_required'),
+            'personal_code.string' => __('ui.registration.personal_code_format'),
+            'personal_code.regex' => __('ui.registration.personal_code_format'),
+            'personal_code.different' => __('ui.registration.personal_code_same_as_password'),
             'recaptcha_token.required' => __('ui.registration.recaptcha_failed'),
         ];
     }
@@ -116,6 +146,16 @@ final class RegisterAccountRequest extends FormRequest
     public function password(): string
     {
         return (string) $this->validated('password');
+    }
+
+    /**
+     * Returns the validated personal code, or null when the active game version has none to choose.
+     */
+    public function personalCode(): ?string
+    {
+        $personalCode = $this->validated('personal_code');
+
+        return $personalCode === null ? null : (string) $personalCode;
     }
 
     /**

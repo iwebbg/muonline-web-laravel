@@ -103,6 +103,7 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
             timedAccountBlocks: true,
             eventRankingEvents: EventRankingEvent::ownServerEvents(),
             maximumLevelUpPoints: self::MAXIMUM_LEVEL_UP_POINTS,
+            personalCode: true,
             availableModules: $this->availableModules(),
         );
     }

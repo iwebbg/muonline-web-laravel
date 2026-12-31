@@ -118,6 +118,24 @@
                         <span>{{ __('ui.registration.show_passwords') }}</span>
                     </label>
 
+                    @if ($personalCodeRequired)
+                        <label class="field-group">
+                            <span>{{ __('ui.registration.personal_code') }}</span>
+                            <input
+                                type="text"
+                                name="personal_code"
+                                maxlength="{{ App\AccountRegistration\PersonalCode::MAXIMUM_LENGTH }}"
+                                pattern="[A-Za-z0-9]+"
+                                autocomplete="off"
+                                autocapitalize="none"
+                                spellcheck="false"
+                                aria-describedby="personal-code-help"
+                                required
+                            >
+                            <small id="personal-code-help">{{ __('ui.registration.personal_code_help') }}</small>
+                        </label>
+                    @endif
+
                     @if ($errors->any())
                         <div class="rounded-xl border border-crimson/35 bg-crimson/10 px-4 py-3 text-sm text-red-100" role="alert">
                             <ul class="grid gap-1">

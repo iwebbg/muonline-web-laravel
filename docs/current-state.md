@@ -250,6 +250,14 @@ What it does differently from `muemu_season_6`:
 
 - **Accounts:** bcrypt through the 97d+99i repositories, passwords up to 20
   characters, and names that differ only in letter case count as taken.
+- **Personal code:** the player chooses `MEMB_INFO.sno__numb` at registration
+  (capability `personalCode`, rules in `PersonalCode`): 1 to 7 Latin letters or
+  digits, different from the password. The game asks for it, in the exact letter
+  case, to delete a character, to leave or disband a guild, and to set or remove
+  the vault code. The role may insert it but not update it, so the website has no
+  page for changing it; an administrator does that in the server's panel. It is
+  never flashed, audited, logged or mailed. Accounts created before this rule
+  still have `1111111111111`.
 - **Vaults:** the open vault is always the row in `Warehouse`, and
   `AccountCharacter.ExtWarehouse` only says whether the extension is bought
   (120 or 240 usable slots). Closed vaults (rows of `ExtWarehouse`) are shown

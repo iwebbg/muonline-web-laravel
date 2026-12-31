@@ -14,6 +14,7 @@ use App\Game\Contracts\AccountRegistrationRepository;
 use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Auth;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Proves registration, activation, sign-in, password change and recovery work on PostgreSQL with bcrypt.
@@ -34,7 +35,7 @@ final class AccountPasswordFlowTest extends TestCase
      */
     public function test_register_activate_and_sign_in_store_a_bcrypt_hash(): void
     {
-        $this->app->make(AccountRegistrationRepository::class)->register('player01', 'secret1', 'p@example.com', true);
+        $this->app->make(AccountRegistrationRepository::class)->register('player01', 'secret1', 'p@example.com', true, 'Code7');
 
         $row = $this->game()->table('MEMB_INFO')->where('memb___id', 'player01')->first();
 
@@ -42,11 +43,43 @@ final class AccountPasswordFlowTest extends TestCase
         $this->assertSame(60, strlen($row->memb__pwd));
         $this->assertNotSame('secret1', $row->memb__pwd);
         $this->assertSame('1', $row->bloc_code);
+        $this->assertSame('Code7', trim($row->sno__numb));
 
         $this->assertTrue($this->app->make(AccountActivationRepository::class)->activate('player01'));
         $this->assertSame('0', $this->game()->table('MEMB_INFO')->where('memb___id', 'player01')->value('bloc_code'));
         $this->assertTrue($this->validates('player01', 'secret1'));
         $this->assertFalse($this->validates('player01', 'secret2'));
+    }
+
+    /**
+     * Confirms no code path can create an account without a usable personal code of its own.
+     */
+    #[DataProvider('unusablePersonalCodes')]
+    public function test_account_without_a_usable_personal_code_is_refused(?string $personalCode): void
+    {
+        try {
+            $this->app->make(AccountRegistrationRepository::class)
+                ->register('player09', 'secret1', 'p@example.com', false, $personalCode);
+            $this->fail('An account needs a personal code of its own.');
+        } catch (AccountRegistrationRejected $exception) {
+            $this->assertSame(AccountRegistrationBlockReason::PersonalCodeInvalid, $exception->reason);
+        }
+
+        $this->assertSame(0, $this->game()->table('MEMB_INFO')->count());
+    }
+
+    /**
+     * Returns codes that must never reach the database.
+     *
+     * @return array<string, array{?string}>
+     */
+    public static function unusablePersonalCodes(): array
+    {
+        return [
+            'missing' => [null],
+            'the old shared code' => ['1111111111111'],
+            'the password' => ['secret1'],
+        ];
     }
 
     /**
@@ -66,10 +99,10 @@ final class AccountPasswordFlowTest extends TestCase
     public function test_duplicate_account_name_is_refused_regardless_of_case(): void
     {
         $registration = $this->app->make(AccountRegistrationRepository::class);
-        $registration->register('Player02', 'secret1', 'p@example.com', false);
+        $registration->register('Player02', 'secret1', 'p@example.com', false, 'Code7');
 
         try {
-            $registration->register('player02', 'secret1', 'q@example.com', false);
+            $registration->register('player02', 'secret1', 'q@example.com', false, 'Code7');
             $this->fail('A second account that differs only in letter case was created.');
         } catch (AccountRegistrationRejected $exception) {
             $this->assertSame(AccountRegistrationBlockReason::AccountAlreadyExists, $exception->reason);
@@ -83,7 +116,7 @@ final class AccountPasswordFlowTest extends TestCase
      */
     public function test_sign_in_needs_the_exact_letter_case(): void
     {
-        $this->app->make(AccountRegistrationRepository::class)->register('Player05', 'secret1', 'p@example.com', false);
+        $this->app->make(AccountRegistrationRepository::class)->register('Player05', 'secret1', 'p@example.com', false, 'Code7');
         $provider = Auth::createUserProvider('users');
 
         $this->assertTrue($this->validates('Player05', 'secret1'));
@@ -96,7 +129,7 @@ final class AccountPasswordFlowTest extends TestCase
     public function test_twenty_character_password_signs_in(): void
     {
         $password = 'abcdefghij0123456789';
-        $this->app->make(AccountRegistrationRepository::class)->register('player06', $password, 'p@example.com', false);
+        $this->app->make(AccountRegistrationRepository::class)->register('player06', $password, 'p@example.com', false, 'Code7');
 
         $this->assertTrue($this->validates('player06', $password));
         $this->assertFalse($this->validates('player06', substr($password, 0, 19)));
@@ -107,7 +140,7 @@ final class AccountPasswordFlowTest extends TestCase
      */
     public function test_timed_block_ends_by_itself(): void
     {
-        $this->app->make(AccountRegistrationRepository::class)->register('player08', 'secret1', 'p@example.com', true);
+        $this->app->make(AccountRegistrationRepository::class)->register('player08', 'secret1', 'p@example.com', true, 'Code7');
 
         $this->assertFalse($this->validates('player08', 'secret1'));
 
@@ -138,7 +171,7 @@ final class AccountPasswordFlowTest extends TestCase
      */
     public function test_password_change_rewrites_the_hash(): void
     {
-        $this->app->make(AccountRegistrationRepository::class)->register('player03', 'secret1', 'p@example.com', false);
+        $this->app->make(AccountRegistrationRepository::class)->register('player03', 'secret1', 'p@example.com', false, 'Code7');
         $repository = $this->app->make(AccountCredentialRepository::class);
 
         try {
@@ -159,7 +192,7 @@ final class AccountPasswordFlowTest extends TestCase
      */
     public function test_recovery_replaces_the_hash(): void
     {
-        $this->app->make(AccountRegistrationRepository::class)->register('player04', 'secret1', 'p@example.com', false);
+        $this->app->make(AccountRegistrationRepository::class)->register('player04', 'secret1', 'p@example.com', false, 'Code7');
         $recovery = $this->app->make(AccountPasswordRecoveryRepository::class);
 
         $this->assertNotNull($recovery->findRecipient('player04', 'p@example.com'));

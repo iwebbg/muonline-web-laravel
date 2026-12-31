@@ -52,6 +52,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'currentPassword',
             'password',
             'password_confirmation',
+            'personal_code',
             'token',
         ]);
         $exceptions->shouldRenderJsonWhen(

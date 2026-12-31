@@ -35,6 +35,7 @@ final readonly class SqlServer1_0MAccountRegistrationRepository implements Accou
         #[SensitiveParameter] string $password,
         string $email,
         bool $requiresEmailVerification = true,
+        #[SensitiveParameter] ?string $personalCode = null,
     ): AccountRegistrationResult {
         $connection = $this->database->connection('game');
         $passwordHash = strtoupper(bin2hex($this->passwordCodec->encode($username, $password)));

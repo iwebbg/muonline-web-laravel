@@ -82,7 +82,8 @@ final class AccountRegistrationTest extends TestCase
             ])
             ->assertDontSee('MEMB_INFO')
             ->assertDontSee('VI_CURR_INFO')
-            ->assertDontSee('Legacy character limit');
+            ->assertDontSee('Legacy character limit')
+            ->assertDontSee('personal_code');
     }
 
     /**

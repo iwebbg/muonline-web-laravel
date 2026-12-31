@@ -5,11 +5,13 @@ namespace App\Game\Repositories;
 use App\AccountRegistration\AccountRegistrationBlockReason;
 use App\AccountRegistration\AccountRegistrationResult;
 use App\AccountRegistration\Exceptions\AccountRegistrationRejected;
+use App\AccountRegistration\PersonalCode;
 use App\Game\Contracts\AccountRegistrationRepository;
 use App\Game\Versions\Version97d99i\AccountPasswordCodec97d99i;
 use Illuminate\Database\Connection;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Database\QueryException;
+use RuntimeException;
 use SensitiveParameter;
 
 /**
@@ -29,13 +31,21 @@ final readonly class InterwebSeason6AccountRegistrationRepository implements Acc
 
     /**
      * Atomically inserts MEMB_INFO, writing only the columns the website's database role may fill.
+     *
+     * @throws AccountRegistrationRejected When the name is taken or the personal code is missing or not accepted.
+     * @throws RuntimeException When the database refuses the row for another reason.
      */
     public function register(
         string $username,
         #[SensitiveParameter] string $password,
         string $email,
         bool $requiresEmailVerification = true,
+        #[SensitiveParameter] ?string $personalCode = null,
     ): AccountRegistrationResult {
+        if (! PersonalCode::isAcceptable($personalCode, $password)) {
+            throw new AccountRegistrationRejected(AccountRegistrationBlockReason::PersonalCodeInvalid);
+        }
+
         $connection = $this->database->connection('game');
 
         try {
@@ -45,6 +55,7 @@ final readonly class InterwebSeason6AccountRegistrationRepository implements Acc
                 $password,
                 $email,
                 $requiresEmailVerification,
+                $personalCode,
             ): AccountRegistrationResult {
                 $this->rejectExistingAccount($connection, $username);
                 $storedPassword = $this->passwordCodec->encode($password);
@@ -55,7 +66,7 @@ final readonly class InterwebSeason6AccountRegistrationRepository implements Acc
                         'memb___id' => $username,
                         'memb__pwd' => $storedPassword,
                         'memb_name' => $username,
-                        'sno__numb' => '1111111111111',
+                        'sno__numb' => $personalCode,
                         'mail_addr' => $email,
                         'bloc_code' => $requiresEmailVerification ? '1' : '0',
                         'ctl1_code' => '0',
@@ -76,7 +87,11 @@ final readonly class InterwebSeason6AccountRegistrationRepository implements Acc
                 );
             }
 
-            throw $exception;
+            // The query exception and the driver's message can contain the personal code, so neither may reach a log.
+            throw new RuntimeException(sprintf(
+                'The game database refused the new account (SQLSTATE %s).',
+                $exception->errorInfo[0] ?? 'unknown',
+            ));
         }
     }
 

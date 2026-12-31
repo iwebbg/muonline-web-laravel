@@ -38,6 +38,7 @@ final readonly class RegisterGameAccount
         string $username,
         #[SensitiveParameter] string $password,
         string $email,
+        #[SensitiveParameter] ?string $personalCode = null,
     ): AccountRegistrationResult {
         $this->ensureRegistrationIsSupported();
 
@@ -66,6 +67,7 @@ final readonly class RegisterGameAccount
                 password: $password,
                 email: $email,
                 requiresEmailVerification: $requiresEmailVerification,
+                personalCode: $personalCode,
             );
         } catch (AccountRegistrationRejected $exception) {
             $operation->update([
