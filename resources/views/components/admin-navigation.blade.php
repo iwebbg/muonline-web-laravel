@@ -4,6 +4,7 @@
 ])
 
 @inject('versionProfile', 'App\Game\Versions\Contracts\GameVersionProfile')
+@inject('moduleManager', 'App\Modules\ModuleManager')
 
 @php
     $gameCapabilities = $versionProfile->capabilities();
@@ -154,9 +155,11 @@
                             <span>⇄</span>{{ __('ui.native_services.exchange_heading') }}
                         </a>
                     @endif
+                    @if ($moduleManager->supports(\App\Modules\ServerModule::Vip))
                     <a href="{{ route('admin.vip-plans.index') }}" class="admin-nav-link {{ $active === 'vip-plans' ? 'admin-nav-link-active' : '' }}">
                         <span>◆</span>{{ __('ui.admin.vip_plans_nav') }}
                     </a>
+                    @endif
                     <a href="{{ route('admin.market.index') }}" class="admin-nav-link {{ $active === 'market' ? 'admin-nav-link-active' : '' }}">
                         <span>◇</span>{{ __('ui.admin.market_nav') }}
                     </a>

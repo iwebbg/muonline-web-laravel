@@ -9,6 +9,7 @@ use App\Game\Contracts\CastleSiegeReadRepository;
 use App\Game\Contracts\CharacterEditRepository;
 use App\Game\Contracts\CharacterGrandResetRepository;
 use App\Game\Contracts\CharacterInventoryEscrowRepository;
+use App\Game\Contracts\CharacterServiceRepository;
 use App\Game\Contracts\EventRankingRepository;
 use App\Game\Contracts\GensMembershipRepository;
 use App\Game\Contracts\ItemCatalog;
@@ -31,6 +32,7 @@ use App\Game\Repositories\InterwebSeason6CastleSiegeReadRepository;
 use App\Game\Repositories\InterwebSeason6CharacterEditRepository;
 use App\Game\Repositories\InterwebSeason6CharacterGrandResetRepository;
 use App\Game\Repositories\InterwebSeason6CharacterInventoryEscrowRepository;
+use App\Game\Repositories\InterwebSeason6CharacterServiceRepository;
 use App\Game\Repositories\InterwebSeason6GensMembershipRepository;
 use App\Game\Repositories\InterwebSeason6ItemStorageRepository;
 use App\Game\Repositories\InterwebSeason6MarketItemEscrowRepository;
@@ -43,6 +45,7 @@ use App\Game\Repositories\SqlServer97d99iAccountPasswordRecoveryRepository;
 use App\Game\Versions\CharacterStatDefinition;
 use App\Game\Versions\GameVersionCapabilities;
 use App\Game\Versions\MuEmuSeason6\MuEmuSeason6Profile;
+use App\Modules\ServerModule;
 
 /**
  * Defines the Interweb Season 6 Episode 3 server: MuEMU Season 6 tables stored in PostgreSQL.
@@ -96,7 +99,25 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
             timedAccountBlocks: true,
             eventRankingEvents: EventRankingEvent::ownServerEvents(),
             maximumLevelUpPoints: self::MAXIMUM_LEVEL_UP_POINTS,
+            availableModules: $this->availableModules(),
         );
+    }
+
+    /**
+     * Returns every module except the sale of VIP and of game coins, which the server's role may not write.
+     *
+     * @return list<ServerModule>
+     */
+    private function availableModules(): array
+    {
+        return array_values(array_filter(
+            ServerModule::cases(),
+            static fn (ServerModule $module): bool => ! in_array(
+                $module,
+                [ServerModule::Vip, ServerModule::GameCurrencyExchange],
+                true,
+            ),
+        ));
     }
 
     /**
@@ -152,6 +173,7 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
         $bindings[AccountPasswordRecoveryRepository::class] = SqlServer97d99iAccountPasswordRecoveryRepository::class;
         $bindings[ItemSerialRepository::class] = Postgres97d99iItemSerialRepository::class;
         $bindings[CharacterGrandResetRepository::class] = InterwebSeason6CharacterGrandResetRepository::class;
+        $bindings[CharacterServiceRepository::class] = InterwebSeason6CharacterServiceRepository::class;
         $bindings[CharacterEditRepository::class] = InterwebSeason6CharacterEditRepository::class;
         $bindings[ModerationRepository::class] = InterwebSeason6ModerationRepository::class;
         $bindings[GensMembershipRepository::class] = InterwebSeason6GensMembershipRepository::class;

@@ -67,7 +67,32 @@ final class EconomySettingReader
             $values[$setting] = $values[$setting] && $capabilities->allowsRoute($route);
         }
 
+        foreach ($this->unavailableCharacterServices() as $setting) {
+            $values[$setting] = false;
+        }
+
         return new EconomySettings(...$values);
+    }
+
+    /**
+     * Returns the paid services the active game database does not let the website perform.
+     *
+     * @return list<string>
+     */
+    public function unavailableCharacterServices(): array
+    {
+        $capabilities = $this->profile->capabilities();
+        $unavailableServices = [];
+
+        if (! $capabilities->characterRename) {
+            $unavailableServices[] = 'characterRenameEnabled';
+        }
+
+        if (! $capabilities->characterClassChange) {
+            $unavailableServices[] = 'characterClassChangeEnabled';
+        }
+
+        return $unavailableServices;
     }
 
     /**

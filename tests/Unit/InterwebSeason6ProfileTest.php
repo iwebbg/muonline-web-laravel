@@ -12,6 +12,7 @@ use App\Game\Repositories\SqlServer97d99iAccountCredentialRepository;
 use App\Game\Repositories\SqlServer97d99iAccountPasswordRecoveryRepository;
 use App\Game\Versions\InterwebSeason6\InterwebSeason6Profile;
 use App\Game\Versions\MuEmuSeason6\MuEmuSeason6Profile;
+use App\Modules\ServerModule;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -64,6 +65,7 @@ final class InterwebSeason6ProfileTest extends TestCase
         $this->assertFalse($capabilities->characterRename);
         $this->assertFalse($capabilities->characterClassChange);
         $this->assertFalse($capabilities->characterVip);
+        $this->assertNotContains(ServerModule::Vip, $capabilities->availableModules ?? []);
         $this->assertTrue($parentCapabilities->characterRename);
         $this->assertTrue($parentCapabilities->characterClassChange);
     }

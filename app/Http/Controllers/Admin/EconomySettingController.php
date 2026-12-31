@@ -49,6 +49,7 @@ final class EconomySettingController extends Controller
 
         return view('admin.economy-settings', [
             'settings' => $settingReader->current()->toClientArray(),
+            'unavailableServices' => $settingReader->unavailableCharacterServices(),
             'revision' => $settingReader->revision(),
             'recentRevisions' => $revisionPresenter->present($settingReader->recentRevisions()),
             'itemDefinitions' => array_column($itemDefinitions, null, 'code'),

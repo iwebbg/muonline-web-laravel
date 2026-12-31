@@ -7,7 +7,7 @@ use App\Game\Versions\MuEmuSeason6\ItemCodecMuEmuSeason6;
 /**
  * Applies paid identity and progression services to the MuEMU Season 6 schema.
  */
-final readonly class SqlServerMuEmuSeason6CharacterServiceRepository extends SqlServerCharacterServiceRepository
+readonly class SqlServerMuEmuSeason6CharacterServiceRepository extends SqlServerCharacterServiceRepository
 {
     private const ITEM_GROUP_MASK = 0xF0;
 

@@ -41,6 +41,11 @@
                                 ['characterClassChangeEnabled', 'characterClassChangePriceCredits', 'character_class_change', 'character_class_change_help'],
                                 ['characterResetPurchaseEnabled', 'characterResetPriceCredits', 'character_reset_purchase', 'character_reset_purchase_help'],
                             ] as [$enabledKey, $priceKey, $label, $help])
+                                @if (in_array($enabledKey, $unavailableServices, true))
+                                    <input type="hidden" name="{{ $enabledKey }}" value="0">
+                                    <input type="hidden" name="{{ $priceKey }}" value="{{ $settings[$priceKey] }}">
+                                    @continue
+                                @endif
                                 <div class="rounded-2xl border border-white/8 bg-black/15 p-4">
                                     <label class="toggle-control">
                                         <input type="hidden" name="{{ $enabledKey }}" value="0">
