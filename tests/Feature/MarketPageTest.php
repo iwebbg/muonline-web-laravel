@@ -11,6 +11,7 @@ use App\Models\MarketListing;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\DatabaseManager;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 /**
@@ -219,6 +220,43 @@ final class MarketPageTest extends TestCase
             ->assertSee('Red Phoenix Armor')
             ->assertDontSee('Satan Wings')
             ->assertSee('value="Phoenix"', false);
+    }
+
+    /**
+     * Confirms the item-name search ignores letter case.
+     */
+    #[TestWith(['sword'])]
+    #[TestWith(['SWORD'])]
+    #[TestWith(['Sword'])]
+    #[TestWith(['helical s'])]
+    public function test_market_search_ignores_letter_case(string $searchTerm): void
+    {
+        MarketListing::factory()->create(['item_snapshot' => ['name' => 'Helical Sword', 'code' => '0:13']]);
+        MarketListing::factory()->create(['item_snapshot' => ['name' => 'Satan Wings', 'code' => '12:5']]);
+
+        $this->get(route('market.index', ['q' => $searchTerm]))
+            ->assertOk()
+            ->assertSee('Helical Sword')
+            ->assertDontSee('Satan Wings');
+    }
+
+    /**
+     * Confirms %, _ and backslash in the search are matched literally instead of as wildcards.
+     */
+    #[TestWith(['50%', 'Jewel 50% Pack'])]
+    #[TestWith(['a_b', 'Box a_b'])]
+    #[TestWith(['c\\d', 'Box c\\d'])]
+    public function test_market_search_matches_wildcard_characters_literally(string $searchTerm, string $matchingName): void
+    {
+        MarketListing::factory()->create(['item_snapshot' => ['name' => $matchingName, 'code' => '14:13']]);
+        MarketListing::factory()->create(['item_snapshot' => ['name' => 'Helical Sword', 'code' => '0:13']]);
+        MarketListing::factory()->create(['item_snapshot' => ['name' => 'Jewel 500 Pack aXb cd', 'code' => '14:14']]);
+
+        $this->get(route('market.index', ['q' => $searchTerm]))
+            ->assertOk()
+            ->assertSee($matchingName)
+            ->assertDontSee('Helical Sword')
+            ->assertDontSee('Jewel 500 Pack aXb cd');
     }
 
     /**
