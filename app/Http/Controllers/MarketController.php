@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Auth\GameAccount;
+use App\Database\CaseInsensitiveContains;
 use App\Game\AccountInGameCheck;
 use App\Http\AccountPanelConfiguration;
 use App\Http\Requests\Market\BrowseMarketRequest;
@@ -49,10 +50,10 @@ final class MarketController extends Controller
         }
 
         if ($searchTerm !== null) {
-            $listingsQuery->where(
-                'item_snapshot->name',
-                'like',
-                '%'.$searchTerm.'%',
+            CaseInsensitiveContains::apply(
+                query: $listingsQuery,
+                column: 'item_snapshot->name',
+                term: $searchTerm,
             );
         }
 
