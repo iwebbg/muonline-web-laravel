@@ -76,15 +76,42 @@ final class CharacterWritesTest extends TestCase
     }
 
     /**
-     * Confirms the free points stop at the most the game server can save, as its own /reset does.
+     * Confirms a reset that clears the stats stores more points than the game client can show.
      */
-    public function test_reset_never_stores_more_points_than_the_game_can_save(): void
+    public function test_reset_gives_every_earned_point_above_the_client_display(): void
     {
         $this->insertCharacter(self::BLADE_KNIGHT, ['ResetCount' => 39, 'MasterResetCount' => 3]);
 
         $this->reset();
 
-        $this->assertCharacter(['ResetCount' => 40, 'LevelUpPoint' => 65_535]);
+        $this->assertCharacter(['ResetCount' => 40, 'LevelUpPoint' => 75_000]);
+    }
+
+    /**
+     * Confirms a reset that keeps the stats takes no unspent points, up to the most the game server saves.
+     */
+    #[DataProvider('unspentPointsBeforeReset')]
+    public function test_reset_with_kept_stats_adds_to_the_unspent_points(int $pointsBefore, int $pointsAfter): void
+    {
+        $this->insertCharacter(self::BLADE_KNIGHT, ['LevelUpPoint' => $pointsBefore]);
+
+        $this->app->make(CharacterResetRepository::class)
+            ->reset('Owner01', 'Hero', $this->settings(clearStats: false));
+
+        $this->assertCharacter(['ResetCount' => 1, 'LevelUpPoint' => $pointsAfter, 'Strength' => 1_000]);
+    }
+
+    /**
+     * Returns unspent points and what one reset worth 1500 points leaves.
+     *
+     * @return array<string, array{int, int}>
+     */
+    public static function unspentPointsBeforeReset(): array
+    {
+        return [
+            'above the client display' => [100_000, 101_500],
+            'at the limit of the game server' => [1_999_999_000, 2_000_000_000],
+        ];
     }
 
     /**
@@ -137,6 +164,19 @@ final class CharacterWritesTest extends TestCase
     }
 
     /**
+     * Confirms a grand reset whose mode adds to the current points takes none of them.
+     */
+    public function test_grand_reset_that_adds_points_keeps_the_unspent_ones(): void
+    {
+        $this->insertCharacter(self::BLADE_KNIGHT, ['ResetCount' => 40, 'LevelUpPoint' => 100_000]);
+        $settings = $this->settings(clearStats: false, grandResetPointsMode: GrandResetPointsMode::AddFixed);
+
+        $this->app->make(CharacterGrandResetRepository::class)->grandReset('Owner01', 'Hero', $settings);
+
+        $this->assertCharacter(['MasterResetCount' => 1, 'LevelUpPoint' => 105_000]);
+    }
+
+    /**
      * Confirms the VIP level of a grand reset, and that another class keeps its unused Leadership value.
      */
     public function test_grand_reset_follows_the_vip_level(): void
@@ -178,16 +218,16 @@ final class CharacterWritesTest extends TestCase
      */
     public function test_refund_above_the_point_limit_is_refused(): void
     {
-        $this->insertCharacter(self::DARK_LORD, ['LevelUpPoint' => 60_000, 'Leadership' => 20_000]);
+        $this->insertCharacter(self::DARK_LORD, ['LevelUpPoint' => 1_999_990_000, 'Leadership' => 20_000]);
 
         try {
             $this->app->make(CharacterStatResetRepository::class)->resetStats('Owner01', 'Hero', $this->settings());
-            $this->fail('A refund above 65535 points must be refused.');
+            $this->fail('A refund above 2000000000 points must be refused.');
         } catch (CharacterStatResetRejected $exception) {
             $this->assertSame(StatResetBlockReason::PointLimitExceeded, $exception->reason);
         }
 
-        $this->assertCharacter(['LevelUpPoint' => 60_000, 'Leadership' => 20_000]);
+        $this->assertCharacter(['LevelUpPoint' => 1_999_990_000, 'Leadership' => 20_000]);
     }
 
     /**
@@ -221,14 +261,17 @@ final class CharacterWritesTest extends TestCase
         $repository->purchaseLevelUpPoints('Owner01', 'Hero', 500);
         $this->assertCharacter(['ResetCount' => 2, 'LevelUpPoint' => 3_500, 'Leadership' => 25]);
 
+        $repository->purchaseLevelUpPoints('Owner01', 'Hero', 100_000);
+        $this->assertCharacter(['LevelUpPoint' => 103_500]);
+
         try {
-            $repository->purchaseLevelUpPoints('Owner01', 'Hero', 65_000);
-            $this->fail('A purchase above 65535 points must be refused.');
+            $repository->purchaseLevelUpPoints('Owner01', 'Hero', 1_999_896_501);
+            $this->fail('A purchase above 2000000000 points must be refused.');
         } catch (CharacterServiceRejected $exception) {
             $this->assertSame(CharacterServiceBlockReason::PointLimitExceeded, $exception->reason);
         }
 
-        $this->assertCharacter(['LevelUpPoint' => 3_500]);
+        $this->assertCharacter(['LevelUpPoint' => 103_500]);
     }
 
     /**
@@ -241,7 +284,7 @@ final class CharacterWritesTest extends TestCase
 
         $repository->apply('Hero', new CharacterEditChanges(
             level: 250,
-            levelUpPoints: 65_535,
+            levelUpPoints: 2_000_000_000,
             stats: ['command' => 60_000],
             pkLevel: 5,
             pkCount: 2,
@@ -252,7 +295,7 @@ final class CharacterWritesTest extends TestCase
         ));
 
         $this->assertCharacter([
-            'cLevel' => 250, 'LevelUpPoint' => 65_535, 'Leadership' => 60_000, 'PkLevel' => 5, 'PkCount' => 2,
+            'cLevel' => 250, 'LevelUpPoint' => 2_000_000_000, 'Leadership' => 60_000, 'PkLevel' => 5, 'PkCount' => 2,
             'PkTime' => 100, 'Money' => 5, 'ResetCount' => 7, 'MasterResetCount' => 1, 'Class' => self::DARK_LORD,
         ]);
     }
@@ -287,7 +330,7 @@ final class CharacterWritesTest extends TestCase
     {
         return [
             'another class' => [new CharacterEditChanges(classCode: 66, level: 10), CharacterEditBlockReason::ClassChangeUnavailable],
-            'too many points' => [new CharacterEditChanges(levelUpPoints: 65_536), CharacterEditBlockReason::InvalidValue],
+            'too many points' => [new CharacterEditChanges(levelUpPoints: 2_000_000_001), CharacterEditBlockReason::InvalidValue],
             'no PK level' => [new CharacterEditChanges(pkLevel: 0), CharacterEditBlockReason::InvalidValue],
             'PK time too long' => [new CharacterEditChanges(pkTime: 100_000_001), CharacterEditBlockReason::InvalidValue],
         ];
@@ -370,8 +413,11 @@ final class CharacterWritesTest extends TestCase
     /**
      * Returns the server's own reset rules, with a lower VIP level and price to tell the two apart.
      */
-    private function settings(bool $clearStats = true, int $maximumResets = 40): ResetProfileSettings
-    {
+    private function settings(
+        bool $clearStats = true,
+        int $maximumResets = 40,
+        GrandResetPointsMode $grandResetPointsMode = GrandResetPointsMode::FixedCumulative,
+    ): ResetProfileSettings {
         return new ResetProfileSettings(
             enabled: true,
             requiredLevel: 400,
@@ -387,7 +433,7 @@ final class CharacterWritesTest extends TestCase
             grandResetRequiredLevel: 400,
             grandResetBaseZenCost: 100_000_000,
             grandResetClearStats: $clearStats,
-            grandResetPointsMode: GrandResetPointsMode::FixedCumulative,
+            grandResetPointsMode: $grandResetPointsMode,
             grandResetPoints: 5_000,
             statResetRequiredResets: 0,
             resetPointsPerGrandReset: 5_000,

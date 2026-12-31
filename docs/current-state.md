@@ -266,7 +266,8 @@ What it does differently from `muemu_season_6`:
   window are not visible to the website's role.
 - **Locks:** every write locks `MEMB_STAT`, `AccountCharacter`, `Character` and
   `Warehouse` in that order and needs `ConnectStat = 0`.
-- **Points:** free points stop at 65,535, the most the game server can save.
+- **Points:** free points stop at 2,000,000,000, the most the game server saves.
+  The game client shows at most 65,535 of them. One stat still stops at 65,535.
 - **Moderation:** a timed block (`bloc_expire`) is shown and can be lifted, but the
   role may not write that date, so such an account cannot be blocked for good.
 - **Credits, Events board, weekly contest:** the 97d+99i tables and pages. The

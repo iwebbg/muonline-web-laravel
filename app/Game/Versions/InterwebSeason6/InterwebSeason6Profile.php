@@ -59,8 +59,12 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
     /** The largest value the server stores for one stat (config/commands/stat-limits.json). */
     private const int MAXIMUM_STAT = 65_535;
 
-    /** The game server refuses to save a character with more free points than this. */
-    private const int MAXIMUM_LEVEL_UP_POINTS = 65_535;
+    /**
+     * The most free points the game server saves (its MOST_FREE_POINTS).
+     *
+     * The game client shows at most 65,535 of them; the server keeps the rest.
+     */
+    private const int MAXIMUM_LEVEL_UP_POINTS = 2_000_000_000;
 
     /** The Season 6 client's password field (MAX_PASSWORD_SIZE), which is also the auth server's limit. */
     private const int MAXIMUM_PASSWORD_LENGTH = 20;
