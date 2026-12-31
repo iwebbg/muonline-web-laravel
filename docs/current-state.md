@@ -232,8 +232,60 @@ and updates or inserts the single row) and keeps `account_wallets` and
 and is reversed if that write fails. After switching an existing site run
 `php artisan credits:migrate-to-native --dry-run`, then without `--dry-run`, once:
 it adds each website-only balance to `MEMB_CREDITS` and sets
-`account_wallets.native_migrated_at`. MuEMU S6 and S21 keep the website wallet.
+`account_wallets.native_migrated_at`. `interweb_season_6` works the same way. MuEMU S6 and S21 keep the website wallet.
 The 1.0M schema extension creates `MEMB_CREDITS` when it is missing.
+
+## Interweb Season 6 (PostgreSQL)
+
+`interweb_season_6` is the owner's Season 6 Episode 3 server in
+`muserver-linux-docker-season-6ep3` (Node.js, PostgreSQL 18). Its tables carry
+the MuEMU Update 32 names, so `InterwebSeason6Profile` extends
+`MuEmuSeason6Profile` and replaces only what differs. Configure it with
+`GAME_SERVER_PROFILE=interweb_season_6`, `GAME_DB_CONNECTION=pgsql`,
+`GAME_DB_PORT=5432`, `GAME_SERVER_STATUS_HOST=game-server` and
+`GAME_SERVER_STATUS_PORT=57900`; bcrypt is the default password scheme. The
+server creates both roles itself, so keep `APP_DB_BOOTSTRAP=false`.
+
+What it does differently from `muemu_season_6`:
+
+- **Accounts:** bcrypt through the 97d+99i repositories, passwords up to 20
+  characters, and names that differ only in letter case count as taken.
+- **Vaults:** the open vault is always the row in `Warehouse`, and
+  `AccountCharacter.ExtWarehouse` only says whether the extension is bought
+  (120 or 240 usable slots). Closed vaults (rows of `ExtWarehouse`) are shown
+  but never written. The website cannot tell which vault number is open.
+- **Bags:** up to four extensions; items never cross a border between areas and
+  never enter the personal store. NULL blobs are read as empty.
+- **Items:** `ItemCodecInterwebSeason6` follows the server's own item codec. Items
+  with an end date, without a serial, unknown to the server, not storable, or a
+  used Talisman of Mobility do not move. Items that the server does not let
+  players trade, and items with a Harmony option, may use the web vault but not
+  the market. The catalogue has the server's 910 items.
+- **Copies:** a deposit or withdrawal is refused when the same serial and kind is
+  already in a bag or vault. Items on the ground, in an open trade or in a mix
+  window are not visible to the website's role.
+- **Locks:** every write locks `MEMB_STAT`, `AccountCharacter`, `Character` and
+  `Warehouse` in that order and needs `ConnectStat = 0`.
+- **Points:** free points stop at 65,535, the most the game server can save.
+- **Moderation:** a timed block (`bloc_expire`) is shown and can be lifted, but the
+  role may not write that date, so such an account cannot be blocked for good.
+- **Credits, Events board, weekly contest:** the 97d+99i tables and pages. The
+  Events board leaves out Blood Castle and Devil Square, whose totals are in
+  tables the role cannot read.
+- **Events page:** the times come from the server's own event settings. The server
+  and the website must use the same time zone (`MU_TIME_ZONE` and
+  `GAME_EVENT_TIMEZONE`).
+- **Not offered:** name change, class change, VIP sale and game coin exchange. The
+  role has no right to those columns, so capabilities hide them and the
+  repositories refuse them.
+
+`./docker/compose test-integration-interweb-s6` (also a CI step) proves this on
+PostgreSQL 18 with the schema of the server's migrations and a copy of its
+`docker/web/grants.sql`, running only as `mu_web_app` and `mu_web_game`. After a
+change in the server's migrations or rights, refresh
+`tests/Fixtures/Postgres/interweb-season-6-*.sql`; `RolePrivilegesTest` fails when
+`databaseObjectPermissions()` and the rights differ. No game client session has
+been run against this profile yet.
 
 ## Architecture patterns
 

@@ -11,7 +11,7 @@ database boundaries and auditable operations.
 - Bilingual public site, player accounts and administration.
 - Rankings, profiles, events and configurable character services.
 - Inventories, banks, Market, Web Shop and auditable Credits operations.
-- Isolated adapters for DarksTeam 97d+99i, 1.0M, MuEMU S6 and MUDevs S21.1–2.
+- Isolated adapters for DarksTeam 97d+99i, 1.0M, MuEMU S6, MUDevs S21.1–2 and the Interweb 97d+99i and Season 6 servers.
 - Extendable Blade themes and Docker deployment.
 
 ## Install with MuOnline Web Manager

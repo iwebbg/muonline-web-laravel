@@ -84,7 +84,7 @@ driver and database before database-refresh traits can run. Tests stop before
 migrations when any of those checks fail.
 
 The main suite contains profile-independent application tests plus direct unit
-and portable-adapter coverage for all four registered profiles. It is not a
+and portable-adapter coverage for every registered profile. It is not a
 replacement for the dedicated 97d+99i and 1.0M SQL Server suites or manual
 MuEMU Season 6 commissioning against a cloned database and test server.
 
@@ -201,6 +201,20 @@ This still uses only the disposable internal SQL Server. The legacy `MuOnline`
 schema fixture retains its case-insensitive database collation independently
 of the server setting. The case-distinct database test skips on the default
 case-insensitive server and runs in the configuration above.
+
+## PostgreSQL integration tests
+
+The two Interweb profiles run against disposable PostgreSQL 18 containers, one
+suite at a time:
+
+```bash
+./docker/compose test-integration-interweb
+./docker/compose test-integration-interweb-s6
+./docker/compose test-integration-interweb-s6 --filter=ItemEscrowTest
+```
+
+The Season 6 suite loads the schema of the server's migrations and a copy of its
+`grants.sql`, then runs the website only as `mu_web_app` and `mu_web_game`.
 
 ## Using the legacy schema fixture
 
