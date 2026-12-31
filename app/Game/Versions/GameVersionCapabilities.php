@@ -25,6 +25,7 @@ final readonly class GameVersionCapabilities
      * @param  bool  $characterClassChange  The website may give a character another class.
      * @param  bool  $timedAccountBlocks  A blocked account may have an end date in bloc_expire, stored in UTC.
      * @param  list<EventRankingEvent>|null  $eventRankingEvents  Events with a public board; null offers every event of the 97d+99i board.
+     * @param  int|null  $maximumLevelUpPoints  The most free points the game server can store; null leaves only the column's limit.
      * @param  list<string>|null  $availableRoutes  Reviewed route names for a staged adapter; null permits the complete website.
      */
     public function __construct(
@@ -54,6 +55,7 @@ final readonly class GameVersionCapabilities
         public bool $characterClassChange = true,
         public bool $timedAccountBlocks = false,
         public ?array $eventRankingEvents = null,
+        public ?int $maximumLevelUpPoints = null,
     ) {}
 
     /**
@@ -64,6 +66,20 @@ final readonly class GameVersionCapabilities
     public function publicEventBoard(): array
     {
         return $this->eventRankingEvents ?? EventRankingEvent::interweb97d99iBoard();
+    }
+
+    /**
+     * Lowers a calculated number of free points to the most the game server can store.
+     *
+     * The game server does the same in its own reset commands.
+     */
+    public function storableLevelUpPoints(int $points): int
+    {
+        if ($this->maximumLevelUpPoints === null) {
+            return $points;
+        }
+
+        return min($points, $this->maximumLevelUpPoints);
     }
 
     /**

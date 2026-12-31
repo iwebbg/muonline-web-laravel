@@ -78,7 +78,9 @@ final readonly class PreviewCharacterStatReset
             $blockReasons[] = StatResetBlockReason::NoAllocatedStats;
         }
 
-        if ($resultingPoints > 2_000_000_000) {
+        $maximumPoints = $this->versionProfile->capabilities()->maximumLevelUpPoints ?? 2_000_000_000;
+
+        if ($resultingPoints > $maximumPoints) {
             $blockReasons[] = StatResetBlockReason::PointLimitExceeded;
         }
 

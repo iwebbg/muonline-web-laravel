@@ -377,7 +377,9 @@ final readonly class ExecuteCharacterService
             throw new CharacterServiceRejected(CharacterServiceBlockReason::CharacterNotFound, 404);
         }
 
-        if ($character->points + $pointCount > 2_147_483_647) {
+        $maximumPoints = $this->versionProfile->capabilities()->maximumLevelUpPoints ?? 2_147_483_647;
+
+        if ($character->points + $pointCount > $maximumPoints) {
             throw new CharacterServiceRejected(CharacterServiceBlockReason::PointLimitExceeded);
         }
 

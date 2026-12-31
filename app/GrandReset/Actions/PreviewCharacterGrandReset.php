@@ -32,10 +32,11 @@ final readonly class PreviewCharacterGrandReset
         $resultingGrandResets = $character->grandResets + 1;
         $requiredLevel = $settings->grandResetRequiredLevelFor($character->vipActive);
         $zenCost = $settings->grandResetZenCostFor($resultingGrandResets, $character->vipActive);
-        $resultingPoints = $settings->grandResetPointsAfter(
+        $calculatedPoints = $settings->grandResetPointsAfter(
             currentPoints: $character->points,
             grandResetNumber: $resultingGrandResets,
         );
+        $resultingPoints = $this->versionProfile->capabilities()->storableLevelUpPoints($calculatedPoints);
         $currentStats = $character->stats();
         $resultingStats = $currentStats;
         $blockReasons = [];

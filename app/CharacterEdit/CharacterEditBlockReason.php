@@ -12,6 +12,7 @@ enum CharacterEditBlockReason: string
     case CharacterNotFound = 'character_not_found';
     case CharacterOnline = 'character_online';
     case InvalidValue = 'invalid_value';
+    case ClassChangeUnavailable = 'class_change_unavailable';
     case NothingToChange = 'nothing_to_change';
     case IdempotencyConflict = 'idempotency_conflict';
     case OperationInProgress = 'operation_in_progress';

@@ -12,13 +12,14 @@ use App\GrandReset\CharacterGrandResetResult;
 use App\GrandReset\Exceptions\CharacterGrandResetRejected;
 use App\GrandReset\GrandResetBlockReason;
 use App\Reset\ResetProfileSettings;
+use App\Stats\CharacterStats;
 use Illuminate\Database\DatabaseManager;
 use stdClass;
 
 /**
  * Applies guarded grand resets to the verified MuEMU Season 6 schema.
  */
-final readonly class SqlServerMuEmuSeason6CharacterGrandResetRepository implements CharacterGrandResetRepository
+readonly class SqlServerMuEmuSeason6CharacterGrandResetRepository implements CharacterGrandResetRepository
 {
     /**
      * Creates the repository with its transaction manager and preview calculator.
@@ -93,10 +94,7 @@ final readonly class SqlServerMuEmuSeason6CharacterGrandResetRepository implemen
                     'MasterResetCount' => $preview->resultingGrandResets,
                     'Money' => $preview->resultingZen,
                     'LevelUpPoint' => $preview->resultingPoints,
-                    'Strength' => $preview->resultingStats->strength,
-                    'Dexterity' => $preview->resultingStats->agility,
-                    'Vitality' => $preview->resultingStats->vitality,
-                    'Energy' => $preview->resultingStats->energy,
+                    ...$this->statColumns($preview->resultingStats, $character->classCode),
                     ...CharacterHomeTown::columnsForClassCode($character->classCode),
                 ]);
 
@@ -130,7 +128,7 @@ final readonly class SqlServerMuEmuSeason6CharacterGrandResetRepository implemen
      *
      * @return list<string>
      */
-    private function characterColumns(): array
+    protected function characterColumns(): array
     {
         return [
             'Name',
@@ -146,6 +144,31 @@ final readonly class SqlServerMuEmuSeason6CharacterGrandResetRepository implemen
             'ResetCount',
             'MasterResetCount',
         ];
+    }
+
+    /**
+     * Returns the attribute columns a grand reset writes.
+     *
+     * @return array<string, int>
+     */
+    protected function statColumns(CharacterStats $resultingStats, int $classCode): array
+    {
+        return [
+            'Strength' => $resultingStats->strength,
+            'Dexterity' => $resultingStats->agility,
+            'Vitality' => $resultingStats->vitality,
+            'Energy' => $resultingStats->energy,
+        ];
+    }
+
+    /**
+     * Returns the class-specific attributes, beyond the four common ones, that the preview should carry.
+     *
+     * @return array<string, int>
+     */
+    protected function additionalStats(stdClass $row): array
+    {
+        return [];
     }
 
     /**
@@ -170,6 +193,7 @@ final readonly class SqlServerMuEmuSeason6CharacterGrandResetRepository implemen
             map: '',
             online: $online,
             vipActive: $vipActive,
+            additionalStats: $this->additionalStats($row),
         );
     }
 }

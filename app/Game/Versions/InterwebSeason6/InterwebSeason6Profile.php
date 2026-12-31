@@ -6,9 +6,12 @@ use App\Game\Contracts\AccountCredentialRepository;
 use App\Game\Contracts\AccountPasswordRecoveryRepository;
 use App\Game\Contracts\AccountRegistrationRepository;
 use App\Game\Contracts\CastleSiegeReadRepository;
+use App\Game\Contracts\CharacterEditRepository;
+use App\Game\Contracts\CharacterGrandResetRepository;
 use App\Game\Contracts\EventRankingRepository;
 use App\Game\Contracts\GensMembershipRepository;
 use App\Game\Contracts\ItemSerialRepository;
+use App\Game\Contracts\ModerationRepository;
 use App\Game\Contracts\NativeCreditsRepository;
 use App\Game\Contracts\WeeklyContestRepository;
 use App\Game\Rankings\EventRankingEvent;
@@ -16,7 +19,10 @@ use App\Game\Repositories\Interweb97d99iEventRankingRepository;
 use App\Game\Repositories\Interweb97d99iWeeklyContestRepository;
 use App\Game\Repositories\InterwebSeason6AccountRegistrationRepository;
 use App\Game\Repositories\InterwebSeason6CastleSiegeReadRepository;
+use App\Game\Repositories\InterwebSeason6CharacterEditRepository;
+use App\Game\Repositories\InterwebSeason6CharacterGrandResetRepository;
 use App\Game\Repositories\InterwebSeason6GensMembershipRepository;
+use App\Game\Repositories\InterwebSeason6ModerationRepository;
 use App\Game\Repositories\MembCreditsRepository;
 use App\Game\Repositories\Postgres97d99iItemSerialRepository;
 use App\Game\Repositories\SqlServer97d99iAccountCredentialRepository;
@@ -36,6 +42,9 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
 {
     /** The largest value the server stores for one stat (config/commands/stat-limits.json). */
     private const int MAXIMUM_STAT = 65_535;
+
+    /** The game server refuses to save a character with more free points than this. */
+    private const int MAXIMUM_LEVEL_UP_POINTS = 65_535;
 
     /** The Season 6 client's password field (MAX_PASSWORD_SIZE), which is also the auth server's limit. */
     private const int MAXIMUM_PASSWORD_LENGTH = 20;
@@ -73,6 +82,7 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
             characterClassChange: false,
             timedAccountBlocks: true,
             eventRankingEvents: EventRankingEvent::ownServerEvents(),
+            maximumLevelUpPoints: self::MAXIMUM_LEVEL_UP_POINTS,
         );
     }
 
@@ -128,6 +138,9 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
         $bindings[AccountCredentialRepository::class] = SqlServer97d99iAccountCredentialRepository::class;
         $bindings[AccountPasswordRecoveryRepository::class] = SqlServer97d99iAccountPasswordRecoveryRepository::class;
         $bindings[ItemSerialRepository::class] = Postgres97d99iItemSerialRepository::class;
+        $bindings[CharacterGrandResetRepository::class] = InterwebSeason6CharacterGrandResetRepository::class;
+        $bindings[CharacterEditRepository::class] = InterwebSeason6CharacterEditRepository::class;
+        $bindings[ModerationRepository::class] = InterwebSeason6ModerationRepository::class;
         $bindings[GensMembershipRepository::class] = InterwebSeason6GensMembershipRepository::class;
         $bindings[CastleSiegeReadRepository::class] = InterwebSeason6CastleSiegeReadRepository::class;
         $bindings[EventRankingRepository::class] = Interweb97d99iEventRankingRepository::class;

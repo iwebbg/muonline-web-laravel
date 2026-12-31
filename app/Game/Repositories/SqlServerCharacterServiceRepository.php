@@ -202,7 +202,7 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
                 grandResets: (int) $character->{$this->grandResetColumn()},
             );
 
-            if ($resultingPoints > self::MAXIMUM_LEVEL_UP_POINTS) {
+            if ($resultingPoints > $this->maximumLevelUpPoints()) {
                 throw new CharacterServiceRejected(CharacterServiceBlockReason::PointLimitExceeded);
             }
 
@@ -281,7 +281,7 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
 
             $resultingPoints = (int) $character->LevelUpPoint + $pointCount;
 
-            if ($resultingPoints > self::MAXIMUM_LEVEL_UP_POINTS) {
+            if ($resultingPoints > $this->maximumLevelUpPoints()) {
                 throw new CharacterServiceRejected(CharacterServiceBlockReason::PointLimitExceeded);
             }
 
@@ -303,6 +303,14 @@ abstract readonly class SqlServerCharacterServiceRepository implements Character
                 ],
             );
         }, 3);
+    }
+
+    /**
+     * Returns the most free points a purchase may leave on a character.
+     */
+    private function maximumLevelUpPoints(): int
+    {
+        return $this->versionProfile->capabilities()->maximumLevelUpPoints ?? self::MAXIMUM_LEVEL_UP_POINTS;
     }
 
     /**

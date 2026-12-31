@@ -3,6 +3,7 @@
 namespace App\Reset\Actions;
 
 use App\Game\Data\AccountCharacter;
+use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Reset\ResetBlockReason;
 use App\Reset\ResetPreview;
 use App\Reset\ResetProfileSettings;
@@ -10,8 +11,13 @@ use App\Reset\ResetProfileSettings;
 /**
  * Calculates reset eligibility and outcome without writing to either database.
  */
-final class PreviewCharacterReset
+final readonly class PreviewCharacterReset
 {
+    /**
+     * Creates the calculator; without a profile only the column limit applies to free points.
+     */
+    public function __construct(private ?GameVersionProfile $versionProfile = null) {}
+
     /**
      * Builds a server-authoritative reset preview from current character data.
      *
@@ -26,7 +32,9 @@ final class PreviewCharacterReset
         $levelTier = $settings->levelTierFor($character->resets);
         $requiredLevel = $levelTier->levelFor($character->vipActive);
         $zenCost = $settings->zenCostFor($resultingResets, $character->vipActive);
-        $resultingPoints = $this->resultingPoints($character, $settings, $resultingResets);
+        $calculatedPoints = $this->resultingPoints($character, $settings, $resultingResets);
+        $resultingPoints = $this->versionProfile?->capabilities()->storableLevelUpPoints($calculatedPoints)
+            ?? $calculatedPoints;
         $blockReasons = [];
 
         if (! $settings->enabled) {

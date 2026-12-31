@@ -46,14 +46,15 @@ final class CharacterEditController extends Controller
             'statDefinitions' => $snapshot === null
                 ? []
                 : $versionProfile->statsForClass($snapshot->classCode),
-            'classOptions' => $versionProfile->classes(),
+            'classOptions' => $versionProfile->capabilities()->characterClassChange ? $versionProfile->classes() : [],
             'classLabel' => $snapshot === null
                 ? null
                 : $versionProfile->classForCode($snapshot->classCode)?->name,
             'limits' => [
                 'minimumLevel' => CharacterEditLimits::MINIMUM_LEVEL,
                 'maximumLevel' => CharacterEditLimits::MAXIMUM_LEVEL,
-                'maximumLevelUpPoints' => CharacterEditLimits::MAXIMUM_LEVEL_UP_POINTS,
+                'maximumLevelUpPoints' => $versionProfile->capabilities()->maximumLevelUpPoints
+                    ?? CharacterEditLimits::MAXIMUM_LEVEL_UP_POINTS,
                 'maximumPkLevel' => CharacterEditLimits::MAXIMUM_PK_LEVEL,
                 'maximumPkCount' => CharacterEditLimits::MAXIMUM_PK_COUNT,
                 'maximumPkTime' => CharacterEditLimits::MAXIMUM_PK_TIME,

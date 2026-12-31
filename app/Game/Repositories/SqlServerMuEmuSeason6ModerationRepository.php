@@ -2,6 +2,7 @@
 
 namespace App\Game\Repositories;
 
+use App\Database\GameTextQuery;
 use App\Game\Contracts\ModerationRepository;
 use App\Game\GameAccountWriteStatus;
 use App\Moderation\Exceptions\ModerationRejected;
@@ -18,12 +19,12 @@ use stdClass;
 /**
  * Reads and updates moderation fields in the verified MuEMU Season 6 schema.
  */
-final readonly class SqlServerMuEmuSeason6ModerationRepository implements ModerationRepository
+readonly class SqlServerMuEmuSeason6ModerationRepository implements ModerationRepository
 {
     /**
      * Creates the repository with the game database transaction manager.
      */
-    public function __construct(private DatabaseManager $database) {}
+    public function __construct(protected DatabaseManager $database) {}
 
     /**
      * Finds account identifiers and their current login-block state.
@@ -49,10 +50,13 @@ final readonly class SqlServerMuEmuSeason6ModerationRepository implements Modera
         $characterAccountIds = [];
 
         if ($search !== null) {
-            $characterAccountIds = $this->database
+            $characterQuery = $this->database
                 ->connection('game')
-                ->table('Character')
-                ->where('Name', 'like', '%'.$search.'%')
+                ->table('Character');
+
+            GameTextQuery::whereContains($characterQuery, 'Name', $search);
+
+            $characterAccountIds = $characterQuery
                 ->distinct()
                 ->pluck('AccountID')
                 ->map(static fn (mixed $accountId): string => (string) $accountId)
@@ -85,16 +89,15 @@ final readonly class SqlServerMuEmuSeason6ModerationRepository implements Modera
             ->select([
                 'accounts.memb___id as identifier',
                 'accounts.bloc_code as control_code',
+                ...$this->additionalAccountColumns(),
             ])
             ->orderBy('accounts.memb___id')
             ->offset($offset)
             ->limit($limit);
 
         if ($search !== null) {
-            $searchPattern = '%'.$search.'%';
-
-            $query->where(static function (Builder $query) use ($characterAccountIds, $searchPattern): void {
-                $query->where('accounts.memb___id', 'like', $searchPattern);
+            $query->where(static function (Builder $query) use ($characterAccountIds, $search): void {
+                GameTextQuery::whereContains($query, 'accounts.memb___id', $search);
 
                 if ($characterAccountIds !== []) {
                     $query->orWhereIn('accounts.memb___id', $characterAccountIds);
@@ -117,7 +120,7 @@ final readonly class SqlServerMuEmuSeason6ModerationRepository implements Modera
                 type: ModerationTargetType::Account,
                 identifier: $identifier,
                 accountId: $identifier,
-                blocked: $controlCode === 1,
+                blocked: $this->accountIsBlocked($row, $controlCode),
                 online: $onlineStatuses[$identifier] ?? true,
                 controlCode: $controlCode,
             );
@@ -140,6 +143,7 @@ final readonly class SqlServerMuEmuSeason6ModerationRepository implements Modera
                 'characters.Name as identifier',
                 'characters.AccountID as account_id',
                 'characters.CtlCode as control_code',
+                ...$this->additionalCharacterColumns(),
             ])
             ->orderBy('characters.AccountID')
             ->orderBy('characters.Name')
@@ -147,12 +151,11 @@ final readonly class SqlServerMuEmuSeason6ModerationRepository implements Modera
             ->limit($limit);
 
         if ($search !== null) {
-            $searchPattern = '%'.$search.'%';
-
-            $query->where(static function (Builder $query) use ($searchPattern): void {
-                $query
-                    ->where('characters.Name', 'like', $searchPattern)
-                    ->orWhere('characters.AccountID', 'like', $searchPattern);
+            $query->where(static function (Builder $query) use ($search): void {
+                GameTextQuery::whereContains($query, 'characters.Name', $search);
+                $query->orWhere(static function (Builder $accountQuery) use ($search): void {
+                    GameTextQuery::whereContains($accountQuery, 'characters.AccountID', $search);
+                });
             });
         }
 
@@ -178,6 +181,7 @@ final readonly class SqlServerMuEmuSeason6ModerationRepository implements Modera
                 'characters.Name as identifier',
                 'characters.AccountID as account_id',
                 'characters.CtlCode as control_code',
+                ...$this->additionalCharacterColumns(),
             ])
             ->whereIn('characters.AccountID', $accountIds)
             ->orderBy('characters.AccountID')
@@ -210,7 +214,7 @@ final readonly class SqlServerMuEmuSeason6ModerationRepository implements Modera
                 type: ModerationTargetType::Character,
                 identifier: (string) $row->identifier,
                 accountId: $accountId,
-                blocked: $controlCode === 1,
+                blocked: $this->characterIsBlocked($row, $controlCode),
                 online: $onlineStatuses[$accountId] ?? true,
                 controlCode: $controlCode,
             );
@@ -265,7 +269,7 @@ final readonly class SqlServerMuEmuSeason6ModerationRepository implements Modera
                 ->table('MEMB_INFO')
                 ->where('memb___id', $accountId)
                 ->lockForUpdate()
-                ->first(['memb___id', 'bloc_code']);
+                ->first(['memb___id', 'bloc_code', ...$this->additionalAccountColumns()]);
 
             if (! $account instanceof stdClass) {
                 throw new ModerationRejected(
@@ -282,6 +286,8 @@ final readonly class SqlServerMuEmuSeason6ModerationRepository implements Modera
                     409,
                 );
             }
+
+            $this->assertAccountBlockCanChange($account, $action);
 
             $afterControlCode = $action->blockedState() ? 1 : 0;
 
@@ -319,29 +325,8 @@ final readonly class SqlServerMuEmuSeason6ModerationRepository implements Modera
             $characterName,
             $action,
         ): ModerationResult {
-            $character = $connection
-                ->table('Character')
-                ->where('Name', $characterName)
-                ->lockForUpdate()
-                ->first(['Name', 'AccountID', 'CtlCode']);
-
-            if (! $character instanceof stdClass) {
-                throw new ModerationRejected(
-                    ModerationBlockReason::TargetNotFound,
-                    404,
-                );
-            }
-
+            $character = $this->lockedOfflineCharacter($connection, $characterName);
             $accountId = (string) $character->AccountID;
-            $connectStatus = $connection
-                ->table('MEMB_STAT')
-                ->where('memb___id', $accountId)
-                ->lockForUpdate()
-                ->value('ConnectStat');
-
-            if (GameAccountWriteStatus::blocksWrites($connectStatus)) {
-                throw new ModerationRejected(ModerationBlockReason::TargetOnline);
-            }
 
             $beforeControlCode = (int) ($character->CtlCode ?? 0);
 
@@ -351,6 +336,8 @@ final readonly class SqlServerMuEmuSeason6ModerationRepository implements Modera
                     409,
                 );
             }
+
+            $this->assertCharacterBlockCanChange($character, $action);
 
             $afterControlCode = $action->blockedState() ? 1 : 0;
 
@@ -373,6 +360,85 @@ final readonly class SqlServerMuEmuSeason6ModerationRepository implements Modera
             );
         }, 3);
     }
+
+    /**
+     * Locks one character and its account state, and refuses a missing or online one.
+     *
+     * @throws ModerationRejected When the character is missing or its account is not offline.
+     */
+    protected function lockedOfflineCharacter(ConnectionInterface $connection, string $characterName): stdClass
+    {
+        $character = $connection
+            ->table('Character')
+            ->where('Name', $characterName)
+            ->lockForUpdate()
+            ->first(['Name', 'AccountID', 'CtlCode']);
+
+        if (! $character instanceof stdClass) {
+            throw new ModerationRejected(
+                ModerationBlockReason::TargetNotFound,
+                404,
+            );
+        }
+
+        $connectStatus = $connection
+            ->table('MEMB_STAT')
+            ->where('memb___id', (string) $character->AccountID)
+            ->lockForUpdate()
+            ->value('ConnectStat');
+
+        if (GameAccountWriteStatus::blocksWrites($connectStatus)) {
+            throw new ModerationRejected(ModerationBlockReason::TargetOnline);
+        }
+
+        return $character;
+    }
+
+    /**
+     * Returns further account columns the block state depends on.
+     *
+     * @return list<string>
+     */
+    protected function additionalAccountColumns(): array
+    {
+        return [];
+    }
+
+    /**
+     * Returns further character columns the block state depends on.
+     *
+     * @return list<string>
+     */
+    protected function additionalCharacterColumns(): array
+    {
+        return [];
+    }
+
+    /**
+     * Reports whether one account row is blocked right now.
+     */
+    protected function accountIsBlocked(stdClass $row, int $controlCode): bool
+    {
+        return $controlCode === 1;
+    }
+
+    /**
+     * Reports whether one character row is blocked right now.
+     */
+    protected function characterIsBlocked(stdClass $row, int $controlCode): bool
+    {
+        return $controlCode === 1;
+    }
+
+    /**
+     * Refuses an account change the stored block does not allow; here every change is allowed.
+     */
+    protected function assertAccountBlockCanChange(stdClass $account, ModerationAction $action): void {}
+
+    /**
+     * Refuses a character change the stored block does not allow; here every change is allowed.
+     */
+    protected function assertCharacterBlockCanChange(stdClass $character, ModerationAction $action): void {}
 
     /**
      * Persists one account control code and verifies the targeted row count.

@@ -122,6 +122,8 @@ abstract readonly class AbstractSqlCharacterEditRepository implements CharacterE
                 throw new CharacterEditRejected(CharacterEditBlockReason::CharacterOnline, 409);
             }
 
+            $this->assertServerAccepts($changes);
+
             $effectiveClassCode = $changes->classCode ?? $before->classCode;
 
             if ($this->versionProfile->classForCode($effectiveClassCode) === null) {
@@ -153,6 +155,26 @@ abstract readonly class AbstractSqlCharacterEditRepository implements CharacterE
                 after: $this->mapSnapshot($afterRow, online: false),
             );
         }, 3);
+    }
+
+    /**
+     * Rejects changes the active game server or its database role does not accept.
+     *
+     * @throws CharacterEditRejected When the class may not change or the points exceed the server's limit.
+     */
+    protected function assertServerAccepts(CharacterEditChanges $changes): void
+    {
+        $capabilities = $this->versionProfile->capabilities();
+
+        if ($changes->classCode !== null && ! $capabilities->characterClassChange) {
+            throw new CharacterEditRejected(CharacterEditBlockReason::ClassChangeUnavailable, 409);
+        }
+
+        $maximumPoints = $capabilities->maximumLevelUpPoints;
+
+        if ($maximumPoints !== null && $changes->levelUpPoints !== null && $changes->levelUpPoints > $maximumPoints) {
+            throw new CharacterEditRejected(CharacterEditBlockReason::InvalidValue);
+        }
     }
 
     /**
