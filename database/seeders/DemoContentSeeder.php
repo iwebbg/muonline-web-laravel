@@ -25,9 +25,17 @@ final class DemoContentSeeder extends Seeder
 
     /**
      * Creates missing demo entries without restoring or overwriting hidden content.
+     *
+     * A server with its own articles and guides receives those instead, from InterwebEventGuideSeeder.
      */
     public function run(): void
     {
+        $serverProfile = (string) config('game.profile.key');
+
+        if (InterwebEventGuideSeeder::replacesExampleContent($serverProfile)) {
+            return;
+        }
+
         $publishedAt = now();
         $serverName = $this->currentGameServer->name();
         $serverVersion = $this->currentGameServer->version();
