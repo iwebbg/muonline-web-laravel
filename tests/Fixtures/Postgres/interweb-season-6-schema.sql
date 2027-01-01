@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict gaRSTLlkC9uPrMN8wvioaGOZFPejduhbjLwpeyyzfp7zVSgUoot2Bmguf47lEEr
+\restrict WByYqNxKJXmWc6gz2EODibT0jRP75LR6faulfdYHVJkFmRp0ueOzffxdOA0ZGAr
 
 -- Dumped from database version 18.7 (Debian 18.7-1.pgdg13+5)
 -- Dumped by pg_dump version 18.7 (Debian 18.7-1.pgdg13+5)
@@ -53,6 +53,61 @@ CREATE FUNCTION public."WZ_GetItemSerial"() RETURNS integer
     LANGUAGE sql SECURITY DEFINER
     SET search_path TO 'pg_catalog', 'public'
     AS $$ UPDATE "GameServerInfo" SET "ItemCount" = "ItemCount" + 1 WHERE "Number" = 0 RETURNING "ItemCount" $$;
+
+
+--
+-- Name: WZ_WebAddCoins(text, text, bigint, text); Type: FUNCTION; Schema: public; Owner: -
+--
+
+CREATE FUNCTION public."WZ_WebAddCoins"(p_account text, p_coin text, p_amount bigint, p_operation_key text) RETURNS TABLE(balance_before integer, balance_after integer, replayed boolean)
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'pg_catalog', 'pg_temp'
+    AS $$
+DECLARE
+  most constant bigint := 2000000000;
+  who varchar(10);
+  receipt mu_runtime.web_coin_receipts%ROWTYPE;
+  had bigint;
+BEGIN
+  IF p_operation_key IS NULL OR length(p_operation_key) NOT BETWEEN 1 AND 100 THEN
+    RAISE EXCEPTION 'invalid_operation_key' USING ERRCODE = 'MU014';
+  END IF;
+  IF p_coin IS NULL OR p_coin NOT IN ('wCoinC', 'wCoinP', 'goblinPoints')
+    OR p_amount IS NULL OR p_amount NOT BETWEEN 1 AND most THEN
+    RAISE EXCEPTION 'invalid_coin_or_amount' USING ERRCODE = 'MU011';
+  END IF;
+  -- A second call with this key waits here until the first has ended, and then finds its receipt.
+  PERFORM pg_advisory_xact_lock(hashtextextended('web-coins:' || p_operation_key, 0));
+  SELECT r.* INTO receipt FROM mu_runtime.web_coin_receipts r WHERE r.operation_key = p_operation_key;
+  IF FOUND THEN
+    IF lower(receipt.account_id) IS DISTINCT FROM lower(p_account) OR receipt.coin <> p_coin OR receipt.amount <> p_amount THEN
+      RAISE EXCEPTION 'operation_key_used' USING ERRCODE = 'MU013';
+    END IF;
+    RETURN QUERY SELECT receipt.balance_before, receipt.balance_after, true;
+    RETURN;
+  END IF;
+  -- Names differ by more than the case; the coins are kept under the one of MEMB_INFO.
+  SELECT m."memb___id" INTO who FROM public."MEMB_INFO" m WHERE lower(m."memb___id") = lower(p_account);
+  IF NOT FOUND THEN
+    RAISE EXCEPTION 'unknown_account' USING ERRCODE = 'MU010';
+  END IF;
+  INSERT INTO public."CashShopData" ("AccountID") VALUES (who) ON CONFLICT DO NOTHING;
+  SELECT CASE p_coin WHEN 'wCoinC' THEN d."WCoinC" WHEN 'wCoinP' THEN d."WCoinP" ELSE d."GoblinPoint" END INTO had
+    FROM public."CashShopData" d WHERE d."AccountID" = who FOR UPDATE;
+  IF had + p_amount > most THEN
+    RAISE EXCEPTION 'balance_limit' USING ERRCODE = 'MU012';
+  END IF;
+  UPDATE public."CashShopData" d SET
+    "WCoinC" = d."WCoinC" + CASE WHEN p_coin = 'wCoinC' THEN p_amount ELSE 0 END,
+    "WCoinP" = d."WCoinP" + CASE WHEN p_coin = 'wCoinP' THEN p_amount ELSE 0 END,
+    "GoblinPoint" = d."GoblinPoint" + CASE WHEN p_coin = 'goblinPoints' THEN p_amount ELSE 0 END
+    WHERE d."AccountID" = who;
+  INSERT INTO mu_runtime.coin_events (kind, account_id, coin, amount, balance)
+    VALUES ('website', who, p_coin, p_amount, had + p_amount);
+  INSERT INTO mu_runtime.web_coin_receipts (operation_key, account_id, coin, amount, balance_before, balance_after)
+    VALUES (p_operation_key, who, p_coin, p_amount, had, had + p_amount);
+  RETURN QUERY SELECT had::integer, (had + p_amount)::integer, false;
+END $$;
 
 
 SET default_tablespace = '';
@@ -415,6 +470,23 @@ CREATE TABLE mu_runtime.talisman_places (
     map smallint NOT NULL,
     x smallint NOT NULL,
     y smallint NOT NULL
+);
+
+
+--
+-- Name: web_coin_receipts; Type: TABLE; Schema: mu_runtime; Owner: -
+--
+
+CREATE TABLE mu_runtime.web_coin_receipts (
+    operation_key text NOT NULL,
+    at timestamp with time zone DEFAULT now() NOT NULL,
+    account_id character varying(10) NOT NULL,
+    coin text NOT NULL,
+    amount integer NOT NULL,
+    balance_before integer NOT NULL,
+    balance_after integer NOT NULL,
+    CONSTRAINT web_coin_receipts_amount_check CHECK ((amount > 0)),
+    CONSTRAINT web_coin_receipts_operation_key_check CHECK (((length(operation_key) >= 1) AND (length(operation_key) <= 100)))
 );
 
 
@@ -1976,6 +2048,14 @@ ALTER TABLE ONLY mu_runtime.talisman_places
 
 
 --
+-- Name: web_coin_receipts web_coin_receipts_pkey; Type: CONSTRAINT; Schema: mu_runtime; Owner: -
+--
+
+ALTER TABLE ONLY mu_runtime.web_coin_receipts
+    ADD CONSTRAINT web_coin_receipts_pkey PRIMARY KEY (operation_key);
+
+
+--
 -- Name: AccountCharacter AccountCharacter_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -2698,5 +2778,5 @@ ALTER TABLE ONLY public."CustomQuest"
 -- PostgreSQL database dump complete
 --
 
-\unrestrict gaRSTLlkC9uPrMN8wvioaGOZFPejduhbjLwpeyyzfp7zVSgUoot2Bmguf47lEEr
+\unrestrict WByYqNxKJXmWc6gz2EODibT0jRP75LR6faulfdYHVJkFmRp0ueOzffxdOA0ZGAr
 

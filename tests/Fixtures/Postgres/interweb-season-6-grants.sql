@@ -44,3 +44,6 @@ GRANT UPDATE ("Items", "Money") ON "Warehouse", "ExtWarehouse" TO mu_web_game;
 GRANT UPDATE ("ServerName") ON "MEMB_STAT" TO mu_web_game;
 GRANT UPDATE ("ExtClass") ON "AccountCharacter" TO mu_web_game;
 GRANT EXECUTE ON FUNCTION "WZ_GetItemSerial"() TO mu_web_game;
+-- Coins are only given, through this function; "CashShopData" itself stays read-only.
+REVOKE ALL ON FUNCTION "WZ_WebAddCoins"(text, text, bigint, text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION "WZ_WebAddCoins"(text, text, bigint, text) TO mu_web_game;

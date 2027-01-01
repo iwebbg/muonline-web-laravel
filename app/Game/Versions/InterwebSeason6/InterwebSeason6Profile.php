@@ -257,6 +257,7 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
             'public.WeeklyContestWinner' => ['SELECT'],
             'public.ServerFirst' => ['SELECT'],
             'public.WZ_GetItemSerial' => ['EXECUTE'],
+            'public.WZ_WebAddCoins' => ['EXECUTE'],
         ];
     }
 }

@@ -74,6 +74,8 @@ final class RolePrivilegesTest extends TestCase
             'change a class' => ['UPDATE "Character" SET "Class" = 0'],
             'sell VIP' => ['UPDATE "MEMB_INFO" SET "AccountLevel" = 3'],
             'write coins' => ['UPDATE "CashShopData" SET "WCoinC" = 9'],
+            'read coin receipts' => ['SELECT * FROM mu_runtime.web_coin_receipts'],
+            'write coin events' => ['DELETE FROM mu_runtime.coin_events'],
             'write a guild' => ['UPDATE "Guild" SET "G_Master" = \'Other\''],
             'read sessions' => ['SELECT * FROM mu_runtime.session_leases'],
         ];

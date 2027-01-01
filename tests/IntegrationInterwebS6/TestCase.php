@@ -81,6 +81,7 @@ abstract class TestCase extends BaseTestCase
             'TRUNCATE public."Character", public."MEMB_INFO", public."MEMB_STAT", public."MEMB_CREDITS", '
             .'public."Warehouse", public."ExtWarehouse", public."AccountCharacter", public."Guild", '
             .'public."GuildMember", public."MuCastle_DATA", public."MasterSkillTree", public."Gens_Rank", '
+            .'public."CashShopData", mu_runtime.coin_events, mu_runtime.web_coin_receipts, '
             .'public."LuckyCoin", public."EventRanking", public."EventRankingWeek", public."EventRankingHistory", '
             .'public."WeeklyContest", public."WeeklyContestWinner", public."ServerFirst" CASCADE',
         );
