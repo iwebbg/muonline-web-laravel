@@ -28,6 +28,7 @@ $serverProfileDefaults = match ($serverProfileKey) {
     'interweb_season_6' => [
         'name' => 'MuOnline Interweb Season 6',
         'version' => 'Season 6 Episode 3',
+        'experience' => '500x',
     ],
     default => [
         'name' => 'MuOnline 97d+99i',
@@ -115,7 +116,7 @@ return [
         'key' => $serverProfileKey,
         'name' => env('GAME_SERVER_NAME', $serverProfileDefaults['name']),
         'version' => env('GAME_SERVER_VERSION', $serverProfileDefaults['version']),
-        'experience' => '9999x',
+        'experience' => $serverProfileDefaults['experience'] ?? '9999x',
         'drop' => '60%',
         'capacity' => 500,
     ],

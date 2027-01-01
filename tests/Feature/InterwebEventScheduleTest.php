@@ -149,9 +149,35 @@ final class InterwebEventScheduleTest extends TestCase
      */
     public function test_event_profile_defaults_to_the_active_server_profile(): void
     {
+        $configuration = $this->gameConfigurationFor('interweb_97d99i');
+
+        $this->assertSame('interweb_97d99i', $configuration['event_profile']);
+    }
+
+    /**
+     * Confirms a new website of the Season 6 server starts with its real rates and the others keep theirs.
+     */
+    public function test_new_server_defaults_follow_the_rates_of_the_profile(): void
+    {
+        $season6Profile = $this->gameConfigurationFor('interweb_season_6')['profile'];
+        $this->assertSame('500x', $season6Profile['experience']);
+        $this->assertSame('60%', $season6Profile['drop']);
+
+        foreach (['interweb_97d99i', 'darksteam_97d99i', 'muemu_season_6', 'mudevs_season_21'] as $profileKey) {
+            $this->assertSame('9999x', $this->gameConfigurationFor($profileKey)['profile']['experience'], $profileKey);
+        }
+    }
+
+    /**
+     * Loads the game configuration as a website with the given server profile and no event profile reads it.
+     *
+     * @return array<string, mixed>
+     */
+    private function gameConfigurationFor(string $profileKey): array
+    {
         $originalValues = [];
 
-        foreach (['GAME_SERVER_PROFILE' => 'interweb_97d99i', 'GAME_EVENT_PROFILE' => null] as $name => $value) {
+        foreach (['GAME_SERVER_PROFILE' => $profileKey, 'GAME_EVENT_PROFILE' => null] as $name => $value) {
             $originalValues[$name] = $_ENV[$name] ?? null;
             $this->setEnvironmentValue($name, $value);
         }
@@ -164,7 +190,7 @@ final class InterwebEventScheduleTest extends TestCase
             }
         }
 
-        $this->assertSame('interweb_97d99i', $configuration['event_profile']);
+        return $configuration;
     }
 
     /**
