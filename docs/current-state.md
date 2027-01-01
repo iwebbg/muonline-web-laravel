@@ -299,6 +299,14 @@ What it does differently from `muemu_season_6`:
     Game coin exchange rates.
   - Deploy this together with the server change: `databaseObjectPermissions()`
     lists the new right.
+- **Public content:** `InterwebEventGuideSeeder` creates the bilingual articles and
+  guides from `database/seeders/content/interweb_season_6_*`; this profile gets no
+  example news, guides or downloads from `DemoContentSeeder`. Every address starts
+  with `season-6-`, so nothing of the 97d+99i guides is reused. Run
+  `php artisan db:seed --class=InterwebEventGuideSeeder --force` to add only this
+  content to a live website; existing, edited, hidden and deleted entries stay as
+  they are. The texts follow the defaults of server commit `aa2672a`, not the
+  values of a live control panel.
 - **Not offered:** name change, class change and VIP sale. The role has no right
   to those columns, so capabilities hide them and the repositories refuse them.
 
