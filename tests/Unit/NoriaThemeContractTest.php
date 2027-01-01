@@ -38,8 +38,13 @@ final class NoriaThemeContractTest extends TestCase
         foreach ($overrides as $override) {
             $relativePath = substr($override, strlen($themesPath.'/noria/'));
 
+            // The default look of the error pages is a core view, so it also works without any theme.
+            $defaultViewsPath = str_starts_with($relativePath, 'errors/')
+                ? dirname($themesPath)
+                : $themesPath.'/muonline';
+
             $this->assertFileExists(
-                $themesPath.'/muonline/'.$relativePath,
+                $defaultViewsPath.'/'.$relativePath,
                 "Noria view {$relativePath} has no default counterpart.",
             );
         }

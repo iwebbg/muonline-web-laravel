@@ -47,6 +47,7 @@ use App\Installation\SqlServerGameDatabaseInstaller;
 use App\Modules\ModuleManager;
 use App\Servers\CurrentGameServer;
 use App\Themes\ThemeManager;
+use App\Themes\ThemeViewPaths;
 use App\Website\TermsOfSalePage;
 use App\Website\VisitorAnalytics;
 use App\Website\WebsiteSettings;
@@ -202,6 +203,11 @@ class AppServiceProvider extends ServiceProvider
         Blade::anonymousComponentPath(resource_path('views/themes/muonline/components'));
 
         View::composer('*', function (LaravelView $view): void {
+            // The version comes from the database, which an error page must not need.
+            if (Str::startsWith($view->name(), ['errors.', 'errors::'])) {
+                return;
+            }
+
             $view->with(
                 'currentGameServerVersion',
                 $this->app->make(CurrentGameServer::class)->version(),
@@ -243,6 +249,10 @@ class AppServiceProvider extends ServiceProvider
                 );
             },
         );
+
+        View::composer(['errors::*', 'errors.demo-mode'], function (): void {
+            $this->applyErrorPageTheme();
+        });
 
         View::composer('errors.layout', function (LaravelView $view): void {
             $websiteSettings = $this->errorPageWebsiteSettings();
@@ -557,6 +567,22 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute(5)->by($limiterKey);
         });
+    }
+
+    /**
+     * Selects the theme of an error page, because a request can fail before the theme middleware runs.
+     *
+     * An error page must appear even without a database, so any failure leaves the core look.
+     */
+    private function applyErrorPageTheme(): void
+    {
+        $themeViewPaths = $this->app->make(ThemeViewPaths::class);
+
+        try {
+            $themeViewPaths->applyTo($this->app->make(Request::class));
+        } catch (Throwable) {
+            $themeViewPaths->restoreCore();
+        }
     }
 
     /**

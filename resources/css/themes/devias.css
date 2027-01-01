@@ -616,6 +616,13 @@
     text-transform: none;
 }
 
+/* The notice in the dark top bar of an error page. */
+.theme-devias .devias-topbar .status-pill {
+    border-color: rgb(255 255 255 / 0.25);
+    background: transparent;
+    color: #ffffff;
+}
+
 .theme-devias .online-badge,
 .theme-devias .preview-badge {
     border-color: rgb(18 128 79 / 0.35);

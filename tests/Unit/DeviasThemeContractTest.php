@@ -38,8 +38,13 @@ final class DeviasThemeContractTest extends TestCase
         foreach ($overrides as $override) {
             $relativePath = substr($override, strlen($themesPath.'/devias/'));
 
+            // The default look of the error pages is a core view, so it also works without any theme.
+            $defaultViewsPath = str_starts_with($relativePath, 'errors/')
+                ? dirname($themesPath)
+                : $themesPath.'/muonline';
+
             $this->assertFileExists(
-                $themesPath.'/muonline/'.$relativePath,
+                $defaultViewsPath.'/'.$relativePath,
                 "Devias view {$relativePath} has no default counterpart.",
             );
         }

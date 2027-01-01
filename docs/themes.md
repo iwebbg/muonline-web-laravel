@@ -77,12 +77,25 @@ a public theme:
 
 - `resources/views/admin/**`, including administrator authentication;
 - `resources/views/mail/**` and `resources/views/vendor/mail/**`;
-- `resources/views/errors/**`;
+- `resources/views/errors/**`, except the frame described under **Error pages**;
 - administrative Blade components;
 - framework pagination templates.
 
 Keep route names, form methods, CSRF fields, authorization behavior and the
 expected Blade variables compatible with the default view contract.
+
+## Error pages
+
+A theme gives the error pages its own look with `errors/layout.blade.php`: the
+document head with the theme's stylesheets, the header and the footer. It includes
+the core view `errors.content`, which holds the code, text and buttons of every
+error. Variants use the frame of their parent, and a theme without the file shows
+the core frame in `resources/views/errors/layout.blade.php`.
+
+An error can happen before sign-in, routing or the database work. The frame must
+therefore use only `$websiteSettings`, `$websiteLogoUrl` and `$activeTheme`, build
+links with `url()`, and load no scripts. Errors in administration, and every error
+while the theme setting cannot be read, use the core frame.
 
 ## Assets
 
@@ -124,7 +137,8 @@ cp resources/views/themes/muonline/layouts/app.blade.php \
   `themes/muonline` counterpart and reconcile contract changes.
 - Commit commissioned themes and versioned assets so deployments and rollbacks
   remain reproducible.
-- Never move admin, mail or error rendering into a public theme.
+- Never move admin or mail rendering, or the text of the error pages, into a public
+  theme.
 
 After deploying, adding or removing a theme, rebuild assets and refresh cached
 configuration and views:
