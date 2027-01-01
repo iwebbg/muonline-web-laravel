@@ -5,31 +5,56 @@ namespace App\Content;
 use App\Models\NewsPost;
 
 /**
- * Connects the events of the Interweb server with their published player guides.
+ * Connects the events of the Interweb servers with their published player guides.
  */
 final class EventGuideLinks
 {
-    /** The only game server profile whose rules the seeded guides describe. */
-    public const SERVER_PROFILE = 'interweb_97d99i';
-
-    /** The guide that lists every event and command. */
-    public const OVERVIEW_SLUG = 'events-and-commands';
-
-    /** Event keys whose guide has a different name, because one guide covers more than one entry. */
-    private const GUIDE_KEYS = [
-        'golden-invasion' => 'golden-monsters',
-        'red-dragon-invasion' => 'red-dragon',
-        'happy-hour-evening' => 'happy-hour',
-        'lucky-jewels' => 'lucky-jewels-mixes',
-        'lucky-mixes' => 'lucky-jewels-mixes',
+    /**
+     * The game servers that have event guides, with the addresses of their guides.
+     *
+     * Each server has its own addresses, so a website that moves to another server never
+     * links an event to the rules of the previous one. `guide_keys` names the guide of an
+     * event that shares one with another entry or is called differently in the calendar.
+     *
+     * @var array<string, array{slug_prefix: string, overview_slug: string, guide_keys: array<string, string>}>
+     */
+    private const SERVER_GUIDES = [
+        'interweb_97d99i' => [
+            'slug_prefix' => 'event-',
+            'overview_slug' => 'events-and-commands',
+            'guide_keys' => [
+                'golden-invasion' => 'golden-monsters',
+                'red-dragon-invasion' => 'red-dragon',
+                'happy-hour-evening' => 'happy-hour',
+                'lucky-jewels' => 'lucky-jewels-mixes',
+                'lucky-mixes' => 'lucky-jewels-mixes',
+            ],
+        ],
+        'interweb_season_6' => [
+            'slug_prefix' => 'season-6-event-',
+            'overview_slug' => 'season-6-events-and-commands',
+            'guide_keys' => [
+                'happy-hour-evening' => 'happy-hour',
+                'lucky-jewels' => 'lucky-jewels-mixes',
+                'lucky-mixes' => 'lucky-jewels-mixes',
+            ],
+        ],
     ];
 
     /**
-     * Returns the stable public address of the guide with the given key.
+     * Returns the public address of the guide that lists every event of the server.
      */
-    public static function slug(string $guideKey): string
+    public static function overviewSlug(string $serverProfile): string
     {
-        return 'event-'.$guideKey;
+        return self::SERVER_GUIDES[$serverProfile]['overview_slug'];
+    }
+
+    /**
+     * Returns the stable public address of one event guide of the server.
+     */
+    public static function slug(string $serverProfile, string $guideKey): string
+    {
+        return self::SERVER_GUIDES[$serverProfile]['slug_prefix'].$guideKey;
     }
 
     /**
@@ -40,14 +65,17 @@ final class EventGuideLinks
      */
     public function forEvents(array $eventKeys): array
     {
-        if (config('game.event_profile') !== self::SERVER_PROFILE) {
+        $serverProfile = (string) config('game.event_profile');
+
+        if (! array_key_exists($serverProfile, self::SERVER_GUIDES)) {
             return [];
         }
 
+        $guideKeys = self::SERVER_GUIDES[$serverProfile]['guide_keys'];
         $slugs = [];
 
         foreach ($eventKeys as $eventKey) {
-            $slugs[$eventKey] = self::slug(self::GUIDE_KEYS[$eventKey] ?? $eventKey);
+            $slugs[$eventKey] = self::slug($serverProfile, $guideKeys[$eventKey] ?? $eventKey);
         }
 
         $publishedSlugs = NewsPost::query()
