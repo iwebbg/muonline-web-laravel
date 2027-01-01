@@ -12,6 +12,7 @@ use App\Economy\WalletAdjustmentBlockReason;
 use App\Economy\WalletCurrency;
 use App\Economy\WalletTransactionType;
 use App\Game\Contracts\NativeAccountServiceRepository;
+use App\Game\Contracts\SettledCoinExchangeRepository;
 use App\Game\Operations\CharacterOperationStatus;
 use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Models\GameCurrencyExchangeRate;
@@ -19,6 +20,7 @@ use App\Models\NativeAccountPurchase;
 use App\Models\VipPlan;
 use App\Modules\ModuleManager;
 use App\Modules\ServerModule;
+use Illuminate\Support\Facades\DB;
 use Ramsey\Uuid\Uuid;
 use Throwable;
 
@@ -151,6 +153,9 @@ final readonly class PurchaseNativeAccountService
         if ($purchase->status === CharacterOperationStatus::Failed) {
             throw new NativePurchaseRejected(NativePurchaseBlockReason::tryFrom($purchase->failure_code ?? '') ?? NativePurchaseBlockReason::PurchasePending);
         }
+        if ($this->repository instanceof SettledCoinExchangeRepository) {
+            return $this->completeInOneGameTransaction($purchase, $this->repository);
+        }
         $this->debit($purchase);
         try {
             $result = $this->repository->apply($purchase->account_id, NativeAccountMutation::fromArray($purchase->mutation_snapshot), 'native-account:'.$purchase->idempotency_key);
@@ -173,6 +178,74 @@ final readonly class PurchaseNativeAccountService
         }
 
         return $purchase->refresh();
+    }
+
+    /**
+     * Completes a purchase whose Credits and coins change together in the game database, so no refund exists.
+     *
+     * The purchase row stays locked meanwhile, so two requests for it cannot record different results. If the result is
+     * unknown, nothing is recorded: the purchase stays pending and is repeated with the same key.
+     *
+     * @throws NativePurchaseRejected When the game refused the exchange or its result is unknown.
+     */
+    private function completeInOneGameTransaction(
+        NativeAccountPurchase $purchase,
+        SettledCoinExchangeRepository $repository,
+    ): NativeAccountPurchase {
+        try {
+            $settledPurchase = DB::transaction(function () use ($purchase, $repository): NativeAccountPurchase {
+                $lockedPurchase = NativeAccountPurchase::query()->lockForUpdate()->findOrFail($purchase->getKey());
+
+                if ($lockedPurchase->status !== CharacterOperationStatus::Pending) {
+                    return $lockedPurchase;
+                }
+
+                try {
+                    $exchange = $repository->settle(
+                        $lockedPurchase->account_id,
+                        NativeAccountMutation::fromArray($lockedPurchase->mutation_snapshot),
+                        $lockedPurchase->credit_cost,
+                        'native-account:'.$lockedPurchase->idempotency_key,
+                    );
+                } catch (NativePurchaseRejected $exception) {
+                    $lockedPurchase->update([
+                        'status' => CharacterOperationStatus::Failed,
+                        'failure_code' => $exception->reason->value,
+                        'completed_at' => now(),
+                    ]);
+
+                    return $lockedPurchase;
+                }
+
+                $payment = $this->wallet->recordSettledPurchase(
+                    accountId: $lockedPurchase->account_id,
+                    change: $exchange->credits,
+                    reason: 'Native account purchase: '.$lockedPurchase->kind->value,
+                    idempotencyKey: $this->walletKey($lockedPurchase, 'debit'),
+                    balancesDerived: $exchange->replayed,
+                );
+                $lockedPurchase->update([
+                    'status' => CharacterOperationStatus::Completed,
+                    'wallet_transaction_id' => $payment->getKey(),
+                    'before_snapshot' => $exchange->coins->before,
+                    'after_snapshot' => $exchange->coins->after,
+                    'failure_code' => null,
+                    'completed_at' => now(),
+                ]);
+
+                return $lockedPurchase;
+            });
+        } catch (Throwable $exception) {
+            report($exception);
+
+            throw new NativePurchaseRejected(NativePurchaseBlockReason::PurchasePending);
+        }
+
+        if ($settledPurchase->status === CharacterOperationStatus::Failed) {
+            throw new NativePurchaseRejected(NativePurchaseBlockReason::from((string) $settledPurchase->failure_code));
+        }
+
+        return $settledPurchase->refresh();
     }
 
     /**

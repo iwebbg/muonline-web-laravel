@@ -1,11 +1,11 @@
 @extends('layouts.app')
 
-@section('title', __('ui.native_services.title'))
+@section('title', $accountVipSupported ? __('ui.native_services.title') : __('ui.native_services.coins_title'))
 
 @section('content')
     <div class="shell py-10 lg:py-14">
-        <h1 class="font-display text-4xl text-white">{{ __('ui.native_services.title') }}</h1>
-        <p class="mt-3 max-w-3xl text-silver">{{ __('ui.native_services.intro') }}</p>
+        <h1 class="font-display text-4xl text-white">{{ $accountVipSupported ? __('ui.native_services.title') : __('ui.native_services.coins_title') }}</h1>
+        <p class="mt-3 max-w-3xl text-silver">{{ $accountVipSupported ? __('ui.native_services.intro') : __('ui.native_services.coins_intro') }}</p>
         <x-account-navigation class="mt-6" />
         @if (session('status'))
             <p class="mt-6 rounded-2xl border border-emerald-300/25 bg-emerald-300/8 p-4 text-sm text-emerald-100" role="status">{{ session('status') }}</p>
@@ -24,7 +24,7 @@
                 <path d="M10.3 3.9 2.2 18a2 2 0 0 0 1.7 3h16.2a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
                 <path d="M12 9v4M12 17h.01" />
             </svg>
-            <p>{{ __('ui.native_services.offline_notice') }}</p>
+            <p>{{ $exchangeWhileOnline ? __('ui.native_services.online_notice') : __('ui.native_services.offline_notice') }}</p>
         </div>
         @if (! $writesEnabled)
             <p class="mt-2 text-sm text-steel">{{ __('ui.native_services.errors.writes_disabled') }}</p>
@@ -35,7 +35,7 @@
                 <h2 id="native-exchange-heading" class="text-2xl font-semibold text-white">{{ __('ui.native_services.exchange_heading') }}</h2>
                 <p class="mt-2 text-sm text-silver">{{ __('ui.native_services.exchange_help') }}</p>
                 <div class="mt-5 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-                    @foreach ($rates as $rate)
+                    @forelse ($rates as $rate)
                         <form method="POST" action="{{ route('account.native-services.exchange') }}" class="panel-card flex flex-col gap-4 p-5" x-data="{ units: {{ $rate->minimum_units }} }">
                             @csrf
                             <input type="hidden" name="idempotency_key" value="{{ (string) \Illuminate\Support\Str::uuid() }}">
@@ -55,7 +55,9 @@
                             <p class="text-sm text-silver"><span x-text="(Number(units) * {{ $rate->credit_units }}).toLocaleString()"></span> Credits → <span x-text="(Number(units) * {{ $rate->coin_units }}).toLocaleString()"></span> {{ $rate->currency->label() }}</p>
                             <button type="submit" class="button button-primary mt-auto" @disabled(! $writesEnabled || ($rate->currency === \App\Economy\NativeCurrency::Ruud && $characters === []))>{{ __('ui.native_services.exchange') }}</button>
                         </form>
-                    @endforeach
+                    @empty
+                        <p class="text-sm text-steel">{{ __('ui.native_services.no_rates') }}</p>
+                    @endforelse
                 </div>
             </section>
         @endif

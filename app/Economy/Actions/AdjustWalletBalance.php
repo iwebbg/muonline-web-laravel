@@ -8,6 +8,7 @@ use App\Economy\WalletCurrency;
 use App\Economy\WalletTransactionType;
 use App\Game\Contracts\GameAccountLookupRepository;
 use App\Game\Contracts\NativeCreditsRepository;
+use App\Game\Data\NativeCreditsChange;
 use App\Game\Versions\Contracts\GameVersionProfile;
 use App\Models\AccountWallet;
 use App\Models\WalletTransaction;
@@ -180,6 +181,70 @@ final readonly class AdjustWalletBalance
     }
 
     /**
+     * Records a purchase whose Credits the game database has already taken, without charging them again.
+     *
+     * Call it inside the transaction that completes the purchase. The key makes a repeated call return the first entry.
+     *
+     * @param  bool  $balancesDerived  The original balances were lost with the first answer and are calculated from the
+     *                                 current one; the entry says so in its metadata.
+     *
+     * @throws WalletAdjustmentRejected When the key already belongs to another adjustment.
+     */
+    public function recordSettledPurchase(
+        string $accountId,
+        NativeCreditsChange $change,
+        string $reason,
+        string $idempotencyKey,
+        bool $balancesDerived,
+    ): WalletTransaction {
+        $amount = $change->balanceAfter - $change->balanceBefore;
+        $requestHash = $this->requestHash(
+            accountId: $accountId,
+            currency: WalletCurrency::Credits,
+            type: WalletTransactionType::Purchase,
+            amount: $amount,
+            reason: $reason,
+            administratorId: null,
+        );
+        $existingTransaction = WalletTransaction::query()
+            ->where('idempotency_key', $idempotencyKey)
+            ->first();
+
+        if ($existingTransaction instanceof WalletTransaction) {
+            return $this->resolveExisting($existingTransaction, $requestHash);
+        }
+
+        AccountWallet::query()->firstOrCreate(
+            [
+                'account_id' => $accountId,
+                'currency' => WalletCurrency::Credits->value,
+            ],
+            ['balance' => 0],
+        );
+        $wallet = AccountWallet::query()
+            ->where('account_id', $accountId)
+            ->where('currency', WalletCurrency::Credits)
+            ->lockForUpdate()
+            ->firstOrFail();
+        $this->mirrorNativeBalance($wallet, $change->balanceAfter);
+
+        return $this->createLedgerEntry(
+            wallet: $wallet,
+            accountId: $accountId,
+            currency: WalletCurrency::Credits,
+            type: WalletTransactionType::Purchase,
+            amount: $amount,
+            balanceBefore: $change->balanceBefore,
+            balanceAfter: $change->balanceAfter,
+            reason: $reason,
+            administratorId: null,
+            idempotencyKey: $idempotencyKey,
+            requestHash: $requestHash,
+            metadata: $balancesDerived ? ['balances_derived' => true] : null,
+        );
+    }
+
+    /**
      * Applies the delta to the game's MEMB_CREDITS balance and mirrors it into the website ledger.
      *
      * The game write commits first because it lives in another database. If the ledger write then fails, the
@@ -245,6 +310,8 @@ final readonly class AdjustWalletBalance
 
     /**
      * Appends the immutable ledger row for one completed balance change.
+     *
+     * @param  array<string, bool>|null  $metadata
      */
     private function createLedgerEntry(
         AccountWallet $wallet,
@@ -258,6 +325,7 @@ final readonly class AdjustWalletBalance
         ?int $administratorId,
         string $idempotencyKey,
         string $requestHash,
+        ?array $metadata = null,
     ): WalletTransaction {
         return WalletTransaction::query()->create([
             'idempotency_key' => $idempotencyKey,
@@ -270,7 +338,7 @@ final readonly class AdjustWalletBalance
             'balance_before' => $balanceBefore,
             'balance_after' => $balanceAfter,
             'reason' => $reason,
-            'metadata' => null,
+            'metadata' => $metadata,
             'performed_by_administrator_id' => $administratorId,
         ]);
     }

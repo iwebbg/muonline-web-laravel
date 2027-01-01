@@ -44,9 +44,9 @@ final class InterwebSeason6HiddenServicesTest extends TestCase
     }
 
     /**
-     * Confirms only the sale of VIP and game coins is missing from the modules.
+     * Confirms only the sale of VIP is missing from the modules.
      */
-    public function test_only_vip_and_coin_sales_are_unsupported_modules(): void
+    public function test_only_vip_sales_are_an_unsupported_module(): void
     {
         $this->useProfile(new InterwebSeason6Profile);
         $moduleManager = $this->app->make(ModuleManager::class);
@@ -58,7 +58,7 @@ final class InterwebSeason6HiddenServicesTest extends TestCase
             }
         }
 
-        $this->assertSame([ServerModule::GameCurrencyExchange, ServerModule::Vip], $unsupportedModules);
+        $this->assertSame([ServerModule::Vip], $unsupportedModules);
     }
 
     /**

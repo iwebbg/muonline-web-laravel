@@ -88,7 +88,7 @@ final class AccountDashboardController extends Controller
         foreach ($characterEntries as $characterEntry) {
             $character = $characterEntry->toArray();
 
-            if ($nativeCurrencyBalances !== null) {
+            if ($nativeCurrencyBalances?->ruudByCharacter !== null) {
                 $character['ruud'] = $nativeCurrencyBalances->ruudByCharacter[$characterEntry->name] ?? 0;
             }
             $masterProgression = $masterProgressionByCharacter[$characterEntry->name] ?? null;

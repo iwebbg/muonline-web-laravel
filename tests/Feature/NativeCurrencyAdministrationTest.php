@@ -36,7 +36,7 @@ final class NativeCurrencyAdministrationTest extends TestCase
     public function test_authorized_rate_edit_records_actor_and_rejects_stale_updates(): void
     {
         $administrator = Administrator::factory()->gameMaster([AdministratorPermission::ManageEconomy])->create();
-        $rate = GameCurrencyExchangeRate::query()->where('currency', 'wcoin_c')->sole();
+        $rate = GameCurrencyExchangeRate::query()->where('game_profile_key', 'mudevs_season_21')->where('currency', 'wcoin_c')->sole();
         $payload = ['credit_units' => 3, 'coin_units' => 10, 'minimum_units' => 2, 'maximum_units' => 100, 'enabled' => true, 'revision' => 1];
 
         $this->actingAs($administrator, 'admin')->get(route('admin.game-currency-rates.index'))->assertOk()->assertSee('WCoin(C)');
@@ -59,7 +59,7 @@ final class NativeCurrencyAdministrationTest extends TestCase
         $this->app->setLocale('en');
         $this->travelTo('2026-11-15 12:00:00');
         $administrator = Administrator::factory()->gameMaster([AdministratorPermission::ManageEconomy])->create();
-        $rate = GameCurrencyExchangeRate::query()->where('currency', 'wcoin_c')->sole();
+        $rate = GameCurrencyExchangeRate::query()->where('game_profile_key', 'mudevs_season_21')->where('currency', 'wcoin_c')->sole();
         $before = $rate->snapshot();
         GameCurrencyExchangeRateRevision::factory()->create([
             'game_currency_exchange_rate_id' => $rate->getKey(), 'revision' => 2,
@@ -97,7 +97,7 @@ final class NativeCurrencyAdministrationTest extends TestCase
      */
     public function test_permissions_and_ratio_validation_prevent_rate_changes(): void
     {
-        $rate = GameCurrencyExchangeRate::query()->where('currency', 'wcoin_c')->sole();
+        $rate = GameCurrencyExchangeRate::query()->where('game_profile_key', 'mudevs_season_21')->where('currency', 'wcoin_c')->sole();
         $moderator = Administrator::factory()->gameMaster([AdministratorPermission::ModerateAccounts])->create();
         $this->actingAs($moderator, 'admin')->get(route('admin.game-currency-rates.index'))->assertForbidden();
         $this->put(route('admin.game-currency-rates.update', $rate), [])->assertForbidden();

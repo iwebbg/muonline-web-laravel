@@ -29,11 +29,18 @@ use Illuminate\View\View;
 final class NativeAccountServiceController extends Controller
 {
     /**
+     * Accepts versions that sell game coins but have no readable account membership.
+     */
+    public function __construct(
+        private readonly ?AccountMembershipReadRepository $membership = null,
+    ) {}
+
+    /**
      * Reads account-owned balances and targets without querying or changing another account.
      */
     public function index(
         Request $request, AccountReadRepository $characters, GameCurrencyBalanceRepository $currencies,
-        AccountMembershipReadRepository $membership, GameVersionProfile $profile, ModuleManager $modules,
+        GameVersionProfile $profile, ModuleManager $modules,
         AccountCreditsBalanceReader $creditsBalanceReader,
     ): View {
         $account = $request->user();
@@ -44,7 +51,9 @@ final class NativeAccountServiceController extends Controller
 
         return view('account.native-services', [
             'exchangeEnabled' => $exchangeEnabled, 'vipEnabled' => $vipEnabled,
-            'balances' => $currencies->forAccount($account->username), 'membership' => $membership->forAccount($account->username),
+            'balances' => $currencies->forAccount($account->username), 'membership' => $this->membership?->forAccount($account->username),
+            'accountVipSupported' => $profile->capabilities()->accountVip,
+            'exchangeWhileOnline' => $profile->capabilities()->coinExchangeWhileOnline,
             'characters' => $characters->charactersFor($account->username),
             'walletBalance' => $creditsBalanceReader->balance($account->username),
             'rates' => GameCurrencyExchangeRate::query()->where('game_profile_key', $profile->key())->where('enabled', true)->orderBy('id')->get(),

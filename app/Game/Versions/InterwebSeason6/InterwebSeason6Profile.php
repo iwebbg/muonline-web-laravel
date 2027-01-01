@@ -11,6 +11,7 @@ use App\Game\Contracts\CharacterGrandResetRepository;
 use App\Game\Contracts\CharacterInventoryEscrowRepository;
 use App\Game\Contracts\CharacterServiceRepository;
 use App\Game\Contracts\EventRankingRepository;
+use App\Game\Contracts\GameCurrencyBalanceRepository;
 use App\Game\Contracts\GensMembershipRepository;
 use App\Game\Contracts\ItemCatalog;
 use App\Game\Contracts\ItemCodec;
@@ -21,6 +22,7 @@ use App\Game\Contracts\ItemSerialRepository;
 use App\Game\Contracts\ItemStorageRepository;
 use App\Game\Contracts\MarketItemEscrowRepository;
 use App\Game\Contracts\ModerationRepository;
+use App\Game\Contracts\NativeAccountServiceRepository;
 use App\Game\Contracts\NativeCreditsRepository;
 use App\Game\Contracts\WeeklyContestRepository;
 use App\Game\Contracts\ZenBankRepository;
@@ -28,11 +30,13 @@ use App\Game\Rankings\EventRankingEvent;
 use App\Game\Repositories\Interweb97d99iEventRankingRepository;
 use App\Game\Repositories\Interweb97d99iWeeklyContestRepository;
 use App\Game\Repositories\InterwebSeason6AccountRegistrationRepository;
+use App\Game\Repositories\InterwebSeason6AccountServiceRepository;
 use App\Game\Repositories\InterwebSeason6CastleSiegeReadRepository;
 use App\Game\Repositories\InterwebSeason6CharacterEditRepository;
 use App\Game\Repositories\InterwebSeason6CharacterGrandResetRepository;
 use App\Game\Repositories\InterwebSeason6CharacterInventoryEscrowRepository;
 use App\Game\Repositories\InterwebSeason6CharacterServiceRepository;
+use App\Game\Repositories\InterwebSeason6CurrencyBalanceRepository;
 use App\Game\Repositories\InterwebSeason6GensMembershipRepository;
 use App\Game\Repositories\InterwebSeason6ItemStorageRepository;
 use App\Game\Repositories\InterwebSeason6MarketItemEscrowRepository;
@@ -104,12 +108,14 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
             eventRankingEvents: EventRankingEvent::ownServerEvents(),
             maximumLevelUpPoints: self::MAXIMUM_LEVEL_UP_POINTS,
             personalCode: true,
+            gameCurrencyExchange: true,
+            coinExchangeWhileOnline: true,
             availableModules: $this->availableModules(),
         );
     }
 
     /**
-     * Returns every module except the sale of VIP and of game coins, which the server's role may not write.
+     * Returns every module except the sale of VIP, which the server's role may not write.
      *
      * @return list<ServerModule>
      */
@@ -117,11 +123,7 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
     {
         return array_values(array_filter(
             ServerModule::cases(),
-            static fn (ServerModule $module): bool => ! in_array(
-                $module,
-                [ServerModule::Vip, ServerModule::GameCurrencyExchange],
-                true,
-            ),
+            static fn (ServerModule $module): bool => $module !== ServerModule::Vip,
         ));
     }
 
@@ -151,6 +153,7 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
         $schema = parent::requiredDatabaseSchema();
         $schema['MEMB_INFO'][] = 'bloc_expire';
         $schema['MEMB_CREDITS'] = ['memb___id', 'credits'];
+        $schema['CashShopData'] = ['AccountID', 'WCoinC', 'WCoinP', 'GoblinPoint'];
 
         $eventResultColumns = ['CharacterName', 'Event', 'Level', 'Points', 'Wins', 'Plays'];
         $schema['EventRanking'] = $eventResultColumns;
@@ -186,6 +189,8 @@ final class InterwebSeason6Profile extends MuEmuSeason6Profile
         $bindings[EventRankingRepository::class] = Interweb97d99iEventRankingRepository::class;
         $bindings[WeeklyContestRepository::class] = Interweb97d99iWeeklyContestRepository::class;
         $bindings[NativeCreditsRepository::class] = MembCreditsRepository::class;
+        $bindings[GameCurrencyBalanceRepository::class] = InterwebSeason6CurrencyBalanceRepository::class;
+        $bindings[NativeAccountServiceRepository::class] = InterwebSeason6AccountServiceRepository::class;
 
         $bindings[ItemStorageRepository::class] = InterwebSeason6ItemStorageRepository::class;
         $bindings[ItemEscrowRepository::class] = InterwebSeason6MarketItemEscrowRepository::class;
