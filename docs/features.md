@@ -69,6 +69,8 @@ bundle. Additional integrations are in preparation and can also be requested at
   see eligible quantities per offline character and confirm the calculated
   Credits award before the atomic exchange.
 - Configurable VIP plans and Credits-funded purchases.
+- One-way Credits exchange for game coins at administrator-defined rates, on
+  profiles whose game server supports it.
 - Vote links, cooldowns, automatic or reviewed rewards and player history.
 - Recoverable Zen Bank deposits and withdrawals.
 - Physical-item Jewel Bank for jewels declared by the active version profile.

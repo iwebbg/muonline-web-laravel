@@ -284,9 +284,23 @@ What it does differently from `muemu_season_6`:
 - **Events page:** the times come from the server's own event settings. The server
   and the website must use the same time zone (`MU_TIME_ZONE` and
   `GAME_EVENT_TIMEZONE`).
-- **Not offered:** name change, class change, VIP sale and game coin exchange. The
-  role has no right to those columns, so capabilities hide them and the
-  repositories refuse them.
+- **Game coins:** Credits buy WCoin(C), WCoin(P) and Goblin Points through the
+  server's function `WZ_WebAddCoins` (server migration 023, server commit
+  `d49dfd4`). `CashShopData` stays read-only.
+  - The coins are given and the Credits taken in one game transaction, in this
+    order, so there are no refunds (`SettledCoinExchangeRepository`).
+  - If the answer is lost, the purchase stays pending. The player's resume button
+    repeats it with the same key, and the server never gives twice.
+  - Refusals are `MU010`-`MU014`. `MU013` and `MU014` are mistakes in the site's
+    keys and are written to the log as errors.
+  - Players may exchange while in the game; the shop shows the new balance when it
+    is opened again or refreshed.
+  - The three rates start disabled at 1:1. Set and enable them under Economy →
+    Game coin exchange rates.
+  - Deploy this together with the server change: `databaseObjectPermissions()`
+    lists the new right.
+- **Not offered:** name change, class change and VIP sale. The role has no right
+  to those columns, so capabilities hide them and the repositories refuse them.
 
 `./docker/compose test-integration-interweb-s6` (also a CI step) proves this on
 PostgreSQL 18 with the schema of the server's migrations and a copy of its
