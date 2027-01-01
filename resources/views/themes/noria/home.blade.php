@@ -59,6 +59,9 @@
                 <a href="{{ route('account.dashboard') }}" class="button button-primary button-large">{{ __('ui.home.start') }}</a>
                 <x-play-online-button :url="$websiteSettings->webClientUrl" class="button-large" />
             </div>
+            @if ($socialLinks->isNotEmpty())
+                <x-noria-community-links :social-links="$socialLinks" :server-name="$server['name']" heading-id="hero-community-heading" class="mt-6 justify-center" />
+            @endif
         </div>
     </section>
 
@@ -435,26 +438,7 @@
     <div class="shell noria-closing">
         <x-hosting-banner :enabled="$websiteSettings->hostingBannerEnabled" />
         @if ($socialLinks->isNotEmpty())
-            <section class="flex flex-wrap items-center gap-4" aria-labelledby="community-heading">
-                <h2 id="community-heading" class="text-silver">
-                    <span aria-hidden="true">{{ __('ui.social.join') }}</span>
-                    <span class="sr-only">{{ __('ui.social.server_on', ['server' => $server['name']]) }}</span>
-                </h2>
-                <div class="flex flex-wrap gap-2">
-                    @foreach ($socialLinks as $socialLink)
-                        <a
-                            href="{{ $socialLink->url }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="noria-social"
-                            title="{{ $socialLink->type->label() }}{{ $socialLink->label ? ' · '.$socialLink->label : '' }}"
-                        >
-                            <img src="{{ asset('images/social/'.$socialLink->type->value.'.svg') }}" alt="">
-                            <span class="sr-only">{{ $socialLink->type->label() }}@if ($socialLink->label) · {{ $socialLink->label }}@endif {{ __('ui.social.new_tab') }}</span>
-                        </a>
-                    @endforeach
-                </div>
-            </section>
+            <x-noria-community-links :social-links="$socialLinks" :server-name="$server['name']" heading-id="community-heading" />
         @endif
     </div>
 @endsection

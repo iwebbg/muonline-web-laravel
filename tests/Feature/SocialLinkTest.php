@@ -10,6 +10,7 @@ use App\Game\Versions\Version1_0M\Version1_0MProfile;
 use App\Game\Versions\Version97d99i\Version97d99iProfile;
 use App\Models\Administrator;
 use App\Models\SocialLink;
+use App\Models\WebsiteSetting;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
@@ -34,6 +35,28 @@ final class SocialLinkTest extends TestCase
             ->assertSeeInOrder(['&lt;script&gt;channel&lt;/script&gt;', 'Later'], false)
             ->assertDontSee('<script>channel</script>', false)
             ->assertSee('images/social/youtube.svg');
+    }
+
+    /**
+     * Confirms the Noria themes show the links under the hero buttons and again at the end of the page.
+     */
+    #[TestWith(['noria'])]
+    #[TestWith(['noria-blue'])]
+    #[TestWith(['noria-red'])]
+    #[TestWith(['noria-orange'])]
+    public function test_noria_home_shows_the_links_in_the_hero_and_at_the_end(string $themeSlug): void
+    {
+        WebsiteSetting::query()->create(['theme_slug' => $themeSlug]);
+        $this->get(route('home'))->assertOk()->assertDontSee('community-heading', false);
+        SocialLink::factory()->create(['url' => 'https://discord.gg/example']);
+
+        $homePage = (string) $this->get(route('home'))->assertOk()->getContent();
+        $hero = (string) strstr((string) strstr($homePage, 'noria-hero-copy'), 'noria-gates', true);
+
+        $this->assertStringContainsString('href="https://discord.gg/example"', $hero);
+        $this->assertSame(2, substr_count($homePage, 'href="https://discord.gg/example"'));
+        $this->assertSame(1, substr_count($homePage, 'id="hero-community-heading"'));
+        $this->assertSame(1, substr_count($homePage, 'id="community-heading"'));
     }
 
     /** Allows managers to create, update and remove independent destinations. */
