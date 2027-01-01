@@ -1475,7 +1475,8 @@ $interwebSeason6Activities = [
     [
         'key' => 'golden-archer',
         'name' => 'Golden Archer',
-        'location' => 'Lorencia',
+        'location' => 'Lorencia and Devias',
+        'location_bg' => 'Lorencia и Devias',
         'availability' => 'in-game',
         'description' => [
             'en' => 'An NPC who takes the Renas that monsters drop and pays 3,000 Zen for each.',
